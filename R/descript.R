@@ -116,6 +116,10 @@
 #' fmtcars |> group_by(cyl, am) |> descript()
 #' fmtcars |> group_by(cyl, am) |> select(mpg, wt) |> descript()
 #'
+#' # arrange() can be used to organize results after
+#' fmtcars |> group_by(cyl, am) |> select(mpg) |> descript()
+#' fmtcars |> group_by(am, cyl) |> select(mpg) |> descript() |> arrange(cyl, am)
+#'
 #' # same, but formatting output by group instead of VARIABLE
 #' fmtcars |> group_by(cyl) |> descript(by_group=TRUE)
 #'
@@ -171,144 +175,146 @@ descript <- function(df, funs=get_descriptFuns(), margin = NULL,
                      by_group=FALSE, discrete=FALSE, collapse=FALSE,
                      drop.miss = TRUE)
 {
-	discrete.fun <- function(x){
-		tab <- table(x, useNA = "ifany")
-		ret <- data.frame(count=as.integer(tab),
-		                  proportion=as.numeric(prop.table(tab)))
-		nms <- names(tab)
-		nms[is.na(nms)] <- '<NA>'
-		rownames(ret) <- factor(nms)
-		ret
-	}
+    discrete.fun <- function(x){
+        tab <- table(x, useNA = "ifany")
+        ret <- data.frame(count=as.integer(tab),
+                          proportion=as.numeric(prop.table(tab)))
+        nms <- names(tab)
+        nms[is.na(nms)] <- '<NA>'
+        rownames(ret) <- factor(nms)
+        ret
+    }
 
-	objname <- NULL
-	if(!is.data.frame(suppressMessages(df))){
-	    objname <- deparse(substitute(df))
-	    df <- as.data.frame(df)
-	    if(ncol(df) == 1)
-	        colnames(df) <- objname
-	}
+    objname <- NULL
+    if(!is.data.frame(suppressMessages(df))){
+        objname <- deparse(substitute(df))
+        df <- as.data.frame(df)
+        if(ncol(df) == 1)
+            colnames(df) <- objname
+    }
 
-	if(drop.miss){
-	    pick <- colnames(df)
-	    if(length(dplyr::group_keys(df)))
-	        pick <- pick[!(pick %in% colnames(dplyr::group_keys(df)))]
-	    if(!any(is.na(df[,pick, drop=FALSE])) && !is.null(funs$miss))
-	        funs$miss <- NULL
-	}
+    if(drop.miss){
+        pick <- colnames(df)
+        if(length(dplyr::group_keys(df)))
+            pick <- pick[!(pick %in% colnames(dplyr::group_keys(df)))]
+        if(!any(is.na(df[,pick, drop=FALSE])) && !is.null(funs$miss))
+            funs$miss <- NULL
+    }
 
-	if(any(colnames(df) == 'VARIABLE'))
-	    stop('df cannot contain the name VARIABLE', call.=FALSE)
+    if(any(colnames(df) == 'VARIABLE'))
+        stop('df cannot contain the name VARIABLE', call.=FALSE)
 
-	if(collapse || discrete) by_group <- TRUE
+    if(collapse || discrete) by_group <- TRUE
 
-	if(length(dplyr::group_keys(df)) && discrete){
-	    groupkeys <- na.omit(dplyr::group_keys(df))
-	    gnames <- colnames(groupkeys)
-	    vars <- colnames(df)
-	    vars <- vars[!(vars %in% colnames(groupkeys)) & sapply(df, is.factor)]
-	    ret <- lapply(vars, \(x){
-	        form <- sprintf("~ %s + %s", x, paste0(gnames, collapse='+'))
-	        xtab <- xtabs(as.formula(form), data = df)
-	        list(COUNTS=xtab, PROPORTIONS=round(prop.table(xtab, margin=margin),3))
-	    })
-	    attr(ret, 'dim') <- length(vars)
-	    attr(ret, 'dimnames') <- list(VARIABLE=vars)
-	    class(ret) <- c('bybye', 'by')
-	    return(ret)
+    if(length(dplyr::group_keys(df)) && discrete){
+        groupkeys <- na.omit(dplyr::group_keys(df))
+        gnames <- colnames(groupkeys)
+        vars <- colnames(df)
+        vars <- vars[!(vars %in% colnames(groupkeys)) & sapply(df, is.factor)]
+        ret <- lapply(vars, \(x){
+            form <- sprintf("~ %s + %s", x, paste0(gnames, collapse='+'))
+            xtab <- xtabs(as.formula(form), data = df)
+            list(COUNTS=xtab, PROPORTIONS=round(prop.table(xtab, margin=margin),3))
+        })
+        attr(ret, 'dim') <- length(vars)
+        attr(ret, 'dimnames') <- list(VARIABLE=vars)
+        class(ret) <- c('bybye', 'by')
+        return(ret)
 
-	}
+    }
 
-	if(length(dplyr::group_keys(df)) && !by_group){
-	    groupkeys <- na.omit(dplyr::group_keys(df))
-	    vars <- colnames(df)
-	    vars <- vars[!(vars %in% colnames(groupkeys)) & !sapply(df, is.factor) &
-	                     !sapply(df, is.character)]
-	    if(length(vars) > 1){
-	        ret <- vector('list', length(vars))
-	        names(ret) <- vars
-	        for(i in 1:length(vars)){
-	            df0 <- df[c(colnames(groupkeys), vars[i])]
-	            ret[[i]] <- descript(df0, funs=funs, discrete=discrete,
-	                                 by_group=TRUE, drop.miss=FALSE)
-	        }
-	        attr(ret, 'dim') <- length(vars)
-	        attr(ret, 'dimnames') <- list(VARIABLE=vars)
-	        class(ret) <- c('bybye', 'by')
-	        return(ret)
-	    }
-	}
+    if(length(dplyr::group_keys(df)) && !by_group){
+        groupkeys <- na.omit(dplyr::group_keys(df))
+        vars <- colnames(df)
+        vars <- vars[!(vars %in% colnames(groupkeys)) & !sapply(df, is.factor) &
+                         !sapply(df, is.character)]
+        if(length(vars) > 1){
+            ret <- vector('list', length(vars))
+            names(ret) <- vars
+            for(i in 1:length(vars)){
+                df0 <- df[c(colnames(groupkeys), vars[i])]
+                ret[[i]] <- descript(df0, funs=funs, discrete=discrete,
+                                     by_group=TRUE, drop.miss=FALSE)
+            }
+            attr(ret, 'dim') <- length(vars)
+            attr(ret, 'dimnames') <- list(VARIABLE=vars)
+            class(ret) <- c('bybye', 'by')
+            return(ret)
+        }
+    }
 
-	if(length(dplyr::group_keys(df))){
-	    groupkeys <- na.omit(dplyr::group_keys(df))
-		indices <- colnames(groupkeys)
-		group <- as.list(df[indices])
-		df <- dplyr::ungroup(df)
-		pick <- setdiff(colnames(df), names(group))
-		df <- df[ ,pick,drop=FALSE]
-		out <- suppressWarnings(by(df, group, descript, funs=funs,
-								   discrete=discrete, simplify=FALSE, drop.miss=FALSE))
-		class(out) <- c('bybye', class(out))
-		if(!discrete && nrow(out[[1]]) == 1){
-		    out <- do.call(rbind, out)
-		    out <- dplyr::bind_cols(groupkeys, out)
-		}
-		if(collapse){
-		    nms <- expand.grid(attr(out, 'dimnames'))
-		    each <- sapply(out, nrow)
-		    nms <- nms[rep(1:nrow(nms), times=each), , drop=FALSE]
-		    tmp <- lapply(out, dplyr::as_tibble)
-		    tmp2 <- as.data.frame(bind_rows(tmp, .id='id'))
-		    tmp2$id <- NULL
-		    out <- dplyr::as_tibble(data.frame(nms, tmp2))
-		}
-		if(by_group)
-		    attr(out, 'discrete') <- TRUE
-		return(out)
-	}
+    if(length(dplyr::group_keys(df))){
+        groupkeys <- na.omit(dplyr::group_keys(df))
+        indices <- colnames(groupkeys)
+        group <- as.list(df[indices])
+        df <- dplyr::ungroup(df)
+        pick <- setdiff(colnames(df), names(group))
+        df <- df[ ,pick,drop=FALSE]
+        out <- suppressWarnings(by(df, group, descript, funs=funs,
+                                   discrete=discrete, simplify=FALSE, drop.miss=FALSE))
+        class(out) <- c('bybye', class(out))
+        first <- Find(Negate(is.null), out)  # first non-empty cell
+        if(!discrete && !is.null(first) && nrow(first) == 1){
+            ord <- do.call(order, rev(unname(as.list(groupkeys))))  # by() cell order
+            res <- do.call(rbind, out)
+            out <- dplyr::bind_cols(groupkeys, res[order(ord), , drop=FALSE])
+        }
+        if(collapse){
+            nms <- expand.grid(attr(out, 'dimnames'))
+            each <- sapply(out, nrow)
+            nms <- nms[rep(1:nrow(nms), times=each), , drop=FALSE]
+            tmp <- lapply(out, dplyr::as_tibble)
+            tmp2 <- as.data.frame(bind_rows(tmp, .id='id'))
+            tmp2$id <- NULL
+            out <- dplyr::as_tibble(data.frame(nms, tmp2))
+        }
+        if(by_group)
+            attr(out, 'discrete') <- TRUE
+        return(out)
+    }
 
-	dfnms <- colnames(df)
-	pick <- !sapply(df, \(x) is(x, 'factor') || is(x, 'character'))
-	if(discrete){
-		if(all(pick))
-			stop('There are no discrete variables in the dataset provided', call.=FALSE)
-		df <- df[ ,!pick, drop=FALSE]
-		funs <- discrete.fun
-	} else {
-		if(!any(pick))
-			stop('Quantitative variable subset failed', call.=FALSE)
-		if(sum(pick) < ncol(df)){
-			df <- df[ ,pick, drop=FALSE]
-		}
-	}
-	nmsout <- names(funs)
-	retfull <- vector('list', ncol(df))
-	for(j in 1:ncol(df)){
-		if(is.list(funs)){
-			out <- vector('list', length(funs))
-			for(i in 1:length(funs))
-				out[[i]] <- sapply(df[,j, drop=FALSE], funs[[i]])
-			ret <- if(!discrete) do.call(c, out) else out
-		} else {
-			ret <- lapply(df[,j, drop=FALSE], funs)
-		}
-		if(!discrete)
-			names(ret) <- nmsout
-		else ret <- ret[[1]]
-		retfull[[j]] <- ret
-	}
-	if(!discrete){
-		retfull <- do.call(rbind, retfull)
-		ret <- data.frame(VARIABLE=factor(colnames(df)), retfull) |> dplyr::as_tibble()
-	} else {
-		ret <- retfull
-		names(ret) <- colnames(df)
-		class(ret) <- 'bybye'
-		attr(ret, 'dim') <- length(ret)
-		attr(ret, 'discrete') <- TRUE
-		attr(ret, 'dimnames') <- list(VARIABLE = colnames(df))
-	}
-	ret
+    dfnms <- colnames(df)
+    pick <- !sapply(df, \(x) is(x, 'factor') || is(x, 'character'))
+    if(discrete){
+        if(all(pick))
+            stop('There are no discrete variables in the dataset provided', call.=FALSE)
+        df <- df[ ,!pick, drop=FALSE]
+        funs <- discrete.fun
+    } else {
+        if(!any(pick))
+            stop('Quantitative variable subset failed', call.=FALSE)
+        if(sum(pick) < ncol(df)){
+            df <- df[ ,pick, drop=FALSE]
+        }
+    }
+    nmsout <- names(funs)
+    retfull <- vector('list', ncol(df))
+    for(j in 1:ncol(df)){
+        if(is.list(funs)){
+            out <- vector('list', length(funs))
+            for(i in 1:length(funs))
+                out[[i]] <- sapply(df[,j, drop=FALSE], funs[[i]])
+            ret <- if(!discrete) do.call(c, out) else out
+        } else {
+            ret <- lapply(df[,j, drop=FALSE], funs)
+        }
+        if(!discrete)
+            names(ret) <- nmsout
+        else ret <- ret[[1]]
+        retfull[[j]] <- ret
+    }
+    if(!discrete){
+        retfull <- do.call(rbind, retfull)
+        ret <- data.frame(VARIABLE=factor(colnames(df)), retfull) |> dplyr::as_tibble()
+    } else {
+        ret <- retfull
+        names(ret) <- colnames(df)
+        class(ret) <- 'bybye'
+        attr(ret, 'dim') <- length(ret)
+        attr(ret, 'discrete') <- TRUE
+        attr(ret, 'dimnames') <- list(VARIABLE = colnames(df))
+    }
+    ret
 }
 
 #' @export

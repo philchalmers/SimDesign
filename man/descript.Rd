@@ -129,6 +129,10 @@ fmtcars |> group_by(cyl) |> descript()
 fmtcars |> group_by(cyl, am) |> descript()
 fmtcars |> group_by(cyl, am) |> select(mpg, wt) |> descript()
 
+# arrange() can be used to organize results after
+fmtcars |> group_by(cyl, am) |> select(mpg) |> descript()
+fmtcars |> group_by(am, cyl) |> select(mpg) |> descript() |> arrange(cyl, am)
+
 # same, but formatting output by group instead of VARIABLE
 fmtcars |> group_by(cyl) |> descript(by_group=TRUE)
 
