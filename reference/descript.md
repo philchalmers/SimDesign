@@ -251,7 +251,7 @@ fmtcars |> subset(mpg > 20) |> select(mpg, wt) |> descript()
 fmtcars |> group_by(cyl) |> descript()
 #> # A tibble: 3 × 12
 #>   cyl   VARIABLE     n  mean  trim median    sd   IQR   skew   kurt   min   max
-#> * <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl>  <dbl> <dbl> <dbl>
+#>   <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl>  <dbl> <dbl> <dbl>
 #> 1 4     mpg         11  26.7  26.4   26    4.51  7.6   0.259 -1.65   21.4  33.9
 #> 2 6     mpg          7  19.7  19.7   19.7  1.45  2.35 -0.158 -1.91   17.8  21.4
 #> 3 8     mpg         14  15.1  15.2   15.2  2.56  1.85 -0.363 -0.566  10.4  19.2
@@ -260,7 +260,7 @@ fmtcars |> group_by(cyl) |> descript()
 #>  
 #> # A tibble: 3 × 12
 #>   cyl   VARIABLE     n  mean  trim median    sd   IQR  skew  kurt   min   max
-#> * <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
+#>   <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
 #> 1 4     disp        11  105.  104.   108   26.9  41.8 0.121 -1.64  71.1  147.
 #> 2 6     disp         7  183.  183.   168.  41.6  36.3 0.795 -1.23 145    258 
 #> 3 8     disp        14  353.  350.   350.  67.8  88.2 0.453 -1.26 276.   472 
@@ -269,7 +269,7 @@ fmtcars |> group_by(cyl) |> descript()
 #>  
 #> # A tibble: 3 × 12
 #>   cyl   VARIABLE     n  mean  trim median    sd   IQR    skew    kurt   min
-#> * <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>   <dbl>   <dbl> <dbl>
+#>   <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>   <dbl>   <dbl> <dbl>
 #> 1 4     hp          11  82.6  82.7    91   20.9  30.5 0.00626 -1.71      52
 #> 2 6     hp           7 122.  122.    110   24.3  13   1.36     0.249    105
 #> 3 8     hp          14 209.  204.    192.  51.0  65   0.909    0.0921   150
@@ -279,7 +279,7 @@ fmtcars |> group_by(cyl) |> descript()
 #>  
 #> # A tibble: 3 × 12
 #>   cyl   VARIABLE     n  mean  trim median    sd   IQR   skew   kurt   min   max
-#> * <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl>  <dbl> <dbl> <dbl>
+#>   <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl>  <dbl> <dbl> <dbl>
 #> 1 4     drat        11  4.07  4.02   4.08 0.365 0.355  0.998  0.123  3.69  4.93
 #> 2 6     drat         7  3.59  3.59   3.9  0.476 0.56  -0.736 -1.40   2.76  3.92
 #> 3 8     drat        14  3.23  3.19   3.12 0.372 0.155  1.34   1.08   2.76  4.22
@@ -288,7 +288,7 @@ fmtcars |> group_by(cyl) |> descript()
 #>  
 #> # A tibble: 3 × 12
 #>   cyl   VARIABLE     n  mean  trim median    sd   IQR   skew   kurt   min   max
-#> * <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl>  <dbl> <dbl> <dbl>
+#>   <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl>  <dbl> <dbl> <dbl>
 #> 1 4     wt          11  2.29  2.27   2.2  0.570 0.737  0.300 -1.36   1.51  3.19
 #> 2 6     wt           7  3.12  3.12   3.22 0.356 0.618 -0.222 -1.98   2.62  3.46
 #> 3 8     wt          14  4.00  3.95   3.76 0.759 0.481  0.988 -0.713  3.17  5.42
@@ -297,7 +297,7 @@ fmtcars |> group_by(cyl) |> descript()
 #>  
 #> # A tibble: 3 × 12
 #>   cyl   VARIABLE     n  mean  trim median    sd   IQR   skew    kurt   min   max
-#> * <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl>   <dbl> <dbl> <dbl>
+#>   <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl>   <dbl> <dbl> <dbl>
 #> 1 4     qsec        11  19.1  19.0   18.9  1.68  1.39  0.550 -0.0207  16.7  22.9
 #> 2 6     qsec         7  18.0  18.0   18.3  1.71  2.43 -0.125 -1.75    15.5  20.2
 #> 3 8     qsec        14  16.8  16.9   17.2  1.20  1.46 -0.805 -0.919   14.5  18  
@@ -306,7 +306,7 @@ fmtcars |> group_by(cyl) |> descript()
 #>  
 #> # A tibble: 3 × 12
 #>   cyl   VARIABLE     n  mean  trim median    sd   IQR  skew    kurt   min   max
-#> * <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl> <dbl>   <dbl> <dbl> <dbl>
+#>   <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl> <dbl>   <dbl> <dbl> <dbl>
 #> 1 4     gear        11  4.09  4.11      4 0.539   0   0.115 -0.0106     3     5
 #> 2 6     gear         7  3.86  3.86      4 0.690   0.5 0.106 -1.24       3     5
 #> 3 8     gear        14  3.29  3.17      3 0.726   0   1.83   1.45       3     5
@@ -315,7 +315,7 @@ fmtcars |> group_by(cyl) |> descript()
 #>  
 #> # A tibble: 3 × 12
 #>   cyl   VARIABLE     n  mean  trim median    sd   IQR   skew  kurt   min   max
-#> * <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl> <dbl>
+#>   <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl> <dbl>
 #> 1 4     carb        11  1.55  1.56    2   0.522  1    -0.158 -2.15     1     2
 #> 2 6     carb         7  3.43  3.43    4   1.81   1.5  -0.261 -1.50     1     6
 #> 3 8     carb        14  3.5   3.25    3.5 1.56   1.75  1.48   2.24     2     8
@@ -324,10 +324,10 @@ fmtcars |> group_by(cyl, am) |> descript()
 #>   cyl   am    VARIABLE     n  mean  trim median    sd   IQR    skew   kurt   min
 #>   <fct> <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>   <dbl>  <dbl> <dbl>
 #> 1 4     auto… mpg          3  22.9  22.9   22.8 1.45  1.45   0.0685 -2.33   21.5
-#> 2 4     manu… mpg          4  19.1  19.1   18.6 1.63  1.72   0.482  -1.91   17.8
-#> 3 6     auto… mpg         12  15.0  15.1   15.2 2.77  2.57  -0.284  -0.964  10.4
-#> 4 6     manu… mpg          8  28.1  28.1   28.8 4.48  5.7   -0.208  -1.66   21.4
-#> 5 8     auto… mpg          3  20.6  20.6   21   0.751 0.650 -0.385  -2.33   19.7
+#> 2 4     manu… mpg          8  28.1  28.1   28.8 4.48  5.7   -0.208  -1.66   21.4
+#> 3 6     auto… mpg          4  19.1  19.1   18.6 1.63  1.72   0.482  -1.91   17.8
+#> 4 6     manu… mpg          3  20.6  20.6   21   0.751 0.650 -0.385  -2.33   19.7
+#> 5 8     auto… mpg         12  15.0  15.1   15.2 2.77  2.57  -0.284  -0.964  10.4
 #> 6 8     manu… mpg          2  15.4  15.4   15.4 0.566 0.400  0      -2.75   15  
 #> # ℹ 1 more variable: max <dbl>
 #> 
@@ -337,10 +337,10 @@ fmtcars |> group_by(cyl, am) |> descript()
 #>   cyl   am      VARIABLE     n  mean  trim median    sd   IQR   skew  kurt   min
 #>   <fct> <fct>   <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>
 #> 1 4     automa… disp         3 136.  136.   141.  14.0   13.3 -0.309 -2.33 120. 
-#> 2 4     manual  disp         4 205.  205.   196.  44.7   65.6  0.168 -2.25 168. 
-#> 3 6     automa… disp        12 358.  354.   355   71.8  113.   0.303 -1.51 276. 
-#> 4 6     manual  disp         8  93.6  93.6   87.0 20.5   33.1  0.276 -1.89  71.1
-#> 5 8     automa… disp         3 155   155    160    8.66   7.5 -0.385 -2.33 145  
+#> 2 4     manual  disp         8  93.6  93.6   87.0 20.5   33.1  0.276 -1.89  71.1
+#> 3 6     automa… disp         4 205.  205.   196.  44.7   65.6  0.168 -2.25 168. 
+#> 4 6     manual  disp         3 155   155    160    8.66   7.5 -0.385 -2.33 145  
+#> 5 8     automa… disp        12 358.  354.   355   71.8  113.   0.303 -1.51 276. 
 #> 6 8     manual  disp         2 326   326    326   35.4   25    0     -2.75 301  
 #> # ℹ 1 more variable: max <dbl>
 #> 
@@ -350,10 +350,10 @@ fmtcars |> group_by(cyl, am) |> descript()
 #>   cyl   am     VARIABLE     n  mean  trim median    sd   IQR    skew  kurt   min
 #>   <fct> <fct>  <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>   <dbl> <dbl> <dbl>
 #> 1 4     autom… hp           3  84.7  84.7   95   19.7   17.5 -0.380  -2.33    62
-#> 2 4     manual hp           4 115.  115.   116.   9.18  14.2 -0.0940 -2.33   105
-#> 3 6     autom… hp          12 194.  194.   180   33.4   43.8  0.279  -1.44   150
-#> 4 6     manual hp           8  81.9  81.9   78.5 22.7   31.2  0.137  -1.81    52
-#> 5 8     autom… hp           3 132.  132.   110   37.5   32.5  0.385  -2.33   110
+#> 2 4     manual hp           8  81.9  81.9   78.5 22.7   31.2  0.137  -1.81    52
+#> 3 6     autom… hp           4 115.  115.   116.   9.18  14.2 -0.0940 -2.33   105
+#> 4 6     manual hp           3 132.  132.   110   37.5   32.5  0.385  -2.33   110
+#> 5 8     autom… hp          12 194.  194.   180   33.4   43.8  0.279  -1.44   150
 #> 6 8     manual hp           2 300.  300.   300.  50.2   35.5  0      -2.75   264
 #> # ℹ 1 more variable: max <dbl>
 #> 
@@ -363,10 +363,10 @@ fmtcars |> group_by(cyl, am) |> descript()
 #>   cyl   am    VARIABLE     n  mean  trim median    sd   IQR    skew   kurt   min
 #>   <fct> <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>   <dbl>  <dbl> <dbl>
 #> 1 4     auto… drat         3  3.77  3.77   3.7  0.13  0.115  0.382  -2.33   3.69
-#> 2 4     manu… drat         4  3.42  3.42   3.5  0.592 0.92  -0.0926 -2.33   2.76
-#> 3 6     auto… drat        12  3.12  3.10   3.08 0.230 0.113  1.17    1.64   2.76
-#> 4 6     manu… drat         8  4.18  4.18   4.10 0.364 0.25   0.828  -0.472  3.77
-#> 5 8     auto… drat         3  3.81  3.81   3.9  0.162 0.140 -0.385  -2.33   3.62
+#> 2 4     manu… drat         8  4.18  4.18   4.10 0.364 0.25   0.828  -0.472  3.77
+#> 3 6     auto… drat         4  3.42  3.42   3.5  0.592 0.92  -0.0926 -2.33   2.76
+#> 4 6     manu… drat         3  3.81  3.81   3.9  0.162 0.140 -0.385  -2.33   3.62
+#> 5 8     auto… drat        12  3.12  3.10   3.08 0.230 0.113  1.17    1.64   2.76
 #> 6 8     manu… drat         2  3.88  3.88   3.88 0.481 0.34   0      -2.75   3.54
 #> # ℹ 1 more variable: max <dbl>
 #> 
@@ -376,10 +376,10 @@ fmtcars |> group_by(cyl, am) |> descript()
 #>   cyl   am        VARIABLE     n  mean  trim median    sd    IQR      skew  kurt
 #>   <fct> <fct>     <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl>  <dbl>     <dbl> <dbl>
 #> 1 4     automatic wt           3  2.94  2.94   3.15 0.408 0.362  -3.81e- 1 -2.33
-#> 2 4     manual    wt           4  3.39  3.39   3.44 0.116 0.0613 -7.35e- 1 -1.70
-#> 3 6     automatic wt          12  4.10  4.04   3.81 0.768 0.808   8.54e- 1 -1.14
-#> 4 6     manual    wt           8  2.04  2.04   2.04 0.409 0.45    3.49e- 1 -1.15
-#> 5 8     automatic wt           3  2.76  2.76   2.77 0.128 0.127  -1.15e- 1 -2.33
+#> 2 4     manual    wt           8  2.04  2.04   2.04 0.409 0.45    3.49e- 1 -1.15
+#> 3 6     automatic wt           4  3.39  3.39   3.44 0.116 0.0613 -7.35e- 1 -1.70
+#> 4 6     manual    wt           3  2.76  2.76   2.77 0.128 0.127  -1.15e- 1 -2.33
+#> 5 8     automatic wt          12  4.10  4.04   3.81 0.768 0.808   8.54e- 1 -1.14
 #> 6 8     manual    wt           2  3.37  3.37   3.37 0.283 0.200  -1.15e-15 -2.75
 #> # ℹ 2 more variables: min <dbl>, max <dbl>
 #> 
@@ -389,10 +389,10 @@ fmtcars |> group_by(cyl, am) |> descript()
 #>   cyl   am      VARIABLE     n  mean  trim median     sd    IQR      skew   kurt
 #>   <fct> <fct>   <fct>    <dbl> <dbl> <dbl>  <dbl>  <dbl>  <dbl>     <dbl>  <dbl>
 #> 1 4     automa… qsec         3  21.0  21.0   20.0 1.67   1.45    3.85e- 1 -2.33 
-#> 2 4     manual  qsec         4  19.2  19.2   19.2 0.816  0.885   1.05e- 1 -2.02 
-#> 3 6     automa… qsec        12  17.1  17.2   17.4 0.802  0.672  -9.33e- 1 -0.338
-#> 4 6     manual  qsec         8  18.4  18.4   18.6 1.13   0.927  -4.28e- 1 -1.39 
-#> 5 8     automa… qsec         3  16.3  16.3   16.5 0.769  0.760  -1.68e- 1 -2.33 
+#> 2 4     manual  qsec         8  18.4  18.4   18.6 1.13   0.927  -4.28e- 1 -1.39 
+#> 3 6     automa… qsec         4  19.2  19.2   19.2 0.816  0.885   1.05e- 1 -2.02 
+#> 4 6     manual  qsec         3  16.3  16.3   16.5 0.769  0.760  -1.68e- 1 -2.33 
+#> 5 8     automa… qsec        12  17.1  17.2   17.4 0.802  0.672  -9.33e- 1 -0.338
 #> 6 8     manual  qsec         2  14.6  14.6   14.6 0.0707 0.0500 -1.89e-14 -2.75 
 #> # ℹ 2 more variables: min <dbl>, max <dbl>
 #> 
@@ -402,10 +402,10 @@ fmtcars |> group_by(cyl, am) |> descript()
 #>   cyl   am    VARIABLE     n  mean  trim median    sd   IQR    skew   kurt   min
 #>   <fct> <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>   <dbl>  <dbl> <dbl>
 #> 1 4     auto… gear         3  3.67  3.67    4   0.577  0.5   -0.385  -2.33     3
-#> 2 4     manu… gear         4  3.5   3.5     3.5 0.577  1      0      -2.44     3
-#> 3 6     auto… gear        12  3     3       3   0      0    NaN     NaN        3
-#> 4 6     manu… gear         8  4.25  4.25    4   0.463  0.25   0.945  -1.21     4
-#> 5 8     auto… gear         3  4.33  4.33    4   0.577  0.5    0.385  -2.33     4
+#> 2 4     manu… gear         8  4.25  4.25    4   0.463  0.25   0.945  -1.21     4
+#> 3 6     auto… gear         4  3.5   3.5     3.5 0.577  1      0      -2.44     3
+#> 4 6     manu… gear         3  4.33  4.33    4   0.577  0.5    0.385  -2.33     4
+#> 5 8     auto… gear        12  3     3       3   0      0    NaN     NaN        3
 #> 6 8     manu… gear         2  5     5       5   0      0    NaN     NaN        5
 #> # ℹ 1 more variable: max <dbl>
 #> 
@@ -415,10 +415,10 @@ fmtcars |> group_by(cyl, am) |> descript()
 #>   cyl   am      VARIABLE     n  mean  trim median    sd   IQR   skew  kurt   min
 #>   <fct> <fct>   <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>
 #> 1 4     automa… carb         3  1.67  1.67    2   0.577   0.5 -0.385 -2.33     1
-#> 2 4     manual  carb         4  2.5   2.5     2.5 1.73    3    0     -2.44     1
-#> 3 6     automa… carb        12  3.08  3.1     3   0.900   2   -0.141 -1.85     2
-#> 4 6     manual  carb         8  1.5   1.5     1.5 0.535   1    0     -2.23     1
-#> 5 8     automa… carb         3  4.67  4.67    4   1.15    1    0.385 -2.33     4
+#> 2 4     manual  carb         8  1.5   1.5     1.5 0.535   1    0     -2.23     1
+#> 3 6     automa… carb         4  2.5   2.5     2.5 1.73    3    0     -2.44     1
+#> 4 6     manual  carb         3  4.67  4.67    4   1.15    1    0.385 -2.33     4
+#> 5 8     automa… carb        12  3.08  3.1     3   0.900   2   -0.141 -1.85     2
 #> 6 8     manual  carb         2  6     6       6   2.83    2    0     -2.75     4
 #> # ℹ 1 more variable: max <dbl>
 fmtcars |> group_by(cyl, am) |> select(mpg, wt) |> descript()
@@ -426,10 +426,10 @@ fmtcars |> group_by(cyl, am) |> select(mpg, wt) |> descript()
 #>   cyl   am    VARIABLE     n  mean  trim median    sd   IQR    skew   kurt   min
 #>   <fct> <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>   <dbl>  <dbl> <dbl>
 #> 1 4     auto… mpg          3  22.9  22.9   22.8 1.45  1.45   0.0685 -2.33   21.5
-#> 2 4     manu… mpg          4  19.1  19.1   18.6 1.63  1.72   0.482  -1.91   17.8
-#> 3 6     auto… mpg         12  15.0  15.1   15.2 2.77  2.57  -0.284  -0.964  10.4
-#> 4 6     manu… mpg          8  28.1  28.1   28.8 4.48  5.7   -0.208  -1.66   21.4
-#> 5 8     auto… mpg          3  20.6  20.6   21   0.751 0.650 -0.385  -2.33   19.7
+#> 2 4     manu… mpg          8  28.1  28.1   28.8 4.48  5.7   -0.208  -1.66   21.4
+#> 3 6     auto… mpg          4  19.1  19.1   18.6 1.63  1.72   0.482  -1.91   17.8
+#> 4 6     manu… mpg          3  20.6  20.6   21   0.751 0.650 -0.385  -2.33   19.7
+#> 5 8     auto… mpg         12  15.0  15.1   15.2 2.77  2.57  -0.284  -0.964  10.4
 #> 6 8     manu… mpg          2  15.4  15.4   15.4 0.566 0.400  0      -2.75   15  
 #> # ℹ 1 more variable: max <dbl>
 #> 
@@ -439,12 +439,36 @@ fmtcars |> group_by(cyl, am) |> select(mpg, wt) |> descript()
 #>   cyl   am        VARIABLE     n  mean  trim median    sd    IQR      skew  kurt
 #>   <fct> <fct>     <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl>  <dbl>     <dbl> <dbl>
 #> 1 4     automatic wt           3  2.94  2.94   3.15 0.408 0.362  -3.81e- 1 -2.33
-#> 2 4     manual    wt           4  3.39  3.39   3.44 0.116 0.0613 -7.35e- 1 -1.70
-#> 3 6     automatic wt          12  4.10  4.04   3.81 0.768 0.808   8.54e- 1 -1.14
-#> 4 6     manual    wt           8  2.04  2.04   2.04 0.409 0.45    3.49e- 1 -1.15
-#> 5 8     automatic wt           3  2.76  2.76   2.77 0.128 0.127  -1.15e- 1 -2.33
+#> 2 4     manual    wt           8  2.04  2.04   2.04 0.409 0.45    3.49e- 1 -1.15
+#> 3 6     automatic wt           4  3.39  3.39   3.44 0.116 0.0613 -7.35e- 1 -1.70
+#> 4 6     manual    wt           3  2.76  2.76   2.77 0.128 0.127  -1.15e- 1 -2.33
+#> 5 8     automatic wt          12  4.10  4.04   3.81 0.768 0.808   8.54e- 1 -1.14
 #> 6 8     manual    wt           2  3.37  3.37   3.37 0.283 0.200  -1.15e-15 -2.75
 #> # ℹ 2 more variables: min <dbl>, max <dbl>
+
+# arrange() can be used to organize results after
+fmtcars |> group_by(cyl, am) |> select(mpg) |> descript()
+#> # A tibble: 6 × 13
+#>   cyl   am    VARIABLE     n  mean  trim median    sd   IQR    skew   kurt   min
+#>   <fct> <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>   <dbl>  <dbl> <dbl>
+#> 1 4     auto… mpg          3  22.9  22.9   22.8 1.45  1.45   0.0685 -2.33   21.5
+#> 2 4     manu… mpg          8  28.1  28.1   28.8 4.48  5.7   -0.208  -1.66   21.4
+#> 3 6     auto… mpg          4  19.1  19.1   18.6 1.63  1.72   0.482  -1.91   17.8
+#> 4 6     manu… mpg          3  20.6  20.6   21   0.751 0.650 -0.385  -2.33   19.7
+#> 5 8     auto… mpg         12  15.0  15.1   15.2 2.77  2.57  -0.284  -0.964  10.4
+#> 6 8     manu… mpg          2  15.4  15.4   15.4 0.566 0.400  0      -2.75   15  
+#> # ℹ 1 more variable: max <dbl>
+fmtcars |> group_by(am, cyl) |> select(mpg) |> descript() |> arrange(cyl, am)
+#> # A tibble: 6 × 13
+#>   am    cyl   VARIABLE     n  mean  trim median    sd   IQR    skew   kurt   min
+#>   <fct> <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>   <dbl>  <dbl> <dbl>
+#> 1 auto… 4     mpg          3  22.9  22.9   22.8 1.45  1.45   0.0685 -2.33   21.5
+#> 2 manu… 4     mpg          8  28.1  28.1   28.8 4.48  5.7   -0.208  -1.66   21.4
+#> 3 auto… 6     mpg          4  19.1  19.1   18.6 1.63  1.72   0.482  -1.91   17.8
+#> 4 manu… 6     mpg          3  20.6  20.6   21   0.751 0.650 -0.385  -2.33   19.7
+#> 5 auto… 8     mpg         12  15.0  15.1   15.2 2.77  2.57  -0.284  -0.964  10.4
+#> 6 manu… 8     mpg          2  15.4  15.4   15.4 0.566 0.400  0      -2.75   15  
+#> # ℹ 1 more variable: max <dbl>
 
 # same, but formatting output by group instead of VARIABLE
 fmtcars |> group_by(cyl) |> descript(by_group=TRUE)
@@ -678,7 +702,7 @@ fmtcars |> select(mpg) |> descript()
 fmtcars |> group_by(cyl) |> select(mpg) |> descript()
 #> # A tibble: 3 × 12
 #>   cyl   VARIABLE     n  mean  trim median    sd   IQR   skew   kurt   min   max
-#> * <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl>  <dbl> <dbl> <dbl>
+#>   <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>  <dbl>  <dbl> <dbl> <dbl>
 #> 1 4     mpg         11  26.7  26.4   26    4.51  7.6   0.259 -1.65   21.4  33.9
 #> 2 6     mpg          7  19.7  19.7   19.7  1.45  2.35 -0.158 -1.91   17.8  21.4
 #> 3 8     mpg         14  15.1  15.2   15.2  2.56  1.85 -0.363 -0.566  10.4  19.2
@@ -687,10 +711,10 @@ fmtcars |> group_by(cyl, am) |> select(mpg) |> descript()
 #>   cyl   am    VARIABLE     n  mean  trim median    sd   IQR    skew   kurt   min
 #>   <fct> <fct> <fct>    <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl>   <dbl>  <dbl> <dbl>
 #> 1 4     auto… mpg          3  22.9  22.9   22.8 1.45  1.45   0.0685 -2.33   21.5
-#> 2 4     manu… mpg          4  19.1  19.1   18.6 1.63  1.72   0.482  -1.91   17.8
-#> 3 6     auto… mpg         12  15.0  15.1   15.2 2.77  2.57  -0.284  -0.964  10.4
-#> 4 6     manu… mpg          8  28.1  28.1   28.8 4.48  5.7   -0.208  -1.66   21.4
-#> 5 8     auto… mpg          3  20.6  20.6   21   0.751 0.650 -0.385  -2.33   19.7
+#> 2 4     manu… mpg          8  28.1  28.1   28.8 4.48  5.7   -0.208  -1.66   21.4
+#> 3 6     auto… mpg          4  19.1  19.1   18.6 1.63  1.72   0.482  -1.91   17.8
+#> 4 6     manu… mpg          3  20.6  20.6   21   0.751 0.650 -0.385  -2.33   19.7
+#> 5 8     auto… mpg         12  15.0  15.1   15.2 2.77  2.57  -0.284  -0.964  10.4
 #> 6 8     manu… mpg          2  15.4  15.4   15.4 0.566 0.400  0      -2.75   15  
 #> # ℹ 1 more variable: max <dbl>
 
@@ -795,10 +819,10 @@ fmtcars |> group_by(cyl, am) |> descript() |> select(VARIABLE, n, mean)
 #>   VARIABLE     n  mean
 #>   <fct>    <dbl> <dbl>
 #> 1 mpg          3  22.9
-#> 2 mpg          4  19.1
-#> 3 mpg         12  15.0
-#> 4 mpg          8  28.1
-#> 5 mpg          3  20.6
+#> 2 mpg          8  28.1
+#> 3 mpg          4  19.1
+#> 4 mpg          3  20.6
+#> 5 mpg         12  15.0
 #> 6 mpg          2  15.4
 #> 
 #> ------------------------------------------------------------
@@ -807,10 +831,10 @@ fmtcars |> group_by(cyl, am) |> descript() |> select(VARIABLE, n, mean)
 #>   VARIABLE     n  mean
 #>   <fct>    <dbl> <dbl>
 #> 1 disp         3 136. 
-#> 2 disp         4 205. 
-#> 3 disp        12 358. 
-#> 4 disp         8  93.6
-#> 5 disp         3 155  
+#> 2 disp         8  93.6
+#> 3 disp         4 205. 
+#> 4 disp         3 155  
+#> 5 disp        12 358. 
 #> 6 disp         2 326  
 #> 
 #> ------------------------------------------------------------
@@ -819,10 +843,10 @@ fmtcars |> group_by(cyl, am) |> descript() |> select(VARIABLE, n, mean)
 #>   VARIABLE     n  mean
 #>   <fct>    <dbl> <dbl>
 #> 1 hp           3  84.7
-#> 2 hp           4 115. 
-#> 3 hp          12 194. 
-#> 4 hp           8  81.9
-#> 5 hp           3 132. 
+#> 2 hp           8  81.9
+#> 3 hp           4 115. 
+#> 4 hp           3 132. 
+#> 5 hp          12 194. 
 #> 6 hp           2 300. 
 #> 
 #> ------------------------------------------------------------
@@ -831,10 +855,10 @@ fmtcars |> group_by(cyl, am) |> descript() |> select(VARIABLE, n, mean)
 #>   VARIABLE     n  mean
 #>   <fct>    <dbl> <dbl>
 #> 1 drat         3  3.77
-#> 2 drat         4  3.42
-#> 3 drat        12  3.12
-#> 4 drat         8  4.18
-#> 5 drat         3  3.81
+#> 2 drat         8  4.18
+#> 3 drat         4  3.42
+#> 4 drat         3  3.81
+#> 5 drat        12  3.12
 #> 6 drat         2  3.88
 #> 
 #> ------------------------------------------------------------
@@ -843,10 +867,10 @@ fmtcars |> group_by(cyl, am) |> descript() |> select(VARIABLE, n, mean)
 #>   VARIABLE     n  mean
 #>   <fct>    <dbl> <dbl>
 #> 1 wt           3  2.94
-#> 2 wt           4  3.39
-#> 3 wt          12  4.10
-#> 4 wt           8  2.04
-#> 5 wt           3  2.76
+#> 2 wt           8  2.04
+#> 3 wt           4  3.39
+#> 4 wt           3  2.76
+#> 5 wt          12  4.10
 #> 6 wt           2  3.37
 #> 
 #> ------------------------------------------------------------
@@ -855,10 +879,10 @@ fmtcars |> group_by(cyl, am) |> descript() |> select(VARIABLE, n, mean)
 #>   VARIABLE     n  mean
 #>   <fct>    <dbl> <dbl>
 #> 1 qsec         3  21.0
-#> 2 qsec         4  19.2
-#> 3 qsec        12  17.1
-#> 4 qsec         8  18.4
-#> 5 qsec         3  16.3
+#> 2 qsec         8  18.4
+#> 3 qsec         4  19.2
+#> 4 qsec         3  16.3
+#> 5 qsec        12  17.1
 #> 6 qsec         2  14.6
 #> 
 #> ------------------------------------------------------------
@@ -867,10 +891,10 @@ fmtcars |> group_by(cyl, am) |> descript() |> select(VARIABLE, n, mean)
 #>   VARIABLE     n  mean
 #>   <fct>    <dbl> <dbl>
 #> 1 gear         3  3.67
-#> 2 gear         4  3.5 
-#> 3 gear        12  3   
-#> 4 gear         8  4.25
-#> 5 gear         3  4.33
+#> 2 gear         8  4.25
+#> 3 gear         4  3.5 
+#> 4 gear         3  4.33
+#> 5 gear        12  3   
 #> 6 gear         2  5   
 #> 
 #> ------------------------------------------------------------
@@ -879,10 +903,10 @@ fmtcars |> group_by(cyl, am) |> descript() |> select(VARIABLE, n, mean)
 #>   VARIABLE     n  mean
 #>   <fct>    <dbl> <dbl>
 #> 1 carb         3  1.67
-#> 2 carb         4  2.5 
-#> 3 carb        12  3.08
-#> 4 carb         8  1.5 
-#> 5 carb         3  4.67
+#> 2 carb         8  1.5 
+#> 3 carb         4  2.5 
+#> 4 carb         3  4.67
+#> 5 carb        12  3.08
 #> 6 carb         2  6   
 fmtcars |> group_by(cyl) |> descript(collapse=TRUE) |>
   select(cyl, VARIABLE, n, mean)
