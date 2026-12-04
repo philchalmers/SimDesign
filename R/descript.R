@@ -210,7 +210,7 @@ descript <- function(df, funs=get_descriptFuns(), margin = NULL,
         groupkeys <- na.omit(dplyr::group_keys(df))
         gnames <- colnames(groupkeys)
         vars <- colnames(df)
-        vars <- vars[!(vars %in% colnames(groupkeys)) & sapply(df, is.factor)]
+        vars <- vars[!(vars %in% colnames(groupkeys)) & sapply(df, \(x) is.factor(x) || is.character(x))]
         ret <- lapply(vars, \(x){
             form <- sprintf("~ %s + %s", x, paste0(gnames, collapse='+'))
             xtab <- xtabs(as.formula(form), data = df)
@@ -218,6 +218,7 @@ descript <- function(df, funs=get_descriptFuns(), margin = NULL,
         })
         attr(ret, 'dim') <- length(vars)
         attr(ret, 'dimnames') <- list(VARIABLE=vars)
+        attr(ret, 'discrete') <- TRUE
         class(ret) <- c('bybye', 'by')
         return(ret)
 
@@ -261,7 +262,7 @@ descript <- function(df, funs=get_descriptFuns(), margin = NULL,
         }
         if(collapse){
             nms <- expand.grid(attr(out, 'dimnames'))
-            each <- sapply(out, nrow)
+            each <- vapply(out, function(x) if(is.null(x)) 0L else nrow(x), integer(1L))
             nms <- nms[rep(1:nrow(nms), times=each), , drop=FALSE]
             tmp <- lapply(out, dplyr::as_tibble)
             tmp2 <- as.data.frame(bind_rows(tmp, .id='id'))

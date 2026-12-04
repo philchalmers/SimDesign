@@ -481,10 +481,6 @@ test_that('descript discrete variables with groups', {
 
 test_that('descript collapse with empty group cells', {
 
-    skip('Known issue: collapse=TRUE fails when any by() cell is empty (sapply(out, nrow) returns a list when a cell is NULL)')
-
-    library(SimDesign)
-
     # empty combination (cyl 8 x vs 1)
     groups <- c('cyl', 'vs')
     ret <- fmtcars |> group_by(cyl, vs) |> select(mpg, wt) |> descript(collapse=TRUE)
@@ -501,10 +497,6 @@ test_that('descript collapse with empty group cells', {
 
 test_that('descript discrete with groups and character variables', {
 
-    skip('Known issue: grouped discrete=TRUE only picks up factors, not character vectors (ungrouped discrete=TRUE includes both)')
-
-    library(SimDesign)
-
     chr <- fmtcars
     chr$am <- as.character(chr$am)
     chr$vs <- as.character(chr$vs)
@@ -516,10 +508,6 @@ test_that('descript discrete with groups and character variables', {
 })
 
 test_that('descript grouped discrete printing labels variables', {
-
-    skip('Known issue: grouped discrete=TRUE output lacks the "discrete" attribute, so print.bybye() omits "VARIABLE: <name>" headers (ungrouped output has them)')
-
-    library(SimDesign)
 
     out <- capture.output(print(fmtcars |> group_by(cyl) |> descript(discrete=TRUE)))
     expect_true(any(grepl('VARIABLE: vs', out, fixed=TRUE)))
