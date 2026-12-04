@@ -544,6 +544,8 @@ fmtcars |> descript(discrete=TRUE)
 #> automatic    19    0.59375
 #> manual       13    0.40625
 fmtcars |> group_by(cyl) |> descript(discrete=TRUE)
+#> VARIABLE: vs
+#> 
 #> $COUNTS
 #>    cyl
 #> vs   4  6  8
@@ -559,6 +561,8 @@ fmtcars |> group_by(cyl) |> descript(discrete=TRUE)
 #> 
 #> ------------------------------------------------------------
 #>  
+#> VARIABLE: am
+#> 
 #> $COUNTS
 #>            cyl
 #> am           4  6  8
@@ -572,6 +576,8 @@ fmtcars |> group_by(cyl) |> descript(discrete=TRUE)
 #>   manual    0.250 0.094 0.062
 #> 
 fmtcars |> group_by(am) |> descript(discrete=TRUE)
+#> VARIABLE: cyl
+#> 
 #> $COUNTS
 #>    am
 #> cyl automatic manual
@@ -589,6 +595,8 @@ fmtcars |> group_by(am) |> descript(discrete=TRUE)
 #> 
 #> ------------------------------------------------------------
 #>  
+#> VARIABLE: vs
+#> 
 #> $COUNTS
 #>    am
 #> vs  automatic manual
@@ -602,6 +610,8 @@ fmtcars |> group_by(am) |> descript(discrete=TRUE)
 #>   1     0.219  0.219
 #> 
 fmtcars |> group_by(cyl, am) |> descript(discrete=TRUE)
+#> VARIABLE: vs
+#> 
 #> $COUNTS
 #> , , am = automatic
 #> 
@@ -637,6 +647,8 @@ fmtcars |> group_by(cyl, am) |> descript(discrete=TRUE)
 
 # express proportions as row (1) or column (2) marginals (or higher)
 fmtcars |> group_by(cyl) |> descript(discrete=TRUE, margin = 1)
+#> VARIABLE: vs
+#> 
 #> $COUNTS
 #>    cyl
 #> vs   4  6  8
@@ -652,6 +664,8 @@ fmtcars |> group_by(cyl) |> descript(discrete=TRUE, margin = 1)
 #> 
 #> ------------------------------------------------------------
 #>  
+#> VARIABLE: am
+#> 
 #> $COUNTS
 #>            cyl
 #> am           4  6  8
@@ -665,6 +679,8 @@ fmtcars |> group_by(cyl) |> descript(discrete=TRUE, margin = 1)
 #>   manual    0.615 0.231 0.154
 #> 
 fmtcars |> group_by(cyl) |> descript(discrete=TRUE, margin = 2)
+#> VARIABLE: vs
+#> 
 #> $COUNTS
 #>    cyl
 #> vs   4  6  8
@@ -680,6 +696,8 @@ fmtcars |> group_by(cyl) |> descript(discrete=TRUE, margin = 2)
 #> 
 #> ------------------------------------------------------------
 #>  
+#> VARIABLE: am
+#> 
 #> $COUNTS
 #>            cyl
 #> am           4  6  8
