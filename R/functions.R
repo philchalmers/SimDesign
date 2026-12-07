@@ -289,7 +289,8 @@ mainsim <- function(index, condition, condition.row, generate, analyse, fixed_ob
     generate_time <- analyse_time <- 0
     while(TRUE){
 
-        Warnings <- NULL
+        # only the warnings (and seeds) of the accepted draw are kept
+        Warnings <- warning_message_seeds <- NULL
         wHandler <- function(w) {
             Warnings <<- c(Warnings, list(w))
             invokeRestart("muffleWarning")

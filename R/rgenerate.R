@@ -192,7 +192,6 @@ rValeMaurelli <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mea
     stopifnot(ncol(sigma) == length(kurt))
     sds <- sqrt(diag(sigma))
     cor <- cov2cor(sigma)
-    chol_corr <- t(chol(cor))
     k <- ncol(cor)
     for (i in 1:k){
         if (kurt[i] <= skew[i]^2 - 2){
@@ -243,7 +242,9 @@ rValeMaurelli <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mea
 			inter[j, i] <- inter[i,j]
 		}
 	}
-	Z <- t(chol_corr %*% t(matrix(rnorm(n*k), ncol=k)))
+	diag(inter) <- 1
+	chol_inter <- t(chol(inter))
+	Z <- t(chol_inter %*% t(matrix(rnorm(n*k), ncol=k)))
 	Z2 <- Z^2
 	Z3 <- Z^3
 
@@ -333,9 +334,8 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
                       gam3 = NaN, gam4=NaN, return_coefs = FALSE, coefs = NULL,
                       control = list(trace = FALSE, max.ntry = 15, obj.tol = 1e-10, n.valid.sol = 1)){
 
-    sd <- diag(sigma)
+    sd <- sqrt(diag(sigma))
     corr <- cov2cor(sigma)
-    chol_corr <- t(chol(corr))
     skewness <- skew
     kurtosis <- kurt
 
@@ -685,14 +685,16 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
         }
 
         else{
-            matched = compiled[compiled["g1"]==skewness[i] & compiled["g2"]==kurtosis[i]
-            	& compiled["g3"] == gam3[i] & compiled["g4"] == gam4[i]
-            	& compiled["tol"]<=control[["obj.tol"]],]
+            matched <- compiled[0L, , drop=FALSE]
+            if(nrow(compiled) > 0L)
+                matched = compiled[compiled["g1"]==skewness[i] & compiled["g2"]==kurtosis[i]
+                	& compiled["g3"] == gam3[i] & compiled["g4"] == gam4[i]
+                	& compiled["tol"]<=control[["obj.tol"]],]
             if (nrow(matched)>0){
             	if (control[["trace"]]){
             		cat("Configuration found in compiled list. Compiled coefficients will be used. \n")
             	}
-            	matched = matched[order(-matched$tol)]
+            	matched = matched[order(-matched$tol),]
             	curr.coeff = c(as.vector(matched[1,c("c0", "c1", "c2", "c3", "c4", "c5")]))
             	curr.obj = matched[1, "tol"]
             	gam3_fit[i] = matched[1, "g3"]
@@ -771,7 +773,8 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
     c5 <- as.vector(coeff[6,], mode = "numeric")
 
     ## Generate intermediate normal distribution with desired intermediate correlation
-    Z <- t(chol_corr %*% t(matrix(rnorm(n*k), ncol=k)))
+    chol_inter <- t(chol(unname(inter.corr)))
+    Z <- t(chol_inter %*% t(matrix(rnorm(n*k), ncol=k)))
     Z2 <- Z^2
     Z3 <- Z^3
     Z4 <- Z^4

@@ -1584,7 +1584,6 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                    grepl('reached elapsed time limit', colnames(Result_list[[pick_tmp - 1]]))))
                 pick_tmp <- pick_tmp - 1
         start <- ifelse(is.na(resume.row), pick_tmp, resume.row)
-        time0 <- time1 - Result_list[[start-1L]]$SIM_TIME
     }
     TIME0 <- proc.time()[3L]
     if(file.exists(tmpfilename)){

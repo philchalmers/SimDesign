@@ -77,5 +77,44 @@ test_that('extras', {
                      as.data.frame(SimCollect(simobj = res1))[, c("N", "nrow_condition", "N_seen", "n_rep")])
 
 
+    owd <- setwd(tempdir())
+    on.exit(setwd(owd), add = TRUE)
+    SimClean()
+
+    Design <- createDesign(N = c(10, 20, 30))
+    interrupt_now <- TRUE
+    Generate <- function(condition, fixed_objects) {
+        # simulate the R session being killed part way through row 2
+        if(condition$N == 20 && interrupt_now)
+            signalCondition(structure(class = c('interrupt', 'condition'),
+                                      list(message = 'killed', call = NULL)))
+        rnorm(condition$N)
+    }
+    Analyse <- function(condition, dat, fixed_objects) {
+        if(condition$N == 10) stop('row 1 always fails')
+        c(m = mean(dat))
+    }
+    Summarise <- function(condition, results, fixed_objects) colMeans(results)
+
+    out <- tryCatch(
+        runSimulation(Design, replications = 5, generate = Generate,
+                      analyse = Analyse, summarise = Summarise,
+                      max_errors = 3, verbose = FALSE),
+        interrupt = function(i) 'interrupted')
+    expect_equal(out, 'interrupted')
+    expect_true(any(grepl('SIMDESIGN-TEMPFILE', dir())))
+
+    interrupt_now <- FALSE
+    res <- suppressWarnings(
+        runSimulation(Design, replications = 5, generate = Generate,
+                      analyse = Analyse, summarise = Summarise,
+                      max_errors = 3, verbose = FALSE))
+    expect_equal(nrow(res), 3L)
+    expect_true(is.na(res$m[1L]))
+    expect_false(any(is.na(res$m[2:3])))
+    expect_false(any(grepl('SIMDESIGN-TEMPFILE', dir())))
+    SimClean()
+
+
 
 })
