@@ -500,7 +500,7 @@ MAE <- function(estimate, parameter = NULL, type = 'MAE', center = mean,
     if(isList(estimate)){
         return(unwind_apply_wind.list(
             lst=estimate, mat=parameter, fun=MAE, center=center,
-            type=type, abs=abs, percent=percent, unname=unname))
+            type=type, percent=percent, unname=unname))
     }
 
     if(is.data.frame(estimate)) estimate <- as.matrix(estimate)
@@ -1064,7 +1064,8 @@ ECR <- function(CIs, parameter, tails = FALSE, CI_width = FALSE,
         for(i in seq(1L, ncol(CIs), by=2L)){
             ret <- c(ret, ECR(CIs[,c(i, i+1L)], parameter=parameter,
                               tails=tails, names=names[ind],
-                              CI_width=CI_width))
+                              CI_width=CI_width, complement=complement,
+                              unname=unname))
             ind <- ind + 1L
         }
         return(ret)
