@@ -182,12 +182,16 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
         }
     }
     if(is.finite(max_time)){
-        not_timed_out <- sapply(results, \(x) !is(x, 'timed_out'))
+        # replications interrupted part way by R.utils::withTimeout() return NULL
+        not_timed_out <- vapply(results, \(x) !is.null(x) && !is(x, 'timed_out'),
+                                logical(1L))
         if(!all(not_timed_out)){
             warning(sprintf('max_time exceeded; %i replications not evaluated for Design row %i',
                             length(not_timed_out) - sum(not_timed_out), condition.row),
                     call.=FALSE )
             results <- results[not_timed_out]
+            if(!length(results))
+                return(structure(NA, class='SimDesign_row_timed_out'))
         }
     }
     if(is(results, 'try-error')){

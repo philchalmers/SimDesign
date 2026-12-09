@@ -1557,7 +1557,9 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     names(Result_list) <- rownames(design)
     time0 <- time1 <- proc.time()[3L]
     files <- dir(out_rootdir)
+    resuming <- FALSE
     if(resume && !MPI && any(files == tmpfilename) && is.null(load_seed) && debug == 'none'){
+        resuming <- TRUE
         if(verbose && is.na(resume.row))
             message(sprintf(c('Resuming simulation from %s file. ',
                               '\nIf not intended, use SimClean() prior to calling runSimulation()'),
@@ -1585,15 +1587,19 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         start <- ifelse(is.na(resume.row), pick_tmp, resume.row)
     }
     TIME0 <- proc.time()[3L]
-    if(file.exists(tmpfilename)){
+    if(resuming){
         tmp <- attr(Result_list, 'SimDesign_names')
-        save_results_dirname <- tmp['save_results_dirname']
-        save_seeds_dirname <- tmp['save_seeds_dirname']
-        design_names <- tmp['design_names']
+        strip_root <- function(x){
+            root <- paste0(out_rootdir, '/')
+            x <- unname(x)
+            if(startsWith(x, root)) substring(x, nchar(root) + 1L) else x
+        }
+        save_results_dirname <- strip_root(tmp['save_results_dirname'])
+        save_seeds_dirname <- strip_root(tmp['save_seeds_dirname'])
     }
     if(save_results){
         save <- TRUE
-        if(!file.exists(file.path(out_rootdir, tmpfilename))) {
+        if(!resuming) {
             if(safe && is.null(save_results_filename)){
                 tmp <- save_results_dirname
                 count <- 1L
@@ -1615,7 +1621,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     }
     if(save_seeds){
         save <- TRUE
-        if(!file.exists(file.path(out_rootdir, tmpfilename))) {
+        if(!resuming) {
             if(safe){
                 tmp <- save_seeds_dirname
                 count <- 1L
@@ -1675,6 +1681,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         if(max_RAM < 0)
             stop(sprintf('max_RAM must be higher than %s. Please increase', RAM_used()), call.=FALSE)
     }
+    terminated_early <- row_timed_out <- FALSE
     for(i in start:end){
         time0 <- proc.time()[3L]
         if(summarise_asis){
@@ -1715,6 +1722,10 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                                          progress=progress, store_results=FALSE, use_try=use_try,
                                          stop_on_fatal=stop_on_fatal, max_time=max_time, max_RAM=max_RAM,
                                          allow_gen_errors=!SimSolveRun, logging=control$logging)
+            if(is(Result_list[[i]], 'SimDesign_row_timed_out')){
+                terminated_early <- row_timed_out <- TRUE
+                break
+            }
             time1 <- proc.time()[3L]
             stored_time <- stored_time + (time1 - time0)
         } else {
@@ -1759,6 +1770,10 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                             progress=progress, store_results=store_results, use_try=use_try,
                             stop_on_fatal=stop_on_fatal, max_time=max_time, max_RAM=max_RAM,
                             allow_gen_errors=!SimSolveRun, logging=control$logging)
+            if(is(tmp, 'SimDesign_row_timed_out')){
+                terminated_early <- row_timed_out <- TRUE
+                break
+            }
             if(SimSolveRun){
                 full_results <- attr(tmp, 'full_results')
                 condition <- if(was_tibble) dplyr::as_tibble(design[i,]) else design[i,]
@@ -1806,16 +1821,40 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         if(print_RAM)
             memory_used[i+1L] <- RAM_used()
         if(nrow(design) > 1L && i < nrow(design)){
-            if((time1 - TIME0) > max_time){
-                stop('max_time exceeded. See the stored temporary files for last evaluated results',
-                     call.=FALSE)
-            }
-            if(is.finite(max_RAM)){
-                if(RAM_used(format = FALSE) > max_RAM)
-                    stop('max_RAM exceeded. See the stored temporary files for last evaluated results',
-                         call.=FALSE)
+            exceeded <- if((time1 - TIME0) > max_time) 'max_time'
+                else if(is.finite(max_RAM) && RAM_used(format = FALSE) > max_RAM) 'max_RAM'
+                else NULL
+            if(!is.null(exceeded)){
+                warning(sprintf(paste0('%s exceeded; returning the %i completed design row(s) ',
+                                       'of %i.%s'), exceeded, i, nrow(design),
+                                if(save || save_results)
+                                    ' Call runSimulation() again with the same inputs to resume.'
+                                else ''), call.=FALSE)
+                terminated_early <- TRUE
+                break
             }
         }
+    }
+    if(terminated_early){
+        # rows that started but could not evaluate any replication are dropped
+        if(row_timed_out){
+            Result_list[i] <- list(NULL)
+            i <- i - 1L
+            warning(sprintf(paste0('max_time exceeded; returning the %i completed design row(s) ',
+                                   'of %i.%s'), i, nrow(design),
+                            if(save || save_results)
+                                ' Call runSimulation() again with the same inputs to resume.'
+                            else ''), call.=FALSE)
+            if(i == 0L)
+                stop('max_time exceeded before any replication was evaluated', call.=FALSE)
+        }
+        keep <- seq_len(i)
+        Result_list <- Result_list[keep]
+        design <- design[keep, , drop=FALSE]
+        replications <- replications[keep]
+        Design.ID <- Design.ID[keep]
+        memory_used <- memory_used[c(1L, keep + 1L)]
+        if(length(seed) > 1L) seed <- seed[keep]
     }
 
     memory_used <- memory_used[-1L]
@@ -1996,7 +2035,8 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
             message(paste('\nSaving simulation results to file:', filename))
         saveRDS(Final, file.path(out_rootdir, filename))
     }
-    if(save || save_results || save_seeds) file.remove(file.path(out_rootdir, tmpfilename))
+    if((save || save_results || save_seeds) && !terminated_early)
+        file.remove(file.path(out_rootdir, tmpfilename))
     if(notification %in% c('condition', 'complete')) notify_single_or_list(notifier, "complete", list(final = Final))
     if(beep)
         beepr::beep(sound=sound)

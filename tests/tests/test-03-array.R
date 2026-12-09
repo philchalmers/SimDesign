@@ -34,10 +34,11 @@ test_that('array', {
     }
 
      # time test across conditions
-    expect_error(suppressWarnings(runSimulation(design=Design, replications=4, generate=Generate,
+    res0 <- suppressWarnings(runSimulation(design=Design, replications=4, generate=Generate,
                   analyse=Analyse.slow, summarise=Summarise,
                   control = list(max_time = "00:00:06", max_RAM = "4GB"),
-                  verbose=FALSE)))
+                  verbose=FALSE))
+    expect_true(nrow(res0) < nrow(Design))
     files <- dir()
     file <- files[grepl('SIMDESIGN-TEMPFILE', files)]
     res <- SimRead(file)
