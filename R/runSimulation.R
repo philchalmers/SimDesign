@@ -1870,11 +1870,14 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     }
     if(store_results && !summarise_asis){
         stored_Results_list <- lapply(Result_list, \(x) attr(x, 'full_results'))
-        if(is(stored_Results_list[[1L]], 'data.frame') ||
-           is(stored_Results_list[[1L]], 'matrix')){
-            for(i in seq_len(length(stored_Results_list)))
+        # fatally terminated rows have no stored results
+        first_stored <- Find(Negate(is.null), stored_Results_list)
+        if(is(first_stored, 'data.frame') || is(first_stored, 'matrix')){
+            for(i in seq_len(length(stored_Results_list))){
+                if(is.null(stored_Results_list[[i]])) next
                 stored_Results_list[[i]] <- cbind(design[i,],
                                                  stored_Results_list[[i]], row.names=NULL)
+            }
             stored_Results_list <- dplyr::bind_rows(stored_Results_list)
             stored_Results_list$ID <- NULL
             stored_Results_list <- dplyr::as_tibble(stored_Results_list)

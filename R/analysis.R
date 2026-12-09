@@ -13,7 +13,6 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
     #  and number of replications desired
 
     # Call prepare function once per condition if provided
-    prepare_error_seed <- NULL
     prepare_Random.seed <- NULL
     if(!is.null(prepare)) {
         # Restore seed if debugging prepare
@@ -34,10 +33,18 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
         prep_result <- try(prepare(condition=condition, fixed_objects=fixed_objects), silent=TRUE)
 
         if(is(prep_result, 'try-error')){
-            # Capture seed on error (similar to mainsim)
-            prepare_error_seed <- prepare_Random.seed
-            stop(sprintf('prepare() failed for condition %i with error: %s',
-                         condition$ID, as.character(prep_result)), call.=FALSE)
+            msg <- sprintf('prepare() failed for condition %i with error: %s',
+                           condition$ID,
+                           conditionMessage(attr(prep_result, 'condition')))
+            if(stop_on_fatal) stop(msg, call.=FALSE)
+            # treat as a fatal termination of this row, keeping the seed so
+            # that it can be replayed with load_seed_prepare
+            ret <- c(FATAL_TERMINATION=msg)
+            attr(ret, 'prepare_error_seed') <- prepare_Random.seed
+            if(progress)
+                message('\nWARNING: Condition terminated because prepare() failed; ',
+                        'using NA placeholders. \n\t ', msg)
+            return(ret)
         }
         fixed_objects <- prep_result
     }
@@ -259,7 +266,7 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
                            condition=condition, fixed_objects=fixed_objects), TRUE)
     if(!use_try){
         if(is(sim_results, 'try-error')){
-            on.exit(myundebug(Functions$summarise))
+            on.exit(myundebug(Functions$summarise), add = TRUE)
             debug(Functions$summarise)
             try(Functions$summarise(results=results,
                                 condition=condition, fixed_objects=fixed_objects), TRUE)
@@ -283,8 +290,6 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
     attr(ret, 'error_seeds') <- try_error_seeds
     attr(ret, 'warning_seeds') <- warning_message_seeds
     attr(ret, 'summarise_list') <- summarise_list
-    if(!is.null(prepare_error_seed))
-        attr(ret, 'prepare_error_seed') <- prepare_error_seed
 
     if(store_results)
         attr(ret, 'full_results') <- tabled_results
