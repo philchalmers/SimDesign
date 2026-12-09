@@ -894,8 +894,16 @@ genSeeds <- function(design = 1L, iseed = NULL, arrayID = NULL, old.seeds = NULL
         }
     } else {
         rngkind <- RNGkind()
+        old_seed <- if(exists('.Random.seed', envir = globalenv(), inherits = FALSE))
+            get('.Random.seed', envir = globalenv(), inherits = FALSE) else NULL
+        on.exit({
+            RNGkind(rngkind[1L], rngkind[2L], rngkind[3L])
+            if(is.null(old_seed)){
+                if(exists('.Random.seed', envir = globalenv(), inherits = FALSE))
+                    rm('.Random.seed', envir = globalenv())
+            } else assign('.Random.seed', old_seed, envir = globalenv())
+        })
         RNGkind("L'Ecuyer-CMRG")
-        on.exit({RNGkind(rngkind[1L]); set.seed(NULL)})
         seed <- if(!is.null(arrayID)) vector('list', 1L)
             else vector('list', nrow(design))
         set.seed(iseed)
