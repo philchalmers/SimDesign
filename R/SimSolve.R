@@ -542,9 +542,10 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
     if(missing(generate) && !missing(analyse))
         generate <- function(condition, dat, fixed_objects){}
     GENERATE_FUNCTIONS <- generate
-    char_functions <- c(deparse(substitute(ANALYSE_FUNCTIONS)),
-                             deparse(substitute(GENERATE_FUNCTIONS)))
-    if(any(grepl('browser\\(', char_functions))){
+    user_funs <- c(if(is.list(analyse)) analyse else list(analyse),
+                   if(is.list(generate)) generate else list(generate),
+                   list(summarise))
+    if(any(vapply(user_funs, uses_call, logical(1L), name='browser'))){
         if(verbose && parallel)
             message(paste0('A browser() call was detected. Parallel processing ',
                            'will be disabled while browser() is visible'))
@@ -573,7 +574,7 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
         attr(design.row, 'SimSolve') <- TRUE
         ret <- runSimulation(design=design.row, replications=replications,
                              generate=generate, analyse=analyse,
-                             summarise=summarise, parallel=parallel, cl=cl,
+                             summarise=summarise, parallel=if(useFuture) 'future' else parallel, cl=cl,
                              save=FALSE, resume=FALSE, verbose=FALSE,
                              control=.SIMDENV$FromSimSolve$control, ...) |>
             manageWarnings(suppress="\'package:stats\' may not be available when loading")
@@ -611,16 +612,6 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
              call.=FALSE)
     roots <- vector('list', nrow(design))
     .SIMDENV$SimSolveInteger <- integer
-    if(is.character(parallel)){
-        useFuture <- tolower(parallel) == 'future'
-        parallel <- TRUE
-    } else useFuture <- FALSE
-    if(parallel){
-        if(!useFuture && is.null(cl)){
-            cl <- parallel::makeCluster(ncores, type=type)
-            on.exit(parallel::stopCluster(cl), add = TRUE)
-        }
-    }
     export_funs <- parent_env_fun(control$global_fun_level)
     if(parallel){
         if(!useFuture && is.null(cl)){
@@ -743,7 +734,8 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
     if(file.exists(tmpfilename)) file.remove(tmpfilename)
     ret <- design
     vals <- sapply(roots, function(x) x$root)
-    ret[, which(is.na(ret[i,])), drop=TRUE] <- vals
+    for(r in seq_len(nrow(ret)))
+        ret[r, which(is.na(design[r, ]))] <- vals[r]
     attr(ret, 'roots') <- roots
     attr(ret, 'summarise_fun') <- summarise
     attr(ret, 'solve_name') <- solve_name

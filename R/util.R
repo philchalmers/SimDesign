@@ -532,22 +532,27 @@ combined_Generate <- function(condition, fixed_objects){
     if(!is.null(.SIMDENV$GENERATE_FUNCTIONS))
         GENERATE_FUNCTIONS <- .SIMDENV$GENERATE_FUNCTIONS
     nfuns <- length(GENERATE_FUNCTIONS)
-    ret <- vector('list', nfuns)
     nms <- names(GENERATE_FUNCTIONS)
-    names(ret) <- nms
     if(is.null(nms)) nms <- 1L:nfuns
+    ret <- NULL
+    generated <- FALSE
     for(i in nms){
         tried <- try(GENERATE_FUNCTIONS[[i]](condition=condition,
                                             fixed_objects=fixed_objects), silent=TRUE)
         if(is(tried, 'try-error')){
-            if(inherits(attr(tried, 'condition'), 'SimDesign_GenerateIf'))
-                tried <- NULL
-        } else ret <- tried
+            if(inherits(attr(tried, 'condition'), 'SimDesign_GenerateIf')) next
+            stop(conditionMessage(attr(tried, 'condition')), call.=FALSE)
+        }
+        ret <- tried
+        generated <- TRUE
     }
-    if(is.null(ret))
+    if(!generated)
         stop('No data was generated for supplied condition. Please fix', call.=FALSE)
     ret
 }
+
+uses_call <- function(fun, name)
+    is.function(fun) && !is.primitive(fun) && name %in% all.names(body(fun))
 
 toTabledResults <- function(results){
     tabled_results <- if(is.data.frame(results[[1]]) && nrow(results[[1L]]) == 1L){

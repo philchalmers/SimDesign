@@ -388,7 +388,7 @@ runArraySimulation <- function(design, ..., replications,
             t1 <- Sys.time()
             cat(sprintf('\n\nSimulation end date: %s\n', format(t1, "%a %b %d %X %Y")))
             cat(sprintf('Total elapsed time: %s',
-                        timeFormater(as.numeric(t1 - t0)/60, output='SBATCH')))
+                        timeFormater(as.numeric(difftime(t1, t0, units='mins')), output='SBATCH')))
             if("WARNINGS" %in% colnames(ret)) cat(sprintf('\nWARNINGS: %d\n',
                                                           sum(ret$WARNINGS, na.rm=TRUE)))
             if("ERRORS" %in% colnames(ret)) cat(sprintf('\nERRORS: %d\n',

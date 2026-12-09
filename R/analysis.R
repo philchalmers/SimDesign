@@ -210,7 +210,9 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
             splt <- strsplit(out, "Last error message was:   ")[[1L]]
             if(splt[1L] == "Error : Invalid object returned from Analyse()")
                 stop("Analyse() must return a numeric vector, list, or data.frame", call.=FALSE)
-            ret <- c(FATAL_TERMINATION=splt[2L])
+            # errors other than max_errors have no 'Last error message' part
+            ret <- c(FATAL_TERMINATION=if(length(splt) > 1L) splt[2L]
+                     else sub('^Error[^:]*: *', '', out))
             if(progress)
                 message(c('\nWARNING: Condition terminated because of consecutive errors;',
                           ' using NA placeholders. \n\t Last error message was: '),

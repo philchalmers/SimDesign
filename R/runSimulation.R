@@ -1242,15 +1242,6 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
             .SIMDENV$GENERATE_FUNCTIONS <- GENERATE_FUNCTIONS <- generate
             on.exit(.SIMDENV$GENERATE_FUNCTIONS <- NULL, add = TRUE)
             generate <- combined_Generate
-            for(i in 1L:length(generate)){
-                char_functions <- deparse(substitute(.SIMDENV$GENERATE_FUNCTIONS[[i]]))
-                if(any(grepl('browser\\(', char_functions))){
-                    if(verbose && parallel)
-                        message(paste0('A browser() call was detected. Parallel processing/object ',
-                                       'saving will be disabled while visible'))
-                    save <- save_results <- save_seeds <- parallel <- MPI <- useFuture <- FALSE
-                }
-            }
         }
     }
     if(is.list(analyse)){
@@ -1270,15 +1261,6 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                 ifelse(is.null(control$try_all_analyse),
                        TRUE, control$try_all_analyse)
             analyse <- combined_Analyses
-            for(i in 1L:length(ANALYSE_FUNCTIONS)){
-                char_functions <- deparse(substitute(ANALYSE_FUNCTIONS[[i]]))
-                if(any(grepl('browser\\(', char_functions))){
-                    if(verbose && parallel)
-                        message(paste0('A browser() call was detected. Parallel processing/object ',
-                                       'saving will be disabled while visible'))
-                    save <- save_results <- save_seeds <- parallel <- MPI <- useFuture <- FALSE
-                }
-            }
         }
     }
     stopifnot(notification %in% c('none', 'condition', 'complete'))
@@ -1474,14 +1456,15 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     has_pkg_logical <- grepl("=|>|<", packages)
     if(any(has_pkg_logical))
         packages[has_pkg_logical] <- CheckPackages(packages[has_pkg_logical])
-    char_functions <- deparse(substitute(Functions[[i]]))
-    if(any(grepl('browser\\(', char_functions))){
+    # inspect every user-supplied function (including list elements)
+    user_funs <- c(Functions, GENERATE_FUNCTIONS, ANALYSE_FUNCTIONS, list(prepare))
+    if(any(vapply(user_funs, uses_call, logical(1L), name='browser'))){
         if(verbose && parallel)
             message(paste0('A browser() call was detected. Parallel processing/object ',
                     'saving will be disabled while visible'))
         save <- save_results <- save_seeds <- parallel <- MPI <- useFuture <- FALSE
     }
-    if(any(grepl('attach\\(', char_functions)))
+    if(any(vapply(user_funs, uses_call, logical(1L), name='attach')))
         stop('Did you mean to use Attach() instead of attach()?', call.=FALSE)
     was_tibble <- FALSE
     if(is(design, 'tbl') || is(design, 'tbl_df')){
