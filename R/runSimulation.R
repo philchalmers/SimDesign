@@ -1467,8 +1467,12 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         verbose <- FALSE
     }
     packages <- unique(c(packages, 'SimDesign'))
-    if(all(names(utils::sessionInfo()$otherPkgs) != 'future'))
-        packages <- unique(c(packages, names(utils::sessionInfo()$otherPkgs)))
+    otherPkgs <- .packages()
+    otherPkgs <- otherPkgs[!vapply(otherPkgs, function(x)
+        identical(utils::packageDescription(x, fields = 'Priority'), 'base'),
+        logical(1L))]
+    if(all(otherPkgs != 'future'))
+        packages <- unique(c(packages, otherPkgs))
     has_pkg_logical <- grepl("=|>|<", packages)
     if(any(has_pkg_logical))
         packages[has_pkg_logical] <- CheckPackages(packages[has_pkg_logical])
