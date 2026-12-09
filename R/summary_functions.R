@@ -289,8 +289,6 @@ RMSE <- function(estimate, parameter = NULL, type = 'RMSE', center = mean,
     if(is.data.frame(parameter)) parameter <- unlist(parameter)
     stopifnot(is.vector(parameter))
     if(length(parameter) == 1L) parameter <- rep(parameter, n_col)
-    ret <- sapply(1L:ncol(estimate), function(i)
-        sqrt(mean((estimate[,i] - parameter[i])^2)))
     equal_len <- length(estimate) == length(parameter)
     if(!equal_len)
         stopifnot(ncol(estimate) == length(parameter))

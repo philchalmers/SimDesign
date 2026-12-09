@@ -1305,8 +1305,6 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     max_RAM <- sbatch_RAM2bytes(max_RAM)
     MPI <- ifelse(is.null(control$MPI), FALSE, control$MPI)
 
-    .options.mpi <- ifelse(is.null(control$.options.mpi),
-                           list(), control$.options.mpi)
     type <- if(is.null(control$type))
         ifelse(.Platform$OS.type == 'windows', 'PSOCK', 'FORK')
         else control$type
@@ -1333,9 +1331,6 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
             save <- save_results <- TRUE
         }
     } else save <- FALSE
-    if(!all(names(save_results) %in%
-            c('compname', 'save_results_dirname')))
-        stop('save_details contains elements that are not supported', call.=FALSE)
     generate <- compiler::cmpfun(generate)
     analyse <- compiler::cmpfun(analyse)
 
@@ -1698,7 +1693,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                                          prepare=prepare,
                                          load_seed_prepare=load_seed_prepare,
                                          cl=if(i %in% not_parallel) NULL else cl,
-                                         MPI=MPI, .options.mpi=.options.mpi, seed=seed[i],
+                                         MPI=MPI, seed=seed[i],
                                          boot_draws=boot_draws, boot_method=boot_method, CI=CI,
                                          save=save, allow_na=allow_na, allow_nan=allow_nan,
                                          save_results=save_results,
@@ -1742,7 +1737,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                             prepare=prepare,
                             load_seed_prepare=load_seed_prepare,
                             cl=if(i %in% not_parallel) NULL else cl,
-                            MPI=MPI, .options.mpi=.options.mpi, seed=seed[i],
+                            MPI=MPI, seed=seed[i],
                             store_Random.seeds=store_Random.seeds,
                             boot_method=boot_method, boot_draws=boot_draws, CI=CI,
                             save=save, allow_na=allow_na, allow_nan=allow_nan,
