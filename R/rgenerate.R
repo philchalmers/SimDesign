@@ -473,9 +473,8 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
             start <- sapply(c(.5, .25, .1, .01, .001, .0001), function(x) rnorm(1, sd = x))
         }
 
-        if(length(OPT) == 0){
-            stop(paste0("cannot find the coefficients of polynomial after ", control[["max.ntry"]], " attempts"))
-        }
+        # NULL lets the caller retry with other gam3/gam4 values
+        if(length(OPT) == 0) return(NULL)
 
         min.obj <- 1e20
         idx <- -1
@@ -662,8 +661,9 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
                         j <- j+1
                     }
                     else if(j3==upper+1 && j==upper){
-                        # input = "y"
-                        stop("No solutions found after ", iterations," iterations")
+                        stop("No polynomial solution found for skew = ", skewness[i],
+                             " and kurt = ", kurtosis[i], " after ", iterations,
+                             " gam3/gam4 combinations", call.=FALSE)
                     }
                 }
             }
@@ -676,11 +676,6 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
                 to_append = matrix(c(skewness[i],kurtosis[i],curr.obj,gam3_fit[i], gam4_fit[i], curr.coeff), nrow=1)
             }
 
-            if (is.null(poly.coeff)){
-                cat("Error: no solution found for the combination of skewness: ", skewness[i], "; kurtosis: ",
-                    kurtosis[i], ".\n", sep = "")
-                return(invisible(NULL))
-            }
             }
         }
 
@@ -705,9 +700,9 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
             gam4_fit[i] = gam4[i]
             poly.coeff <- headrick02.poly.coeff(skewness[i], kurtosis[i], gam3_fit[i], gam4_fit[i], control = control)
             if(is.null(poly.coeff)){
-                cat("Error: no solution found for the combination of skewness: ", skewness[i], "; kurtosis: ",
-                    kurtosis[i], " gam3: ", gam3_fit[i], "; gam4: ", gam4_fit[i], ".\n", sep = "")
-                return(invisible(NULL))
+                stop("No polynomial solution found for skew = ", skewness[i], ", kurt = ",
+                     kurtosis[i], ", gam3 = ", gam3_fit[i], ", gam4 = ", gam4_fit[i],
+                     " after ", control[["max.ntry"]], " attempts", call.=FALSE)
             }
             else{
                 curr.coeff = poly.coeff$coeff
