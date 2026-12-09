@@ -219,31 +219,39 @@ rValeMaurelli <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mea
         x0 <- opt$par
 		x0
 	}
-	constants <- matrix(nrow=k, ncol=4)
-	for(i in 1:k) {
-		constants[i,2:4] <- t(constant(skew[i], kurt[i], start=c(1,0,0)))
-		constants[i,1] <- -(constants[i,3])
-	}
-	solve.p12 <- function(r12,a1,a2,b1,b2,c1,c2,d1,d2) { #Start Internal Function 2
-		ftn <- function(p12) {
-			((b1*b2+3*b1*d2+3*d1*b2+9*d1*d2)*p12)+((2*c1*c2)*p12^2)+((6*d1*d2)*p12^3)-r12
-		}
-		root <- uniroot(ftn, c(-1, 1), check.conv = TRUE)
-		p12 <- root$root
-		p12
-	}
-	inter <- matrix(0, k, k)
-	for(i in seq_len(k)) {
-		for(j in i:k) {
-		    if(i == j) next
-			inter[i,j] <- solve.p12(cor[i,j],constants[i,1],constants[j,1],constants[i,2],constants[j,2],
-			                        constants[i,3],constants[j,3],
-			                        constants[i,4],constants[j,4])
-			inter[j, i] <- inter[i,j]
-		}
-	}
-	diag(inter) <- 1
-	chol_inter <- t(chol(inter))
+    cache_key <- list(skew, kurt, unname(cor))
+    setup <- gen_cache_get('rValeMaurelli', cache_key)
+    if(is.null(setup)){
+    	constants <- matrix(nrow=k, ncol=4)
+    	for(i in 1:k) {
+    		constants[i,2:4] <- t(constant(skew[i], kurt[i], start=c(1,0,0)))
+    		constants[i,1] <- -(constants[i,3])
+    	}
+    	solve.p12 <- function(r12,a1,a2,b1,b2,c1,c2,d1,d2) { #Start Internal Function 2
+    		ftn <- function(p12) {
+    			((b1*b2+3*b1*d2+3*d1*b2+9*d1*d2)*p12)+((2*c1*c2)*p12^2)+((6*d1*d2)*p12^3)-r12
+    		}
+    		root <- uniroot(ftn, c(-1, 1), check.conv = TRUE)
+    		p12 <- root$root
+    		p12
+    	}
+    	inter <- matrix(0, k, k)
+    	for(i in seq_len(k)) {
+    		for(j in i:k) {
+    		    if(i == j) next
+    			inter[i,j] <- solve.p12(cor[i,j],constants[i,1],constants[j,1],constants[i,2],constants[j,2],
+    			                        constants[i,3],constants[j,3],
+    			                        constants[i,4],constants[j,4])
+    			inter[j, i] <- inter[i,j]
+    		}
+    	}
+    	diag(inter) <- 1
+    	chol_inter <- t(chol(inter))
+        setup <- list(constants=constants, chol_inter=chol_inter)
+        gen_cache_set('rValeMaurelli', cache_key, setup)
+    }
+    constants <- setup$constants
+    chol_inter <- setup$chol_inter
 	Z <- t(chol_inter %*% t(matrix(rnorm(n*k), ncol=k)))
 	Z2 <- Z^2
 	Z3 <- Z^3
@@ -604,161 +612,179 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
 
     ##Solve for coefficients c0-c5 using equation 18, 22, B1-B4
 
-    coeff <- NULL
-    obj.poly.coeff <- NULL
-    poly.coeff <- NULL
-    gam4_fit = rep(0,k)
-    gam3_fit = rep(0,k)
+    # solving for the polynomial coefficients and intermediate correlations is costly, so
+    # results are cached across calls (P5). Random restarts in the solver use a fixed
+    # internal seed so the chosen solution depends only on the inputs (not on the
+    # caller's RNG state or on whether the cache was hit)
+    solve_setup <- function(){
+        coeff <- NULL
+        obj.poly.coeff <- NULL
+        poly.coeff <- NULL
+        gam4_fit = rep(0,k)
+        gam3_fit = rep(0,k)
 
-    if(!is.null(coefs)){
-        colnames(coefs) <- c('g1', 'g2', 'tol', 'g3', 'g4', paste0('c', 0:5))
-        compiled <- coefs
-    } else compiled <- matched <- matrix(0)[-1L,, drop=FALSE]
+        if(!is.null(coefs)){
+            colnames(coefs) <- c('g1', 'g2', 'tol', 'g3', 'g4', paste0('c', 0:5))
+            compiled <- coefs
+        } else compiled <- matched <- matrix(0)[-1L,, drop=FALSE]
 
-    for(i in 1:k){
+        for(i in 1:k){
 
-        if(nrow(compiled) > 0L)
-            matched = compiled[compiled["g1"]==skewness[i] & compiled["g2"]==kurtosis[i] &
-                                   compiled["tol"]<=control[["obj.tol"]],]
+            if(nrow(compiled) > 0L)
+                matched = compiled[compiled["g1"]==skewness[i] & compiled["g2"]==kurtosis[i] &
+                                       compiled["tol"]<=control[["obj.tol"]],]
 
-        if (control[["trace"]]){
-            cat("Time elapsed ", as.numeric(Sys.time()-start, units="secs") ,
-                " seconds. Start fitting c0 - c5 for distribution ", i, ".\n", sep="")
-        }
-
-        if (default_gam3 && default_gam4){
-
-            if (nrow(matched) > 0){
-            	if (control[["trace"]]){
-            		cat("Configuration found in compiled list. Compiled coefficients will be used. \n")
-            	}
-            	matched = matched[order(-matched$tol),]
-            	curr.coeff = c(as.vector(matched[1,c("c0", "c1", "c2", "c3", "c4", "c5")]))
-            	curr.obj = matched[1, "tol"]
-            	gam3_fit[i] = matched[1, "g3"]
-            	gam4_fit[i] = matched[1, "g4"]
+            if (control[["trace"]]){
+                cat("Time elapsed ", as.numeric(Sys.time()-start, units="secs") ,
+                    " seconds. Start fitting c0 - c5 for distribution ", i, ".\n", sep="")
             }
+
+            if (default_gam3 && default_gam4){
+
+                if (nrow(matched) > 0){
+                	if (control[["trace"]]){
+                		cat("Configuration found in compiled list. Compiled coefficients will be used. \n")
+                	}
+                	matched = matched[order(-matched$tol),]
+                	curr.coeff = c(as.vector(matched[1,c("c0", "c1", "c2", "c3", "c4", "c5")]))
+                	curr.obj = matched[1, "tol"]
+                	gam3_fit[i] = matched[1, "g3"]
+                	gam4_fit[i] = matched[1, "g4"]
+                }
+                else{
+                j <- 1
+                j3 <- 1
+                poly.coeff <- NULL
+                upper = 4
+                # step_size = 4
+                iterations = 0
+                while(j<=15 && j3<=15 && is.null(poly.coeff)){
+                    iterations = iterations + 1
+                    tic = Sys.time()
+                    gam3_fit[i] = gam3[i]/2*2^j3
+                    gam4_fit[i] = gam4[i]/2*2^j
+                    poly.coeff <- headrick02.poly.coeff(skewness[i], kurtosis[i], gam3_fit[i], gam4_fit[i], control = control)
+                    if(is.null(poly.coeff)){
+                        if (control[["trace"]]){
+                            cat("Trial ",iterations," unsuccessful. Time spent: ", as.numeric(Sys.time()-tic, units="secs") , " seconds.\n", sep = "")
+                        }
+                        j3 <- j3+1
+                        if(j3==upper+1 && j<upper){
+                            j3 <- 1
+                            j <- j+1
+                        }
+                        else if(j3==upper+1 && j==upper){
+                            stop("No polynomial solution found for skew = ", skewness[i],
+                                 " and kurt = ", kurtosis[i], " after ", iterations,
+                                 " gam3/gam4 combinations", call.=FALSE)
+                        }
+                    }
+                }
+                if(!is.null(poly.coeff)){
+                    if (control[["trace"]]){
+                        cat("Trial ",iterations," successful. Time spent: ", as.numeric(Sys.time()-tic, units="secs") , " seconds.\n", sep = "")
+                    }
+                    curr.coeff = poly.coeff$coeff
+                    curr.obj = poly.coeff$min.obj
+                    to_append = matrix(c(skewness[i],kurtosis[i],curr.obj,gam3_fit[i], gam4_fit[i], curr.coeff), nrow=1)
+                }
+
+                }
+            }
+
             else{
-            j <- 1
-            j3 <- 1
-            poly.coeff <- NULL
-            upper = 4
-            # step_size = 4
-            iterations = 0
-            while(j<=15 && j3<=15 && is.null(poly.coeff)){
-                iterations = iterations + 1
-                tic = Sys.time()
-                gam3_fit[i] = gam3[i]/2*2^j3
-                gam4_fit[i] = gam4[i]/2*2^j
+                matched <- compiled[0L, , drop=FALSE]
+                if(nrow(compiled) > 0L)
+                    matched = compiled[compiled["g1"]==skewness[i] & compiled["g2"]==kurtosis[i]
+                    	& compiled["g3"] == gam3[i] & compiled["g4"] == gam4[i]
+                    	& compiled["tol"]<=control[["obj.tol"]],]
+                if (nrow(matched)>0){
+                	if (control[["trace"]]){
+                		cat("Configuration found in compiled list. Compiled coefficients will be used. \n")
+                	}
+                	matched = matched[order(-matched$tol),]
+                	curr.coeff = c(as.vector(matched[1,c("c0", "c1", "c2", "c3", "c4", "c5")]))
+                	curr.obj = matched[1, "tol"]
+                	gam3_fit[i] = matched[1, "g3"]
+                	gam4_fit[i] = matched[1, "g4"]
+                }
+                else {
+                gam3_fit[i]  = gam3[i]
+                gam4_fit[i] = gam4[i]
                 poly.coeff <- headrick02.poly.coeff(skewness[i], kurtosis[i], gam3_fit[i], gam4_fit[i], control = control)
                 if(is.null(poly.coeff)){
-                    if (control[["trace"]]){
-                        cat("Trial ",iterations," unsuccessful. Time spent: ", as.numeric(Sys.time()-tic, units="secs") , " seconds.\n", sep = "")
-                    }
-                    j3 <- j3+1
-                    if(j3==upper+1 && j<upper){
-                        j3 <- 1
-                        j <- j+1
-                    }
-                    else if(j3==upper+1 && j==upper){
-                        stop("No polynomial solution found for skew = ", skewness[i],
-                             " and kurt = ", kurtosis[i], " after ", iterations,
-                             " gam3/gam4 combinations", call.=FALSE)
-                    }
+                    stop("No polynomial solution found for skew = ", skewness[i], ", kurt = ",
+                         kurtosis[i], ", gam3 = ", gam3_fit[i], ", gam4 = ", gam4_fit[i],
+                         " after ", control[["max.ntry"]], " attempts", call.=FALSE)
+                }
+                else{
+                    curr.coeff = poly.coeff$coeff
+                    curr.obj = poly.coeff$min.obj
+                    to_append = matrix(c(skewness[i],kurtosis[i],curr.obj,gam3_fit[i], gam4_fit[i], curr.coeff), nrow=1)
                 }
             }
-            if(!is.null(poly.coeff)){
-                if (control[["trace"]]){
-                    cat("Trial ",iterations," successful. Time spent: ", as.numeric(Sys.time()-tic, units="secs") , " seconds.\n", sep = "")
-                }
-                curr.coeff = poly.coeff$coeff
-                curr.obj = poly.coeff$min.obj
-                to_append = matrix(c(skewness[i],kurtosis[i],curr.obj,gam3_fit[i], gam4_fit[i], curr.coeff), nrow=1)
             }
 
-            }
+            coeff <- c(coeff, curr.coeff)
+            obj.poly.coeff <- c(obj.poly.coeff, curr.obj)
         }
 
+        coeff = matrix(coeff, nrow = 6)
+
+        desired.moments <-data.frame(mean = mean, sd=sd, skewness = skewness, kurtosis = kurtosis,
+                                     gam3 = gam3_fit, gam4=gam4_fit)
+        rownames(desired.moments) <- paste0("Y", 1:nrow(desired.moments))
+
+        if (control[["trace"]]){
+            cat("Finished fitting c0 - c5. Time elapsed ",
+                as.numeric(Sys.time()-start, units="secs") ," seconds. \n", sep="")
+        }
+
+        summary.poly.coeff <- rbind(obj.poly.coeff, coeff)
+        colnames(summary.poly.coeff) <- paste0("Distribution ", 1:ncol(summary.poly.coeff))
+        rownames(summary.poly.coeff) <- c("obj value @ convergence", paste0("c", 0:5))
+        colnames(coeff) <- paste0("Distribution ", 1:ncol(summary.poly.coeff))
+        rownames(coeff) <- paste0("c", 0:5)
+
+        ##Solve for intermediate correlation using equation 26
+        if(k>1){
+            if (control[["trace"]]){
+                cat("\nStart solving for intermediate correlation matrix...\n")
+            }
+
+            corr.match <- headrick02.corr.match(coeff, corr)
+            inter.corr <- corr.match$inter.corr
+            obj.corr.match <- corr.match$obj
+            colnames(inter.corr) <- paste0("Z", 1:ncol(inter.corr))
+            rownames(inter.corr) <- paste0("Z", 1:nrow(inter.corr))
+
+            colnames(obj.corr.match) <- paste0("Z", 1:ncol(obj.corr.match))
+            rownames(obj.corr.match) <- paste0("Z", 1:nrow(obj.corr.match))
+
+            if (control[["trace"]]){
+                cat("Finished solving for intermediate correlation matrix. Time elapsed ",
+                    as.numeric(Sys.time()-start, units="secs") ," seconds.\n", sep="")
+            }
+        }
         else{
-            matched <- compiled[0L, , drop=FALSE]
-            if(nrow(compiled) > 0L)
-                matched = compiled[compiled["g1"]==skewness[i] & compiled["g2"]==kurtosis[i]
-                	& compiled["g3"] == gam3[i] & compiled["g4"] == gam4[i]
-                	& compiled["tol"]<=control[["obj.tol"]],]
-            if (nrow(matched)>0){
-            	if (control[["trace"]]){
-            		cat("Configuration found in compiled list. Compiled coefficients will be used. \n")
-            	}
-            	matched = matched[order(-matched$tol),]
-            	curr.coeff = c(as.vector(matched[1,c("c0", "c1", "c2", "c3", "c4", "c5")]))
-            	curr.obj = matched[1, "tol"]
-            	gam3_fit[i] = matched[1, "g3"]
-            	gam4_fit[i] = matched[1, "g4"]
-            }
-            else {
-            gam3_fit[i]  = gam3[i]
-            gam4_fit[i] = gam4[i]
-            poly.coeff <- headrick02.poly.coeff(skewness[i], kurtosis[i], gam3_fit[i], gam4_fit[i], control = control)
-            if(is.null(poly.coeff)){
-                stop("No polynomial solution found for skew = ", skewness[i], ", kurt = ",
-                     kurtosis[i], ", gam3 = ", gam3_fit[i], ", gam4 = ", gam4_fit[i],
-                     " after ", control[["max.ntry"]], " attempts", call.=FALSE)
-            }
-            else{
-                curr.coeff = poly.coeff$coeff
-                curr.obj = poly.coeff$min.obj
-                to_append = matrix(c(skewness[i],kurtosis[i],curr.obj,gam3_fit[i], gam4_fit[i], curr.coeff), nrow=1)
-            }
-        }
+            inter.corr <- corr
+            colnames(inter.corr) <- paste0("Z", 1:ncol(inter.corr))
+            rownames(inter.corr) <- paste0("Z", 1:nrow(inter.corr))
+
         }
 
-        coeff <- c(coeff, curr.coeff)
-        obj.poly.coeff <- c(obj.poly.coeff, curr.obj)
+        list(coeff=coeff, summary.poly.coeff=summary.poly.coeff,
+             chol_inter=t(chol(unname(inter.corr))))
     }
-
-    coeff = matrix(coeff, nrow = 6)
-
-    desired.moments <-data.frame(mean = mean, sd=sd, skewness = skewness, kurtosis = kurtosis,
-                                 gam3 = gam3_fit, gam4=gam4_fit)
-    rownames(desired.moments) <- paste0("Y", 1:nrow(desired.moments))
-
-    if (control[["trace"]]){
-        cat("Finished fitting c0 - c5. Time elapsed ",
-            as.numeric(Sys.time()-start, units="secs") ," seconds. \n", sep="")
+    cache_key <- list(skewness, kurtosis, gam3, gam4, default_gam3, default_gam4, unname(corr),
+                      control[c('max.ntry', 'obj.tol', 'n.valid.sol')], coefs)
+    setup <- gen_cache_get('rHeadrick', cache_key)
+    if(is.null(setup)){
+        setup <- with_preserved_seed(solve_setup(), seed = 1234L)
+        gen_cache_set('rHeadrick', cache_key, setup)
     }
-
-    summary.poly.coeff <- rbind(obj.poly.coeff, coeff)
-    colnames(summary.poly.coeff) <- paste0("Distribution ", 1:ncol(summary.poly.coeff))
-    rownames(summary.poly.coeff) <- c("obj value @ convergence", paste0("c", 0:5))
-    colnames(coeff) <- paste0("Distribution ", 1:ncol(summary.poly.coeff))
-    rownames(coeff) <- paste0("c", 0:5)
-
-    ##Solve for intermediate correlation using equation 26
-    if(k>1){
-        if (control[["trace"]]){
-            cat("\nStart solving for intermediate correlation matrix...\n")
-        }
-
-        corr.match <- headrick02.corr.match(coeff, corr)
-        inter.corr <- corr.match$inter.corr
-        obj.corr.match <- corr.match$obj
-        colnames(inter.corr) <- paste0("Z", 1:ncol(inter.corr))
-        rownames(inter.corr) <- paste0("Z", 1:nrow(inter.corr))
-
-        colnames(obj.corr.match) <- paste0("Z", 1:ncol(obj.corr.match))
-        rownames(obj.corr.match) <- paste0("Z", 1:nrow(obj.corr.match))
-
-        if (control[["trace"]]){
-            cat("Finished solving for intermediate correlation matrix. Time elapsed ",
-                as.numeric(Sys.time()-start, units="secs") ," seconds.\n", sep="")
-        }
-    }
-    else{
-        inter.corr <- corr
-        colnames(inter.corr) <- paste0("Z", 1:ncol(inter.corr))
-        rownames(inter.corr) <- paste0("Z", 1:nrow(inter.corr))
-
-    }
+    coeff <- setup$coeff
+    summary.poly.coeff <- setup$summary.poly.coeff
 
     c0 <- as.vector(coeff[1,], mode = "numeric")
     c1 <- as.vector(coeff[2,], mode = "numeric")
@@ -768,7 +794,7 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
     c5 <- as.vector(coeff[6,], mode = "numeric")
 
     ## Generate intermediate normal distribution with desired intermediate correlation
-    chol_inter <- t(chol(unname(inter.corr)))
+    chol_inter <- setup$chol_inter
     Z <- t(chol_inter %*% t(matrix(rnorm(n*k), ncol=k)))
     Z2 <- Z^2
     Z3 <- Z^3

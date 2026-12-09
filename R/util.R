@@ -1,5 +1,45 @@
 .SIMDENV <- new.env(parent=emptyenv())
 
+# small FIFO cache for deterministic set-up work in data generators (e.g., polynomial
+# coefficients and intermediate correlations in rValeMaurelli() and rHeadrick())
+gen_cache_get <- function(name, key){
+    cache <- .SIMDENV$gen_cache[[name]]
+    for(entry in cache)
+        if(identical(entry$key, key)) return(entry$value)
+    NULL
+}
+
+gen_cache_set <- function(name, key, value, max_size = 50L){
+    if(is.null(.SIMDENV$gen_cache)) .SIMDENV$gen_cache <- list()
+    cache <- c(list(list(key=key, value=value)), .SIMDENV$gen_cache[[name]])
+    if(length(cache) > max_size) cache <- cache[seq_len(max_size)]
+    .SIMDENV$gen_cache[[name]] <- cache
+    invisible(NULL)
+}
+
+with_preserved_seed <- function(expr, seed = NULL){
+    if(exists('.Random.seed', envir=globalenv(), inherits=FALSE)){
+        old_seed <- get('.Random.seed', envir=globalenv(), inherits=FALSE)
+        on.exit(assign('.Random.seed', old_seed, envir=globalenv()))
+    } else {
+        on.exit(if(exists('.Random.seed', envir=globalenv(), inherits=FALSE))
+            rm('.Random.seed', envir=globalenv()))
+    }
+    if(!is.null(seed)) set.seed(seed)
+    expr
+}
+
+cached_session_info <- function(){
+    key <- c(loadedNamespaces(), '|', search())
+    if(is.null(.SIMDENV$session_info) || !identical(.SIMDENV$session_info_key, key)){
+        .SIMDENV$session_info <- sessioninfo::session_info()
+        .SIMDENV$session_info_key <- key
+    }
+    ret <- .SIMDENV$session_info
+    ret$platform$date <- format(Sys.Date())
+    ret
+}
+
 # return a character vector of functions defined in .GlobalEnv
 parent_env_fun <- function(level=2){
     ret <- NULL
@@ -524,7 +564,10 @@ stackResults <- function(results){
     if(!is.list(results[[1L]]) || (is.data.frame(results[[1L]]) &&
                                    nrow(results[[1L]]) == 1L)){
         old_nms <- names(results[[1L]])
-        results <- as.data.frame(do.call(rbind, results))
+        fast <- is.data.frame(results[[1L]]) && !anyDuplicated(old_nms) &&
+            all(vapply(results, function(x) identical(names(x), old_nms), logical(1L)))
+        stacked <- if(fast) tryCatch(dplyr::bind_rows(results), error=function(e) NULL)
+        results <- as.data.frame(if(is.null(stacked)) do.call(rbind, results) else stacked)
         if(length(unique(colnames(results))) != ncol(results) && ncol(results) > 1L)
             stop('Object of results returned from analyse must have unique names', call.=FALSE)
         rownames(results) <- NULL
