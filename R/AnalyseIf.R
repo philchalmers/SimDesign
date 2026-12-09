@@ -80,6 +80,12 @@ AnalyseIf <- function(x, condition = NULL){
     if (!is.logical(r) || length(r) != 1L)
         stop("AnalyseIf must return a single logical value", call.=FALSE)
     if(!isTRUE(r))
-        stop('ANALYSEIF RAISED ERROR', call.=FALSE)
+        stop(skip_condition('ANALYSEIF RAISED ERROR', 'SimDesign_AnalyseIf'))
     invisible(NULL)
 }
+
+# classed error signalled by AnalyseIf()/GenerateIf() so that the combined
+# functions can recognise it without matching the printed message
+skip_condition <- function(message, class)
+    structure(class = c(class, 'error', 'condition'),
+              list(message = message, call = NULL))

@@ -464,7 +464,7 @@ combined_Analyses <- function(condition, dat, fixed_objects){
         tried <- try(ANALYSE_FUNCTIONS[[i]](condition=condition, dat=dat,
                                             fixed_objects=fixed_objects), silent=TRUE)
         if(is(tried, 'try-error')){
-            if(tried == 'Error : ANALYSEIF RAISED ERROR\n')
+            if(inherits(attr(tried, 'condition'), 'SimDesign_AnalyseIf'))
                 tried <- NULL
             else if(!TRY_ALL_ANALYSE) return(tried)
         }
@@ -500,7 +500,7 @@ combined_Generate <- function(condition, fixed_objects){
         tried <- try(GENERATE_FUNCTIONS[[i]](condition=condition,
                                             fixed_objects=fixed_objects), silent=TRUE)
         if(is(tried, 'try-error')){
-            if(tried == 'Error : GENERATEIF RAISED ERROR\n')
+            if(inherits(attr(tried, 'condition'), 'SimDesign_GenerateIf'))
                 tried <- NULL
         } else ret <- tried
     }

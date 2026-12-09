@@ -78,6 +78,6 @@ GenerateIf <- function(x, condition = NULL){
     if (!is.logical(r) || length(r) != 1L)
         stop("GenerateIf must return a single logical value", call.=FALSE)
     if(!isTRUE(r))
-        stop('GENERATEIF RAISED ERROR', call.=FALSE)
+        stop(skip_condition('GENERATEIF RAISED ERROR', 'SimDesign_GenerateIf'))
     invisible(NULL)
 }
