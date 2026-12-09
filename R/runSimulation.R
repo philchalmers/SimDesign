@@ -1240,6 +1240,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
             for(i in 1L:length(generate))
                 generate[[i]] <- compiler::cmpfun(generate[[i]])
             .SIMDENV$GENERATE_FUNCTIONS <- GENERATE_FUNCTIONS <- generate
+            on.exit(.SIMDENV$GENERATE_FUNCTIONS <- NULL, add = TRUE)
             generate <- combined_Generate
             for(i in 1L:length(generate)){
                 char_functions <- deparse(substitute(.SIMDENV$GENERATE_FUNCTIONS[[i]]))
@@ -1263,6 +1264,8 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
             for(i in 1L:length(analyse))
                 analyse[[i]] <- compiler::cmpfun(analyse[[i]])
             .SIMDENV$ANALYSE_FUNCTIONS <- ANALYSE_FUNCTIONS <- analyse
+            on.exit(.SIMDENV$ANALYSE_FUNCTIONS <- .SIMDENV$TRY_ALL_ANALYSE <- NULL,
+                    add = TRUE)
             .SIMDENV$TRY_ALL_ANALYSE <- TRY_ALL_ANALYSE  <-
                 ifelse(is.null(control$try_all_analyse),
                        TRUE, control$try_all_analyse)

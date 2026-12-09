@@ -535,6 +535,8 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
                 .SIMDENV$stored_history <- .SIMDENV$include_reps <- NULL,
             add = TRUE)
     on.exit(.SIMDENV$FromSimSolve <- NULL, add = TRUE)
+    on.exit(.SIMDENV$ANALYSE_FUNCTIONS <- .SIMDENV$SimSolveInteger <- NULL,
+            add = TRUE)
     solve_name <- apply(design, 1L, function(x) colnames(design)[is.na(x)])
 
     if(missing(generate) && !missing(analyse))
@@ -596,12 +598,17 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
     if(missing(analyse))
         stop('analyse function for root required', call.=FALSE)
     if(missing(interval))
-        stop('analyse function for root required', call.=FALSE)
+        stop('interval required', call.=FALSE)
+    if(is.data.frame(interval)) interval <- as.matrix(interval)
     if(!is.matrix(interval)){
-        stopifnot(ncol(interval) == 2L)
+        if(length(interval) != 2L)
+            stop('interval must be a vector of length 2 or a matrix with 2 columns',
+                 call.=FALSE)
         interval <- matrix(interval, nrow=nrow(design), ncol=2, byrow=TRUE)
     }
-    stopifnot(is.matrix(interval))
+    if(ncol(interval) != 2L || nrow(interval) != nrow(design))
+        stop('interval matrix must have 2 columns and one row per design row',
+             call.=FALSE)
     roots <- vector('list', nrow(design))
     .SIMDENV$SimSolveInteger <- integer
     if(is.character(parallel)){
@@ -639,7 +646,7 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
     }
     if(integer){
         if(!all(apply(interval, 1L, function(int)
-            !all(as.integer(int) != int))))
+            all(as.integer(int) == int))))
             stop(c('Search interval contains decimals while algorithm is currently',
                    ' using integer=TRUE search'), call.=FALSE)
     }
@@ -681,7 +688,6 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
             .SIMDENV$stored_results[1:len] <- root_info$stored_results
             .SIMDENV$stored_history[1:len] <- root_info$stored_history
         }
-        on.exit(.SIMDENV <- NULL, add=TRUE)
         if(method == 'ProBABLI'){
             roots[[i]] <- try(PBA(root.fun, interval=interval[i, , drop=TRUE], b=b,
                                   design.row=as.data.frame(design[i,]),
