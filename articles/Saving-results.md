@@ -82,7 +82,9 @@ files <- dir()
 files[grepl('SIMDESIGN', files)]
 ```
 
-    ## [1] "SIMDESIGN-TEMPFILE_runnervm5g69j"
+    ## [1] "SIMDESIGN-TEMPFILE_runnervm5g69j"      
+    ## [2] "SIMDESIGN-TEMPROWS_runnervm5g69j-row-1"
+    ## [3] "SIMDESIGN-TEMPROWS_runnervm5g69j-row-2"
 
 Notice here that the simulation stopped at 67% because the third design
 condition threw too many consecutive errors (this is a built-in
