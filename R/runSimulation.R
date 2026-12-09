@@ -1569,6 +1569,12 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                             file.path(out_rootdir, tmpfilename)))
 
         Result_list <- SimRead(file.path(out_rootdir, tmpfilename))
+        # re-attach the stored replication results kept in per-row files
+        for(j in seq_along(Result_list)){
+            rowfile <- file.path(out_rootdir, tmp_rowfile(tmpfilename, j))
+            if(!is.null(Result_list[[j]]) && file.exists(rowfile))
+                attr(Result_list[[j]], 'full_results') <- qs2::qd_read(rowfile)
+        }
         if(unname(attr(Result_list, 'SimDesign_names')['design_names']) !=
            paste0(colnames(design), collapse=';'))
             stop('design names are not the same upon resuming simulation.', call.=FALSE)
@@ -1805,8 +1811,17 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
             Result_list[[i]]$COMPLETED <- date()
             time1 <- proc.time()[3L]
             Result_list[[i]]$SIM_TIME <- time1 - time0
-            if(save || save_results)
-                qs2::qd_save(Result_list, file.path(out_rootdir, tmpfilename))
+            if(save || save_results){
+                if(store_results && !is.null(stored_Results))
+                    qs2::qd_save(stored_Results,
+                                 file.path(out_rootdir, tmp_rowfile(tmpfilename, i)))
+                tmp_list <- Result_list
+                for(j in seq_along(tmp_list))
+                    if(!is.null(tmp_list[[j]]))
+                        attr(tmp_list[[j]], 'full_results') <- NULL
+                qs2::qd_save(tmp_list, file.path(out_rootdir, tmpfilename))
+                rm(tmp_list)
+            }
         }
 
         if(notification == "condition") {
@@ -2041,8 +2056,13 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
             message(paste('\nSaving simulation results to file:', filename))
         saveRDS(Final, file.path(out_rootdir, filename))
     }
-    if((save || save_results || save_seeds) && !terminated_early)
+    if((save || save_results || save_seeds) && !terminated_early){
         file.remove(file.path(out_rootdir, tmpfilename))
+        rowfiles <- file.path(out_rootdir,
+                              tmp_rowfile(tmpfilename, seq_len(length(Result_list))))
+        rowfiles <- rowfiles[file.exists(rowfiles)]
+        if(length(rowfiles)) file.remove(rowfiles)
+    }
     if(notification %in% c('condition', 'complete')) notify_single_or_list(notifier, "complete", list(final = Final))
     if(beep)
         beepr::beep(sound=sound)

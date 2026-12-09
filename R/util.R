@@ -1145,3 +1145,7 @@ SimRead <- function(filename){
     else try(qs2::qd_read(filename), TRUE)
     tmp
 }
+
+tmp_rowfile <- function(tmpfilename, row)
+    paste0(sub('SIMDESIGN-TEMPFILE_', 'SIMDESIGN-TEMPROWS_', tmpfilename, fixed=TRUE),
+           '-row-', row)
