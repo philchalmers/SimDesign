@@ -267,7 +267,8 @@ independently specified termination criteria in <code>control</code>. See
 <dt id="arg-maxiter">maxiter<a class="anchor" aria-label="anchor" href="#arg-maxiter"></a></dt>
 <dd><p>the maximum number of iterations (default 100) except when
 <code>wait.time</code> is specified (automatically increased to 3000
-to avoid early termination)</p></dd>
+to avoid early termination). When <code>replications</code> is a <code>list</code>
+this must be larger than its <code>burnin.iter</code></p></dd>
 
 
 <dt id="arg-check-interval">check.interval<a class="anchor" aria-label="anchor" href="#arg-check-interval"></a></dt>

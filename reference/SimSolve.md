@@ -219,7 +219,8 @@ plot(x, y, ...)
 
   the maximum number of iterations (default 100) except when `wait.time`
   is specified (automatically increased to 3000 to avoid early
-  termination)
+  termination). When `replications` is a `list` this must be larger than
+  its `burnin.iter`
 
 - check.interval:
 
