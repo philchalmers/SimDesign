@@ -162,7 +162,8 @@
 #
 #' @param maxiter the maximum number of iterations (default 100) except when
 #'   \code{wait.time} is specified (automatically increased to 3000
-#'   to avoid early termination)
+#'   to avoid early termination). When \code{replications} is a \code{list}
+#'   this must be larger than its \code{burnin.iter}
 #'
 #' @param parallel for parallel computing for slower simulation experiments
 #'   (see \code{\link{runSimulation}} for details)
@@ -499,11 +500,16 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
     if(is.list(replications)){
         if(is.null(replications$burnin.iter)) replications$burnin.iter <- burnin.iter else
             burnin.iter <- replications$burnin.iter
-        if(is.null(replications$burnin.reps)) replications$burnin.reps <- 100L
+        if(is.null(replications$burnin.reps)) replications$burnin.reps <- 50L
         if(is.null(replications$max.reps)) replications$max.reps <- 500L
         if(is.null(replications$increase.by)) replications$increase.by <- 10L
         min.total.reps <- ifelse(is.null(replications$min.total.reps),
-                                 7500L, replications$min.total.reps)
+                                 9000L, replications$min.total.reps)
+        if(maxiter <= burnin.iter)
+            stop(sprintf(paste0('maxiter (%i) must be larger than replications$burnin.iter (%i). ',
+                                'Increase maxiter, lower burnin.iter, or pass replications ',
+                                'as a vector of length maxiter'), as.integer(maxiter),
+                         as.integer(burnin.iter)), call.=FALSE)
         replications <- with(replications,
                              pmin(max.reps, c(rep(burnin.reps, burnin.iter),
                                               seq(burnin.reps, by=increase.by,

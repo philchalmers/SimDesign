@@ -154,7 +154,8 @@ independently specified termination criteria in \code{control}. See
 
 \item{maxiter}{the maximum number of iterations (default 100) except when
 \code{wait.time} is specified (automatically increased to 3000
-to avoid early termination)}
+to avoid early termination). When \code{replications} is a \code{list}
+this must be larger than its \code{burnin.iter}}
 
 \item{check.interval}{logical; should an initial check be made to determine
 whether \code{f(interval[1L])} and \code{f(interval[2L])} have opposite

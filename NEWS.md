@@ -1,5 +1,46 @@
 # NEWS file for SimDesign
 
+## Changes in SimDesign 2.29
+
+- `runSimulation()` can resume from the temporary file when the first design
+  row was fatally terminated
+
+- When `max_time` or `max_RAM` is reached between design rows,
+  `runSimulation()` now warns and returns the completed rows (keeping the
+  temporary file so that a later call resumes) rather than throwing an error.
+  Replications cut off part way through are treated as timed out instead
+  of occasionally crashing with "subscript out of bounds"
+
+- `prepare()` failures now follow the same rules as other fatal errors, so
+  `SimExtract(res, 'prepare_error_seed')` works as documented. Also fixed a
+  crash when combining stored results after a fatally terminated design row
+  other than the first
+
+- `SimSolve()` now throws an informative error when `maxiter` is not larger
+  than the `burnin.iter` of the `replications` list, and partially
+  specified `replications` lists now fall back to the documented defaults
+  (`burnin.reps = 50L` and `min.total.reps = 9000L`; previously `100L` and
+  `7500L` were used)
+
+- Internal objects used for list-based `generate`/`analyse` inputs are now
+  cleared when `runSimulation()` and `SimSolve()` exit, so they no longer leak
+  into later `parallel = 'future'` runs
+
+- Stored replication results (`store_results = TRUE`) are now written to the
+  temporary file once per design row instead of rewriting all previous rows
+  after each row, which reduces save times for larger designs.
+  Interrupted runs therefore also leave `SIMDESIGN-TEMPROWS_*` files
+  alongside the `SIMDESIGN-TEMPFILE_*`; both are removed by `SimClean()`
+
+- `rValeMaurelli()` and `rHeadrick()` now cache their solved polynomial
+  coefficients and intermediate correlations, so repeated calls with the
+  same moments (e.g., across replications) avoid re-solving. 
+  Generated data are therefore reproducible given the user's seed, though
+  they may differ from previous versions of the package
+
+- `AnalyseIf()` and `GenerateIf()` skips are now signaled with classed
+  conditions (`SimDesign_AnalyseIf`, `SimDesign_GenerateIf`)
+
 ## Changes in SimDesign 2.28
 
 - In `runArraySimulation()` `progress` now defaults to `FALSE` as viewing the 
