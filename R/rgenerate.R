@@ -112,7 +112,7 @@ rmgh <- function(n, g, h, mean = rep(0, length(g)), sigma = diag(length(mean))) 
     }
     qgh <- function(q, g, h, mean, csigma) {
         gh <- sapply(1L:length(g), function(ind, q, g, h){
-            ret <- if(g[ind] == 0) q[,ind]
+            ret <- if(g[ind] == 0) q[,ind] * exp(h[ind] * q[,ind]^2 / 2)
             else (exp(g[ind] * q[,ind]) - 1) / g[ind] *
                 exp((h[ind] * q[,ind]^2 / 2))
             ret
