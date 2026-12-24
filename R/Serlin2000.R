@@ -70,7 +70,7 @@ Serlin2000 <- function(p, alpha, delta, R, CI = .95){
         stopifnot(!missing(delta))
         sigma2 <- alpha * (1 - alpha) / R
         crit <- (abs(p - alpha) - delta) / sqrt(sigma2)
-        crit_p <- pnorm(abs(crit), lower.tail = FALSE) # one-tailed test
+        crit_p <- pnorm(crit) # one-tailed test; H0: |p - alpha| >= delta
         robust <- ifelse(crit_p > .1, "no",
                          ifelse(crit_p > .05, "maybe", "yes"))
         ret <- data.frame("p" = p,
