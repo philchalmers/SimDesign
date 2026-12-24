@@ -490,19 +490,21 @@
 #'       that too many warnings messages raised during the simulation implementation could cause
 #'       RAM related issues.}
 #'
-#'      \item{\code{replication_streams}}{logical (default is \code{FALSE}); give every
+#'      \item{\code{replication_streams}}{logical (default is \code{TRUE}); give every
 #'       replication its own L'Ecuyer-CMRG random number stream, derived from the \code{seed} of
-#'       the respective \code{design} row? By default the streams belong to the cores, so the
-#'       same \code{seed} gives different results when, for example, the number of cores changes.
-#'       When \code{TRUE} the same \code{seed} gives the same results whether the replications are
+#'       the respective \code{design} row? When \code{TRUE} the same \code{seed} gives the same results whether the replications are
 #'       evaluated on a single core, on any number of cores (including when load balancing via
 #'       \code{pbapply::pboptions(use_lb = TRUE)}), with \code{parallel = 'future'},
 #'       or by \code{\link{runArraySimulation}} with
 #'       \code{seed = genSeeds(design, iseed = iseed)}. The random numbers used in the
 #'       \code{prepare} and \code{summarise} functions, and in the bootstrap, are covered as well.
 #'
-#'       Note that the results will differ from those obtained with the same \code{seed} when this
-#'       option is \code{FALSE}. Results may still depend on where they were computed if the
+#'       When \code{FALSE} the streams belong to the cores instead, so the same \code{seed} gives
+#'       different results when, for example, the number of cores changes. This was the behaviour
+#'       up to version 2.29, and is only required to reproduce
+#'       results from these versions (with the same number of cores).
+#'
+#'       Note that when \code{TRUE} results may still depend on where they were computed if the
 #'       functions supplied use other sources of randomness (e.g., external software), or if
 #'       computers differ in their numerical libraries}
 #'
@@ -690,18 +692,18 @@
 #'
 #' @param seed a vector or list of integers to be used for reproducibility.
 #'   The length of the vector must be equal the number of rows in \code{design}.
-#'   If the input is a vector then \code{\link{set.seed}} or
-#'   \code{\link[parallel]{clusterSetRNGStream}} for each condition will be called, respectively.
+#'   Each replication uses its own random number stream derived from these seeds, and
+#'   therefore the same \code{seed} gives the same results regardless of how the replications are
+#'   distributed (e.g., on a single core or on any number of cores; see
+#'   \code{replication_streams} in the \code{control} list, which can also be used to
+#'   reproduce results from versions up to 2.29).
+#'
 #'   If a list is provided then these
 #'   numbers must have been generated from \code{\link{genSeeds}}. The list approach
 #'   ensures random number generation independence across conditions and replications,
 #'   while the vector input ensures independence within the replications per conditions
 #'   but not necessarily across conditions. Default randomly generates seeds within the
-#'   range 1 to 2147483647 for each condition via \code{\link{genSeeds}}.
-#'
-#'   By default the results for a given \code{seed} also depend on how the replications are
-#'   distributed (e.g., on the number of cores). To obtain the same results regardless, use
-#'   \code{control = list(replication_streams = TRUE)}
+#'   range 1 to 2147483647 for each condition via \code{\link{genSeeds}}
 #'
 #' @param progress logical; display a progress bar (using the \code{pbapply} package)
 #'   for each simulation condition? In interactive sessions, shows a timer-based

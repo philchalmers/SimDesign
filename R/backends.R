@@ -4,9 +4,9 @@
 # element of X and returns the results as a list in the order of X. The arguments of FUN
 # are prepared once, in Analysis(), and reach every backend unchanged through the dots.
 #
-# X holds the replication indices. With control = list(replication_streams = TRUE) each
-# element is instead a list with the index and the .Random.seed to start that replication
-# from (see row_streams()), and the backends leave the random numbers alone.
+# Each element of X is a list with a replication index and the .Random.seed to start that
+# replication from (see row_streams()), and the backends leave the random numbers alone. With
+# control = list(replication_streams = FALSE), or without a seed, X holds only the indices.
 
 run_replications <- function(X, FUN, ..., .cl = NULL, .useFuture = FALSE, .progress = FALSE)
 {
@@ -78,8 +78,8 @@ row_streams <- function(seed, replications)
     if(!is.list(seed)) seed <- genSeeds(iseed=seed)
     state <- prepare <- seed[[1L]]
     if(length(state) != 7L)
-        stop('replication_streams requires seeds that are integers or come from genSeeds()',
-             call.=FALSE)
+        stop('seed must contain integers or come from genSeeds(). To use other .Random.seed ',
+             'states set control = list(replication_streams = FALSE)', call.=FALSE)
     streams <- vector('list', replications)
     for(r in seq_len(replications))
         streams[[r]] <- state <- parallel::nextRNGSubStream(state)

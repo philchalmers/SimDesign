@@ -1,7 +1,6 @@
 context('same-seed')
 
-# One seed must give the same simulation whichever way it is run (#101), given
-# control = list(replication_streams = TRUE). Each simulation below is run serially first and
+# One seed must give the same simulation whichever way it is run (#101). Each simulation below is run serially first and
 # every other way of running it is compared with that.
 
 # everything in the returned object, other than timings, dates and the way it was run
@@ -24,8 +23,8 @@ make_runner <- function(...){
     fixed <- list(..., save=FALSE)
     function(..., control=list(), verbose=FALSE, progress=FALSE){
         args <- c(fixed, list(...), list(verbose=verbose, progress=progress))
-        args$control <- modifyList(list(replication_streams=TRUE, store_Random.seeds=TRUE,
-                                        store_warning_seeds=TRUE, print_RAM=FALSE), control)
+        args$control <- modifyList(list(store_Random.seeds=TRUE, store_warning_seeds=TRUE,
+                                        print_RAM=FALSE), control)
         capture.output(sim <- suppressMessages(do.call(runSimulation, args)))
         comparable(sim)
     }
@@ -36,7 +35,7 @@ run_array <- function(..., iseed, rows){
     on.exit(unlink(dir(pattern=file)))
     lapply(rows, \(row)
         comparable(runArraySimulation(..., iseed=iseed, arrayID=row, filename=file, verbose=FALSE,
-                                      control=list(replication_streams=TRUE, store_Random.seeds=TRUE,
+                                      control=list(store_Random.seeds=TRUE,
                                                    store_warning_seeds=TRUE, print_RAM=FALSE))))
 }
 
@@ -194,14 +193,38 @@ test_that("the session's random numbers are left alone", {
     expect_identical(run(), first)
 })
 
-test_that('the option is off by default and checked', {
+test_that('replication_streams = FALSE gives the results of earlier versions', {
+    # version 2.29 and earlier: one set.seed() per design row, or one stream per core
+    run <- function(...)
+        runSimulation(Design, 6, generate=function(condition, fixed_objects) rnorm(condition$N),
+                      analyse=function(condition, dat, fixed_objects) c(mean=mean(dat)),
+                      summarise=function(condition, results, fixed_objects) c(m=mean(results$mean)),
+                      verbose=FALSE, progress=FALSE, save=FALSE,
+                      control=list(replication_streams=FALSE, use_mirai=FALSE), ...)
+    kind <- RNGkind()
+    on.exit(RNGkind(kind[1], kind[2], kind[3]))
+    by_hand <- function(N, replications) replicate(replications, mean(rnorm(N)))
+
+    sim <- run(seed=c(1, 2))
+    expected <- c(sapply(1:2, \(i){ set.seed(i); by_hand(Design$N[i], 6) }))
+    expect_equal(SimResults(sim)$mean, expected, tolerance=0)
+
+    sim <- run(seed=c(1, 2), parallel=TRUE, ncores=2)
+    RNGkind("L'Ecuyer-CMRG")
+    expected <- c(sapply(1:2, \(i){
+        set.seed(i)
+        first <- .Random.seed
+        core1 <- by_hand(Design$N[i], 3)
+        assign('.Random.seed', parallel::nextRNGStream(first), envir=globalenv())
+        c(core1, by_hand(Design$N[i], 3))
+    }))
+    expect_equal(SimResults(sim)$mean, expected, tolerance=0)
+})
+
+test_that('replication_streams and seed inputs are checked', {
     run <- make_runner(design=Design, replications=5, generate=Generate, analyse=Analyse,
-                       summarise=Summarise, seed=c(1, 2))
-    default <- comparable(runSimulation(Design, 5, Generate, Analyse, Summarise, seed=c(1, 2),
-                                        verbose=FALSE, progress=FALSE, save=FALSE,
-                                        control=list(store_Random.seeds=TRUE,
-                                                     store_warning_seeds=TRUE)))
-    expect_identical(run(control=list(replication_streams=FALSE)), default)
-    expect_false(identical(run(), default))
-    expect_error(run(control=list(replication_streams=NA)), 'replication_streams')
+                       summarise=Summarise)
+    expect_error(run(seed=1:2, control=list(replication_streams=NA)), 'replication_streams')
+    set.seed(1)
+    expect_error(run(seed=list(.Random.seed, .Random.seed)), 'genSeeds')
 })

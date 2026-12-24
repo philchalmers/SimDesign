@@ -41,13 +41,13 @@ This setup is the most painless way to construct and distribute the independent 
 
 ### Same seed, same results
 
-By default the random number streams belong to the cores rather than to the replications. Supplying the same `seed` therefore reproduces a simulation only when it is distributed in the same way, and changing the number of cores changes the results. If the results should depend on the `seed` alone then use
+Every replication uses its own random number stream, derived from the `seed` of the respective row in `design`. Hence, the same `seed` leads to the same results on a single core, on any number of cores, with `parallel = "future"`, or as an array job via `runArraySimulation()`.
+
+In `SimDesign` version 2.29 and earlier the streams belonged to the cores rather than to the replications, so the results for a given `seed` also depended on the number of cores and type of cluster. To reproduce results from these versions use the same setup as before and include
 
 ```{r eval=FALSE}
-runSimulation(..., seed = seed, parallel = TRUE, control = list(replication_streams = TRUE))
+runSimulation(..., seed = seed, control = list(replication_streams = FALSE))
 ```
-
-This gives every replication its own stream, so running on a single core, on any number of cores, with `parallel = "future"`, or as an array job via `runArraySimulation()` leads to the same results. The results will differ from those that the same `seed` gave without this option, which is why it must be requested explicitly.
 
 ## Network computing
 

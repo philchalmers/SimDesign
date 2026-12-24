@@ -283,7 +283,7 @@ mainsim <- function(index, condition, condition.row, generate, analyse, fixed_ob
                     useGenerate, useAnalyseHandler, logging, p = NULL, future = FALSE, allow_gen_errors = TRUE){
 
     if(is.list(index)){
-        # control$replication_streams: every replication brings its own random stream
+        # every replication brings its own random stream
         .GlobalEnv$.Random.seed <- index$seed
         index <- index$index
     }

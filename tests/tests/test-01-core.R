@@ -152,7 +152,7 @@ test_that('SimDesign', {
                     generate=mysim_md, analyse=mycompute, summarise=mycollect,
                     maxiter=40, verbose=FALSE)
     expect_is(res, 'SimSolve')
-    expect_equal(res$mean_diff, 1.326, tol=1e-3)
+    expect_equal(res$mean_diff, 1.324, tol=1e-3)
 
     # test that future package works
     suppressPackageStartupMessages(suppressWarnings(library(future)))
@@ -398,7 +398,7 @@ test_that('SimDesign', {
                              seed=1:8,
                              generate=mygenerate, analyse=mycompute, summarise=mycollect,
                              parallel=FALSE, save=FALSE, verbose = FALSE)
-    expect_equal(results$WARNINGS, c(21, 14, 22, 21, 15, 15, 17, 23))
+    expect_equal(results$WARNINGS, c(20, 26, 22, 21, 22, 22, 28, 22))
     mycompute2 <- function(condition, dat, fixed_objects){
         out1 <- fn1()
         out2 <- manageWarnings(fn2(), "Show a different warning")
@@ -408,7 +408,7 @@ test_that('SimDesign', {
                              seed=1:8,
                              generate=mygenerate, analyse=mycompute2, summarise=mycollect,
                              parallel=FALSE, save=FALSE, verbose = FALSE)
-    expect_equal(results$ERRORS, c(10, 8, 11, 12,  7,  8,  5,  7))
+    expect_equal(results$ERRORS, c(15, 14, 10, 14, 12, 13, 16, 17))
 
     mycompute <- function(condition, dat, fixed_objects){
         if(sample(c(FALSE, TRUE), 1, prob = c(.5, .5))) warning('This is a warning')
@@ -423,7 +423,7 @@ test_that('SimDesign', {
                              generate=mygenerate, analyse=mycompute, summarise=mycollect, verbose=FALSE)
     seeds <- SimExtract(results, what = 'error_seeds')
     expect_is(seeds, 'data.frame')
-    expect_true(nrow(seeds) == 626)
+    expect_true(nrow(seeds) == 7)
 
     if(FALSE){
         # run interactively
@@ -444,7 +444,7 @@ test_that('SimDesign', {
     results <- runSimulation(Design, replications = 10, packages = 'extraDistr', seed=1:nrow(Design),
                              generate=mygenerate, analyse=mycompute, summarise=mycollect,
                              parallel=FALSE, save=FALSE, verbose = FALSE)
-    expect_equal(results$ERRORS, c(0,1,0,3,4,1,0,4))
+    expect_equal(results$ERRORS, c(1,2,2,0,0,0,0,2))
 
     #data.frame test
     mysim <- function(condition, fixed_objects){
@@ -753,8 +753,8 @@ test_that('SimDesign', {
                             generate = Generate,
                             analyse = list(a1 = Analyse.a1, a2 = Analyse.a2),
                             summarise = Summarise, verbose=FALSE, save=FALSE)
-    expect_equal(result$ERRORS, c(2,4,2))
-    expect_equal(result$WARNINGS, c(6,5,4))
+    expect_equal(result$ERRORS, c(6,3,2))
+    expect_equal(result$WARNINGS, c(8,9,7))
 
     # save to same dir
     res <- runSimulation(Design[1,], replications=10,

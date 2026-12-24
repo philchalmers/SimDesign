@@ -23,7 +23,7 @@ check_control <- function(control, save_details, replications, verbose)
     if(is.null(control$global_fun_level)) control$global_fun_level <- 2
     if(is.null(control$useAnalyseHandler)) control$useAnalyseHandler <- TRUE
     if(is.null(control$logging)) control$logging <- "none"
-    if(is.null(control$replication_streams)) control$replication_streams <- FALSE
+    if(is.null(control$replication_streams)) control$replication_streams <- TRUE
     stopifnot("control$replication_streams must be TRUE or FALSE"=
                   isTRUE(control$replication_streams) || isFALSE(control$replication_streams))
     if(all(replications < 3L)){

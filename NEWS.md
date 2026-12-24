@@ -1,5 +1,16 @@
 # NEWS file for SimDesign
 
+## Changes in SimDesign 2.30
+
+- The same `seed` now gives the same results in `runSimulation()` and
+  `runArraySimulation()` regardless of how the replications are run: serially,
+  on any number of cores, with `parallel = 'future'`, or as array jobs.
+  Previously the results also depended on the number of cores and type of
+  cluster. Each replication now has its own random number stream, which means
+  that existing seeds give different results than in earlier versions. Use
+  `control = list(replication_streams = FALSE)` for the previous behaviour
+  (suggested in #101)
+
 ## Changes in SimDesign 2.29
 
 - `runSimulation()` can resume from the temporary file when the first design

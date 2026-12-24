@@ -1,7 +1,8 @@
 context('mixed-RNG-error-seeds')
 
 # rows run in this session and rows run on the cluster have .Random.seed states of different
-# lengths, which could not be combined when both kinds of row had errors (or stored warnings)
+# lengths, which could not be combined when both kinds of row had errors (or stored warnings).
+# This requires replication_streams = FALSE, or files from version 2.29 or earlier
 
 Design <- createDesign(N=c(10, 20, 30))
 Generate <- function(condition, fixed_objects) rnorm(condition$N)
@@ -16,7 +17,8 @@ test_that('serial and parallel rows with errors can be combined', {
     for(not_parallel in list(1, 2:3)){
         sim <- runSimulation(Design, replications=30, Generate, Analyse, Summarise,
                              seed=1:3, parallel=TRUE, ncores=2, not_parallel=not_parallel,
-                             control=list(use_mirai=FALSE, store_warning_seeds=TRUE),
+                             control=list(use_mirai=FALSE, store_warning_seeds=TRUE,
+                                          replication_streams=FALSE),
                              save=FALSE, verbose=FALSE, progress=FALSE)
         expect_true(all(sim$ERRORS > 0))
         expect_true(all(sim$WARNINGS > 0))
@@ -43,7 +45,8 @@ test_that('SimCollect() combines files from serial and parallel runs', {
     on.exit({setwd(old); unlink(dir, recursive=TRUE)})
     run <- function(...)
         runSimulation(Design, replications=30, Generate, Analyse, Summarise,
-                      control=list(use_mirai=FALSE, store_warning_seeds=TRUE),
+                      control=list(use_mirai=FALSE, store_warning_seeds=TRUE,
+                                          replication_streams=FALSE),
                       save=FALSE, verbose=FALSE, progress=FALSE, ...)
     serial <- run(seed=1:3, filename='serial')
     parallel <- run(seed=4:6, parallel=TRUE, ncores=2, filename='parallel')

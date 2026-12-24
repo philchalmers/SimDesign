@@ -8,7 +8,7 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
                      include_replication_index, packages, useFuture, multirow,
                      allow_gen_errors, max_time.start, max_time, max_RAM, store_Random.seeds, useGenerate,
                      useAnalyseHandler, save_results_filename = NULL, arrayID = NULL,
-                     replication_streams = FALSE)
+                     replication_streams = TRUE)
 {
     # This defines the work-flow for the Monte Carlo simulation given the condition (row in Design)
     #  and number of replications desired
