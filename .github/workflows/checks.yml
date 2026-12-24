@@ -71,6 +71,11 @@ jobs:
         run: |
           Rscript -e 'install.packages(c("e1071", "qs2"))'
 
+      # parallel workers load the installed package rather than the one from load_all()
+      - name: Install SimDesign from the checkout
+        run: |
+          R CMD INSTALL --no-docs .
+
       - name: Run test file
         run: |
           Rscript -e 'options(warnPartialMatchDollar = TRUE); Sys.setenv("_R_CHECK_LENGTH_1_CONDITION_" = "TRUE", "_R_CHECK_LENGTH_1_LOGIC2_" = "TRUE"); devtools::load_all(quiet = TRUE); test_file <- Sys.getenv("TEST_FILE"); cat(sprintf("Running %s\n", test_file)); testthat::test_file(test_file, stop_on_failure = TRUE)'
