@@ -1326,6 +1326,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     check_user_functions(Functions, prepare=prepare)
     start <- 1L; end <- nrow(design)
     if(!is.null(load_seed)){
+        load_seed <- unpad_seed(load_seed)
         if(length(load_seed) == 7L){
             rngkind <- RNGkind()
             RNGkind("L'Ecuyer-CMRG")

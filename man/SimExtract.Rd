@@ -30,7 +30,9 @@ SimExtract(object, what, fuzzy = TRUE, append = TRUE)
   execution times (recorded in seconds)}
 
   \item{\code{'error_seeds'} and \code{'warning_seeds'}}{
-  to extract the associated \code{.Random.seed} values associated with the ERROR/WARNING messages}
+  to extract the associated \code{.Random.seed} values associated with the ERROR/WARNING messages.
+  When the seeds differ in length (e.g., as some rows in \code{design} were not evaluated in
+  parallel) the shorter ones are padded with \code{NA}s, which \code{load_seed} ignores}
 
   \item{\code{'prepare_seeds'}}{ to extract the \code{.Random.seed} states captured before
   \code{prepare()} was called for each condition}

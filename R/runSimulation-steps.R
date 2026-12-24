@@ -122,14 +122,35 @@ file_locations <- function(save_details, filename)
 }
 
 # load_seed inputs: a .Random.seed state, the name of a file with one, or a tibble column
-# from SimExtract()
+# from SimExtract(). Padding added by pad_seeds() is removed
 read_seed <- function(seed)
 {
     if(is.character(seed))
         seed <- as.integer(scan(seed, sep = ' ', quiet = TRUE))
     if(is(seed, 'tbl'))
         seed <- as.integer(as.data.frame(seed)[,1])
-    seed
+    unpad_seed(seed)
+}
+
+# The length of .Random.seed depends on the generator, which differs between design rows run
+# in this session (e.g., via not_parallel) and rows run on a cluster. To store the seeds as
+# columns of one table the shorter ones are padded with NAs
+pad_seeds <- function(seeds)
+{
+    len <- max(0L, unlist(lapply(seeds, nrow)))
+    lapply(seeds, function(x){
+        if(is.null(x) || !ncol(x) || nrow(x) == len) return(x)
+        x <- as.matrix(x)
+        rbind(x, matrix(NA_integer_, len - nrow(x), ncol(x)))
+    })
+}
+
+# (only L'Ecuyer-CMRG states, of length 7, are ever padded. A longer state may contain a
+# genuine NA)
+unpad_seed <- function(seed)
+{
+    if(is.integer(seed) && length(seed) > 7L && all(is.na(seed[-(1L:7L)]))) seed[1L:7L]
+    else seed
 }
 
 # The requested packages plus those attached in this session
@@ -534,13 +555,14 @@ collect_seeds <- function(Result_list, store_Random.seeds)
     # one column per error/warning, labelled by design row and message
     as_columns <- function(name){
         seeds <- from_rows(name)
-        data.frame(do.call(cbind, lapply(seq_along(seeds), function(x){
+        seeds <- lapply(seq_along(seeds), function(x){
             ret <- seeds[[x]]
             if(length(ret) == 0L || nrow(ret) == 0L) return(NULL)
             rownames(ret) <- paste0("Design_row_", x, '.', 1L:nrow(ret), ": ",
                                     rownames(ret))
             t(ret)
-        })))
+        })
+        data.frame(do.call(cbind, pad_seeds(seeds)))
     }
     prepare_error <- Filter(Negate(is.null), from_rows('prepare_error_seed'))
     list(stored_Random.seeds = if(store_Random.seeds) from_rows('Random.seeds'),

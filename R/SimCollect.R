@@ -336,12 +336,12 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
     error_seeds <- warning_seeds <- NULL
     error_seeds <- if(error_details)
         dplyr::as_tibble(do.call(cbind,
-                            lapply(readin.old, \(x) SimExtract(x, 'error_seeds'))), .name_repair = 'minimal')
+                            pad_seeds(lapply(readin.old, \(x) SimExtract(x, 'error_seeds')))), .name_repair = 'minimal')
     warnings_info <- lapply(readin.old, \(x) SimExtract(x, 'warnings',
                                                         append=FALSE, fuzzy=FALSE))
     warning_seeds <- if(warning_details)
         dplyr::as_tibble(do.call(cbind,
-                                 lapply(readin.old, \(x) SimExtract(x, 'warning_seeds'))), .name_repair = 'minimal')
+                                 pad_seeds(lapply(readin.old, \(x) SimExtract(x, 'warning_seeds')))), .name_repair = 'minimal')
     for(j in unique.set.index){
         readin <- readin.old[which(j == set.index)]
         errors <- errors.old[which(j == set.index)]
