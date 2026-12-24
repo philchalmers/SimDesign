@@ -1,5 +1,10 @@
 # NEWS file for SimDesign
 
+## Changes in SimDesign 2.30
+
+- `progress` in `runArraySimulation()` now defaults to `FALSE`, as documented.
+  The change was announced for version 2.28, but the default remained `TRUE`
+
 ## Changes in SimDesign 2.29
 
 - `runSimulation()` can resume from the temporary file when the first design
