@@ -490,6 +490,22 @@
 #'       that too many warnings messages raised during the simulation implementation could cause
 #'       RAM related issues.}
 #'
+#'      \item{\code{replication_streams}}{logical (default is \code{FALSE}); give every
+#'       replication its own L'Ecuyer-CMRG random number stream, derived from the \code{seed} of
+#'       the respective \code{design} row? By default the streams belong to the cores, so the
+#'       same \code{seed} gives different results when, for example, the number of cores changes.
+#'       When \code{TRUE} the same \code{seed} gives the same results whether the replications are
+#'       evaluated on a single core, on any number of cores (including when load balancing via
+#'       \code{pbapply::pboptions(use_lb = TRUE)}), with \code{parallel = 'future'},
+#'       or by \code{\link{runArraySimulation}} with
+#'       \code{seed = genSeeds(design, iseed = iseed)}. The random numbers used in the
+#'       \code{prepare} and \code{summarise} functions, and in the bootstrap, are covered as well.
+#'
+#'       Note that the results will differ from those obtained with the same \code{seed} when this
+#'       option is \code{FALSE}. Results may still depend on where they were computed if the
+#'       functions supplied use other sources of randomness (e.g., external software), or if
+#'       computers differ in their numerical libraries}
+#'
 #'      \item{\code{include_replication_index} or
 #'        \code{include_reps}}{logical (default is \code{FALSE});
 #'        should a REPLICATION element be added to
@@ -681,7 +697,11 @@
 #'   ensures random number generation independence across conditions and replications,
 #'   while the vector input ensures independence within the replications per conditions
 #'   but not necessarily across conditions. Default randomly generates seeds within the
-#'   range 1 to 2147483647 for each condition via \code{\link{genSeeds}}
+#'   range 1 to 2147483647 for each condition via \code{\link{genSeeds}}.
+#'
+#'   By default the results for a given \code{seed} also depend on how the replications are
+#'   distributed (e.g., on the number of cores). To obtain the same results regardless, use
+#'   \code{control = list(replication_streams = TRUE)}
 #'
 #' @param progress logical; display a progress bar (using the \code{pbapply} package)
 #'   for each simulation condition? In interactive sessions, shows a timer-based
@@ -1197,6 +1217,9 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     if(is.null(control$useAnalyseHandler)) control$useAnalyseHandler <- TRUE
     useAnalyseHandler <- control$useAnalyseHandler
     if(is.null(control$logging)) control$logging <- "none"
+    if(is.null(control$replication_streams)) control$replication_streams <- FALSE
+    stopifnot("control$replication_streams must be TRUE or FALSE"=
+                  isTRUE(control$replication_streams) || isFALSE(control$replication_streams))
     if(all(replications < 3L)){
         if(verbose)
             message('save, stop_on_fatal, and print_RAM flags disabled for testing purposes')
@@ -1713,7 +1736,8 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                                          warnings_as_errors=warnings_as_errors,
                                          progress=progress, store_results=FALSE, use_try=use_try,
                                          stop_on_fatal=stop_on_fatal, max_time=max_time, max_RAM=max_RAM,
-                                         allow_gen_errors=!SimSolveRun, logging=control$logging)
+                                         allow_gen_errors=!SimSolveRun, logging=control$logging,
+                                         replication_streams=control$replication_streams)
             if(is(Result_list[[i]], 'SimDesign_row_timed_out')){
                 terminated_early <- row_timed_out <- TRUE
                 break
@@ -1761,7 +1785,8 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                             warnings_as_errors=warnings_as_errors,
                             progress=progress, store_results=store_results, use_try=use_try,
                             stop_on_fatal=stop_on_fatal, max_time=max_time, max_RAM=max_RAM,
-                            allow_gen_errors=!SimSolveRun, logging=control$logging)
+                            allow_gen_errors=!SimSolveRun, logging=control$logging,
+                            replication_streams=control$replication_streams)
             if(is(tmp, 'SimDesign_row_timed_out')){
                 terminated_early <- row_timed_out <- TRUE
                 break

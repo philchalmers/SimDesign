@@ -7,10 +7,21 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
                      allow_na, allow_nan, use_try, stop_on_fatal, store_warning_seeds,
                      include_replication_index, packages, useFuture, multirow,
                      allow_gen_errors, max_time.start, max_time, max_RAM, store_Random.seeds, useGenerate,
-                     useAnalyseHandler, save_results_filename = NULL, arrayID = NULL)
+                     useAnalyseHandler, save_results_filename = NULL, arrayID = NULL,
+                     replication_streams = FALSE)
 {
     # This defines the work-flow for the Monte Carlo simulation given the condition (row in Design)
     #  and number of replications desired
+
+    # One random stream per replication, so that results do not depend on where each
+    # replication is evaluated. The session's own RNG state is put back on exit
+    streams <- NULL
+    if(replication_streams && !is.null(seed)){
+        restore_RNG <- capture_RNG()
+        on.exit(restore_RNG(), add = TRUE)
+        streams <- row_streams(seed, replications)
+        .GlobalEnv$.Random.seed <- streams$prepare
+    }
 
     # Call prepare function once per condition if provided
     prepare_Random.seed <- NULL
@@ -58,8 +69,12 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
     if(MPI && !useFuture && !is.null(cl))
         stop('MPI structure no longer supported. Please use the parallel = \"future" approach',
              call. = FALSE)
-    if(!is.null(seed)) set_backend_seed(seed, cl=if(useFuture) NULL else cl)
-    results <- try(run_replications(1L:replications,
+    reps <- 1L:replications
+    if(!is.null(streams))
+        reps <- Map(\(index, seed) list(index=index, seed=seed), reps, streams$replications)
+    else if(!is.null(seed))
+        set_backend_seed(seed, cl=if(useFuture) NULL else cl)
+    results <- try(run_replications(reps,
                                     if(is.finite(max_time)) mainsim_maxtime else mainsim,
                                     condition=condition, condition.row=condition.row,
                                     generate=Functions$generate, analyse=Functions$analyse,
@@ -153,6 +168,8 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
                      warnings=warnings, warning_seeds=warning_message_seeds),
                 file.path(save_results_out_rootdir, tmpfilename))
     }
+    # summarise() and the bootstrap start from the same state on every backend
+    if(!is.null(streams)) .GlobalEnv$.Random.seed <- streams$summarise
     sim_results <- try(Functions$summarise(results=results,
                            condition=condition, fixed_objects=fixed_objects), TRUE)
     if(!use_try){

@@ -282,6 +282,11 @@ mainsim <- function(index, condition, condition.row, generate, analyse, fixed_ob
                     warnings_as_errors, store_Random.seeds, store_warning_seeds, use_try, include_replication_index,
                     useGenerate, useAnalyseHandler, logging, p = NULL, future = FALSE, allow_gen_errors = TRUE){
 
+    if(is.list(index)){
+        # control$replication_streams: every replication brings its own random stream
+        .GlobalEnv$.Random.seed <- index$seed
+        index <- index$index
+    }
     if(!is.null(p)) p(sprintf("replication = %g", index))
     if(include_replication_index) condition$REPLICATION <- index
     try_error <- try_error_seeds <- warning_message_seeds <- NULL

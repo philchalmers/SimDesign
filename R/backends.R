@@ -3,6 +3,10 @@
 # run_replications() picks the backend. Each backend evaluates FUN(X[[i]], ...) for every
 # element of X and returns the results as a list in the order of X. The arguments of FUN
 # are prepared once, in Analysis(), and reach every backend unchanged through the dots.
+#
+# X holds the replication indices. With control = list(replication_streams = TRUE) each
+# element is instead a list with the index and the .Random.seed to start that replication
+# from (see row_streams()), and the backends leave the random numbers alone.
 
 run_replications <- function(X, FUN, ..., .cl = NULL, .useFuture = FALSE, .progress = FALSE)
 {
@@ -26,7 +30,8 @@ backend_cluster <- function(X, FUN, ..., .cl, .progress)
 backend_future <- function(X, FUN, ...)
 {
     p <- progressr::progressor(along = X)
-    future.apply::future_lapply(X, with_function_lists(FUN), ..., p=p, future.seed=TRUE)
+    future.apply::future_lapply(X, with_function_lists(FUN), ..., p=p,
+                                future.seed=if(is.list(X)) NULL else TRUE)
 }
 
 # When generate/analyse are supplied as lists the corresponding function lists are stashed
@@ -62,4 +67,35 @@ set_backend_seed <- function(seed, cl = NULL)
     else if(is.list(seed)) clusterSetRNGSubStream(cl=cl, seed=seed)
     else parallel::clusterSetRNGStream(cl=cl, seed)
     invisible(NULL)
+}
+
+# The random streams of one design row. The row's L'Ecuyer-CMRG stream is cut into
+# sub-streams: the first is for prepare(), the next ones for replications 1, 2, ..., and the
+# last for summarise() and the bootstrap. Replication r gets the same sub-stream however many
+# replications there are, so adding replications keeps the earlier ones.
+row_streams <- function(seed, replications)
+{
+    if(!is.list(seed)) seed <- genSeeds(iseed=seed)
+    state <- prepare <- seed[[1L]]
+    if(length(state) != 7L)
+        stop('replication_streams requires seeds that are integers or come from genSeeds()',
+             call.=FALSE)
+    streams <- vector('list', replications)
+    for(r in seq_len(replications))
+        streams[[r]] <- state <- parallel::nextRNGSubStream(state)
+    list(prepare=prepare, replications=streams,
+         summarise=parallel::nextRNGSubStream(state))
+}
+
+# Remember the session's RNG kind and state; the returned function puts them back
+capture_RNG <- function()
+{
+    kind <- RNGkind()
+    state <- get0('.Random.seed', envir=globalenv(), inherits=FALSE)
+    function(){
+        RNGkind(kind[1L], kind[2L], kind[3L])
+        if(is.null(state)) rm('.Random.seed', envir=globalenv())
+        else assign('.Random.seed', state, envir=globalenv())
+        invisible(NULL)
+    }
 }

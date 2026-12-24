@@ -379,15 +379,19 @@ object export issues}
 \item{CI}{bootstrap confidence interval level (default is 95\%)}
 
 \item{seed}{a vector or list of integers to be used for reproducibility.
-The length of the vector must be equal the number of rows in \code{design}.
-If the input is a vector then \code{\link{set.seed}} or
-\code{\link[parallel]{clusterSetRNGStream}} for each condition will be called, respectively.
-If a list is provided then these
-numbers must have been generated from \code{\link{genSeeds}}. The list approach
-ensures random number generation independence across conditions and replications,
-while the vector input ensures independence within the replications per conditions
-but not necessarily across conditions. Default randomly generates seeds within the
-range 1 to 2147483647 for each condition via \code{\link{genSeeds}}}
+  The length of the vector must be equal the number of rows in \code{design}.
+  If the input is a vector then \code{\link{set.seed}} or
+  \code{\link[parallel]{clusterSetRNGStream}} for each condition will be called, respectively.
+  If a list is provided then these
+  numbers must have been generated from \code{\link{genSeeds}}. The list approach
+  ensures random number generation independence across conditions and replications,
+  while the vector input ensures independence within the replications per conditions
+  but not necessarily across conditions. Default randomly generates seeds within the
+  range 1 to 2147483647 for each condition via \code{\link{genSeeds}}.
+
+  By default the results for a given \code{seed} also depend on how the replications are
+  distributed (e.g., on the number of cores). To obtain the same results regardless, use
+  \code{control = list(replication_streams = TRUE)}}
 
 \item{boot_method}{method for performing non-parametric bootstrap confidence intervals
 for the respective meta-statistics computed by the \code{Summarise} function.
@@ -556,6 +560,22 @@ in the simulation}
       Set this to \code{TRUE} when replicating warning messages is important, however be aware
       that too many warnings messages raised during the simulation implementation could cause
       RAM related issues.}
+
+     \item{\code{replication_streams}}{logical (default is \code{FALSE}); give every
+      replication its own L'Ecuyer-CMRG random number stream, derived from the \code{seed} of
+      the respective \code{design} row? By default the streams belong to the cores, so the
+      same \code{seed} gives different results when, for example, the number of cores changes.
+      When \code{TRUE} the same \code{seed} gives the same results whether the replications are
+      evaluated on a single core, on any number of cores (including when load balancing via
+      \code{pbapply::pboptions(use_lb = TRUE)}), with \code{parallel = 'future'},
+      or by \code{\link{runArraySimulation}} with
+      \code{seed = genSeeds(design, iseed = iseed)}. The random numbers used in the
+      \code{prepare} and \code{summarise} functions, and in the bootstrap, are covered as well.
+
+      Note that the results will differ from those obtained with the same \code{seed} when this
+      option is \code{FALSE}. Results may still depend on where they were computed if the
+      functions supplied use other sources of randomness (e.g., external software), or if
+      computers differ in their numerical libraries}
 
      \item{\code{include_replication_index} or
        \code{include_reps}}{logical (default is \code{FALSE});

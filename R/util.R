@@ -1086,7 +1086,7 @@ valid_control.list <- function()
       "allow_na", "allow_nan", "type", "print_RAM", "max_time", "max_RAM",
       "tol", "summarise.reg_data", "rel.tol", "k.success", "interpolate.R", "bolster",
       "include_reps", 'global_fun_level', 'useAnalyseHandler', 'max_time.start', 'logging',
-      'use_mirai')
+      'use_mirai', 'replication_streams')
 
 valid_save_details.list <- function()
     c("safe", "compname", "out_rootdir", "save_results_dirname", "save_results_filename",
