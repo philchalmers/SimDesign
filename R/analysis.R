@@ -55,139 +55,28 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
         on.exit(pbapply::pboptions(old_pboptions), add = TRUE)
     }
 
-    used_mainsim <- if(is.finite(max_time)) mainsim_maxtime else mainsim
-    if(useFuture){
-        if(!is.null(seed)) set_seed(seed)
-        iters <- 1L:replications
-        p <- progressr::progressor(along = iters)
-        # When generate/analyse are supplied as lists the corresponding
-        # function lists are stashed in the package-internal .SIMDENV (see
-        # runSimulation()) and read back by combined_Generate()/combined_Analyses().
-        # The SOCK/MPI path exports them to the workers via clusterExport(), but
-        # future workers start from a freshly loaded package whose .SIMDENV is
-        # empty. Carry the lists along with each future and restore them into the
-        # worker's .SIMDENV before the replication runs, so the lookup succeeds
-        # regardless of the chosen future plan.
-        if(!is.null(.SIMDENV$GENERATE_FUNCTIONS) || !is.null(.SIMDENV$ANALYSE_FUNCTIONS)){
-            used_mainsim <- local({
-                FUN <- used_mainsim
-                GENERATE_FUNCTIONS <- .SIMDENV$GENERATE_FUNCTIONS
-                ANALYSE_FUNCTIONS <- .SIMDENV$ANALYSE_FUNCTIONS
-                TRY_ALL_ANALYSE <- .SIMDENV$TRY_ALL_ANALYSE
-                function(...){
-                    SIMDENV <- utils::getFromNamespace('.SIMDENV', 'SimDesign')
-                    if(!is.null(GENERATE_FUNCTIONS))
-                        SIMDENV$GENERATE_FUNCTIONS <- GENERATE_FUNCTIONS
-                    if(!is.null(ANALYSE_FUNCTIONS)){
-                        SIMDENV$ANALYSE_FUNCTIONS <- ANALYSE_FUNCTIONS
-                        SIMDENV$TRY_ALL_ANALYSE <- TRY_ALL_ANALYSE
-                    }
-                    FUN(...)
-                }
-            })
-        }
-        results <- try(future.apply::future_lapply(iters,
-                                                   used_mainsim, condition=condition,
-                                                   condition.row=condition.row,
-                                                   generate=Functions$generate,
-                                                   analyse=Functions$analyse,
-                                                   fixed_objects=fixed_objects,
-                                                   max_errors=max_errors, save=save, logging=logging,
-                                                   store_warning_seeds=store_warning_seeds,
-                                                   save_results_out_rootdir=save_results_out_rootdir,
-                                                   store_Random.seeds=store_Random.seeds,
-                                                   save_seeds=save_seeds, useAnalyseHandler=useAnalyseHandler,
-                                                   load_seed=load_seed, useGenerate=useGenerate,
-                                                   save_seeds_dirname=save_seeds_dirname,
-                                                   warnings_as_errors=warnings_as_errors,
-                                                   max_time.start=max_time.start, max_time=max_time,
-                                                   include_replication_index=include_replication_index,
-                                                   allow_na=allow_na, allow_nan=allow_nan, use_try=use_try,
-                                                   p=p, future.seed=TRUE, allow_gen_errors=allow_gen_errors),
-                       silent=TRUE)
-    } else if(is.null(cl)){
-        if(!is.null(seed)) set_seed(seed)
-        results <- if(progress){
-            try(pbapply::pblapply(1L:replications, used_mainsim, condition=condition,
-                                  condition.row=condition.row,
-                   generate=Functions$generate,
-                   analyse=Functions$analyse,
-                   fixed_objects=fixed_objects,
-                   max_errors=max_errors, save=save,
-                   store_Random.seeds=store_Random.seeds,
-                   store_warning_seeds=store_warning_seeds,
-                   save_results_out_rootdir=save_results_out_rootdir,
-                   save_seeds=save_seeds, load_seed=load_seed,
-                   save_seeds_dirname=save_seeds_dirname,
-                   warnings_as_errors=warnings_as_errors, logging=logging,
-                   max_time.start=max_time.start, max_time=max_time,
-                   useGenerate=useGenerate, useAnalyseHandler=useAnalyseHandler,
-                   include_replication_index=include_replication_index,
-                   allow_na=allow_na, allow_nan=allow_nan, use_try=use_try,
-                   allow_gen_errors=allow_gen_errors), TRUE)
-        } else {
-            try(lapply(1L:replications, used_mainsim,
-                       condition.row=condition.row,
-                           condition=condition,
-                           generate=Functions$generate,
-                           analyse=Functions$analyse,
-                           fixed_objects=fixed_objects, logging=logging,
-                           max_errors=max_errors, save=save,
-                           store_Random.seeds=store_Random.seeds,
-                           save_results_out_rootdir=save_results_out_rootdir,
-                           save_seeds=save_seeds, load_seed=load_seed,
-                           store_warning_seeds=store_warning_seeds,
-                           save_seeds_dirname=save_seeds_dirname,
-                           warnings_as_errors=warnings_as_errors,
-                           useGenerate=useGenerate, useAnalyseHandler=useAnalyseHandler,
-                           include_replication_index=include_replication_index,
-                           allow_na=allow_na, allow_nan=allow_nan, use_try=use_try,
-                           max_time.start=max_time.start, max_time=max_time,
-                           allow_gen_errors=allow_gen_errors), TRUE)
-        }
-    } else {
-        if(MPI){
-            stop('MPI structure no longer supported. Please use the parallel = \"future" approach',
-                 call. = FALSE)
-        } else {
-            if(!is.null(seed)){
-                if(is.list(seed)){
-                    clusterSetRNGSubStream(cl=cl, seed=seed)
-                } else parallel::clusterSetRNGStream(cl=cl, seed)
-            }
-            results <- if(progress){
-                try(pbapply::pblapply(1L:replications, used_mainsim,
-                                      condition.row=condition.row,
-                                    condition=condition, generate=Functions$generate,
-                                    analyse=Functions$analyse, load_seed=load_seed,
-                                    fixed_objects=fixed_objects, save=save, logging=logging,
-                                    store_Random.seeds=store_Random.seeds, useGenerate=useGenerate,
+    if(MPI && !useFuture && !is.null(cl))
+        stop('MPI structure no longer supported. Please use the parallel = \"future" approach',
+             call. = FALSE)
+    if(!is.null(seed)) set_backend_seed(seed, cl=if(useFuture) NULL else cl)
+    results <- try(run_replications(1L:replications,
+                                    if(is.finite(max_time)) mainsim_maxtime else mainsim,
+                                    condition=condition, condition.row=condition.row,
+                                    generate=Functions$generate, analyse=Functions$analyse,
+                                    fixed_objects=fixed_objects, load_seed=load_seed,
+                                    max_errors=max_errors, save=save, logging=logging,
                                     save_results_out_rootdir=save_results_out_rootdir,
-                                    max_errors=max_errors, store_warning_seeds=store_warning_seeds,
                                     save_seeds=save_seeds, save_seeds_dirname=save_seeds_dirname,
-                                    warnings_as_errors=warnings_as_errors, allow_na=allow_na,
+                                    store_Random.seeds=store_Random.seeds,
+                                    store_warning_seeds=store_warning_seeds,
+                                    warnings_as_errors=warnings_as_errors,
                                     include_replication_index=include_replication_index,
-                                    allow_nan=allow_nan, allow_gen_errors=allow_gen_errors,
+                                    useGenerate=useGenerate, useAnalyseHandler=useAnalyseHandler,
+                                    allow_na=allow_na, allow_nan=allow_nan, use_try=use_try,
+                                    allow_gen_errors=allow_gen_errors,
                                     max_time.start=max_time.start, max_time=max_time,
-                                    useAnalyseHandler=useAnalyseHandler, use_try=use_try, cl=cl), TRUE)
-            } else {
-                try(parallel::parLapply(cl, 1L:replications, used_mainsim,
-                                        condition.row=condition.row,
-                                    condition=condition, generate=Functions$generate,
-                                    analyse=Functions$analyse, load_seed=load_seed,
-                                    store_Random.seeds=store_Random.seeds, logging=logging,
-                                    fixed_objects=fixed_objects, save=save, useGenerate=useGenerate,
-                                    save_results_out_rootdir=save_results_out_rootdir,
-                                    max_errors=max_errors, store_warning_seeds=store_warning_seeds,
-                                    save_seeds=save_seeds, save_seeds_dirname=save_seeds_dirname,
-                                    warnings_as_errors=warnings_as_errors, allow_na=allow_na,
-                                    include_replication_index=include_replication_index,
-                                    allow_nan=allow_nan, allow_gen_errors=allow_gen_errors,
-                                    max_time.start=max_time.start, max_time=max_time,
-                                    useAnalyseHandler=useAnalyseHandler, use_try=use_try), TRUE)
-            }
-        }
-    }
+                                    .cl=cl, .useFuture=useFuture, .progress=progress),
+                   silent=TRUE)
     if(is.finite(max_time)){
         # replications interrupted part way by R.utils::withTimeout() return NULL
         not_timed_out <- vapply(results, \(x) !is.null(x) && !is(x, 'timed_out'),
