@@ -245,7 +245,7 @@ rejectionSampling <- function(n, df, dg, rg, M, method = 'optimize',
                     res[i, ] <- y[whc[i - lowest + 1L], ]
             } else res[lowest:(lowest + sumpick - 1L)] <- y[pick]
             lowest <- lowest + sumpick
-            n.remaining <- n - lowest
+            n.remaining <- n - lowest + 1L
         }
         if(ESRS){
             iter <- iter + 1L
