@@ -64,6 +64,27 @@ number of available computing cores detected by
 [`parallel::detectCores()`](https://rdrr.io/r/parallel/detectCores.html)
 and friends.
 
+#### Same seed, same results
+
+By default the random number streams belong to the cores rather than to
+the replications. Supplying the same `seed` therefore reproduces a
+simulation only when it is distributed in the same way, and changing the
+number of cores changes the results. If the results should depend on the
+`seed` alone then use
+
+``` r
+
+runSimulation(..., seed = seed, parallel = TRUE, control = list(replication_streams = TRUE))
+```
+
+This gives every replication its own stream, so running on a single
+core, on any number of cores, with `parallel = "future"`, or as an array
+job via
+[`runArraySimulation()`](http://philchalmers.github.io/SimDesign/reference/runArraySimulation.md)
+leads to the same results. The results will differ from those that the
+same `seed` gave without this option, which is why it must be requested
+explicitly.
+
 ### Network computing
 
 If you access have to a set of computers which can be linked via

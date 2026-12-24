@@ -33,7 +33,7 @@ must be passed to the fixed_objects input to become available across nodes)."></
 
     <a class="navbar-brand me-2" href="../index.html">SimDesign</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -489,15 +489,18 @@ object export issues</p></dd>
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>a vector or list of integers to be used for reproducibility.
-The length of the vector must be equal the number of rows in <code>design</code>.
-If the input is a vector then <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></code> or
-<code><a href="https://rdrr.io/r/parallel/RngStream.html" class="external-link">clusterSetRNGStream</a></code> for each condition will be called, respectively.
-If a list is provided then these
-numbers must have been generated from <code><a href="genSeeds.html">genSeeds</a></code>. The list approach
-ensures random number generation independence across conditions and replications,
-while the vector input ensures independence within the replications per conditions
-but not necessarily across conditions. Default randomly generates seeds within the
-range 1 to 2147483647 for each condition via <code><a href="genSeeds.html">genSeeds</a></code></p></dd>
+  The length of the vector must be equal the number of rows in <code>design</code>.
+  If the input is a vector then <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></code> or
+  <code><a href="https://rdrr.io/r/parallel/RngStream.html" class="external-link">clusterSetRNGStream</a></code> for each condition will be called, respectively.
+  If a list is provided then these
+  numbers must have been generated from <code><a href="genSeeds.html">genSeeds</a></code>. The list approach
+  ensures random number generation independence across conditions and replications,
+  while the vector input ensures independence within the replications per conditions
+  but not necessarily across conditions. Default randomly generates seeds within the
+  range 1 to 2147483647 for each condition via <code><a href="genSeeds.html">genSeeds</a></code>.</p>
+<p>By default the results for a given <code>seed</code> also depend on how the replications are
+  distributed (e.g., on the number of cores). To obtain the same results regardless, use
+  <code>control = list(replication_streams = TRUE)</code></p></dd>
 
 
 <dt id="arg-boot-method">boot_method<a class="anchor" aria-label="anchor" href="#arg-boot-method"></a></dt>
@@ -695,6 +698,23 @@ in the simulation</p></dd>
 <p>Set this to <code>TRUE</code> when replicating warning messages is important, however be aware
       that too many warnings messages raised during the simulation implementation could cause
       RAM related issues.</p></dd>
+
+
+     <dt><code>replication_streams</code></dt>
+<dd><p>logical (default is <code>FALSE</code>); give every
+      replication its own L'Ecuyer-CMRG random number stream, derived from the <code>seed</code> of
+      the respective <code>design</code> row? By default the streams belong to the cores, so the
+      same <code>seed</code> gives different results when, for example, the number of cores changes.
+      When <code>TRUE</code> the same <code>seed</code> gives the same results whether the replications are
+      evaluated on a single core, on any number of cores (including when load balancing via
+      <code>pbapply::pboptions(use_lb = TRUE)</code>), with <code>parallel = 'future'</code>,
+      or by <code><a href="runArraySimulation.html">runArraySimulation</a></code> with
+      <code>seed = genSeeds(design, iseed = iseed)</code>. The random numbers used in the
+      <code>prepare</code> and <code>summarise</code> functions, and in the bootstrap, are covered as well.</p>
+<p>Note that the results will differ from those obtained with the same <code>seed</code> when this
+      option is <code>FALSE</code>. Results may still depend on where they were computed if the
+      functions supplied use other sources of randomness (e.g., external software), or if
+      computers differ in their numerical libraries</p></dd>
 
 
      <dt><code>include_replication_index</code> or
@@ -1079,9 +1099,9 @@ Carlo simulation. <code>Journal of Statistics Education, 24</code>(3), 136-156.
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 7</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       N      mu      SE REPLICATIONS SIM_TIME       SEED COMPLETED              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>    10 10.202  1.472<span style="text-decoration: underline;">9</span>             2 0.00s     533<span style="text-decoration: underline;">810</span>122 Thu Dec 24 14:11:43 20…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>    20 10.885  0.318<span style="text-decoration: underline;">64</span>            2 0.00s    <span style="text-decoration: underline;">1</span>340<span style="text-decoration: underline;">659</span>367 Thu Dec 24 14:11:43 20…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>    30  9.626<span style="text-decoration: underline;">8</span> 1.254<span style="text-decoration: underline;">8</span>             2 0.00s     881<span style="text-decoration: underline;">068</span>069 Thu Dec 24 14:11:43 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>    10 10.202  1.472<span style="text-decoration: underline;">9</span>             2 0.00s     533<span style="text-decoration: underline;">810</span>122 Thu Dec 24 18:25:31 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>    20 10.885  0.318<span style="text-decoration: underline;">64</span>            2 0.00s    <span style="text-decoration: underline;">1</span>340<span style="text-decoration: underline;">659</span>367 Thu Dec 24 18:25:31 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>    30  9.626<span style="text-decoration: underline;">8</span> 1.254<span style="text-decoration: underline;">8</span>             2 0.00s     881<span style="text-decoration: underline;">068</span>069 Thu Dec 24 18:25:31 20…</span>
 <span class="r-in"><span><span class="op">(</span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">Final</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       N  mean</span>
@@ -1108,9 +1128,9 @@ Carlo simulation. <code>Journal of Statistics Education, 24</code>(3), 136-156.
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 7</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       N      mu      SE REPLICATIONS SIM_TIME       SEED COMPLETED              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>    10 10.202  1.472<span style="text-decoration: underline;">9</span>             2 0.00s     533<span style="text-decoration: underline;">810</span>122 Thu Dec 24 14:11:43 20…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>    20 10.885  0.318<span style="text-decoration: underline;">64</span>            2 0.00s    <span style="text-decoration: underline;">1</span>340<span style="text-decoration: underline;">659</span>367 Thu Dec 24 14:11:43 20…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>    30  9.626<span style="text-decoration: underline;">8</span> 1.254<span style="text-decoration: underline;">8</span>             2 0.00s     881<span style="text-decoration: underline;">068</span>069 Thu Dec 24 14:11:43 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>    10 10.202  1.472<span style="text-decoration: underline;">9</span>             2 0.00s     533<span style="text-decoration: underline;">810</span>122 Thu Dec 24 18:25:31 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>    20 10.885  0.318<span style="text-decoration: underline;">64</span>            2 0.00s    <span style="text-decoration: underline;">1</span>340<span style="text-decoration: underline;">659</span>367 Thu Dec 24 18:25:31 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>    30  9.626<span style="text-decoration: underline;">8</span> 1.254<span style="text-decoration: underline;">8</span>             2 0.00s     881<span style="text-decoration: underline;">068</span>069 Thu Dec 24 18:25:31 20…</span>
 <span class="r-in"><span><span class="op">(</span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">Final_rep</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       N  mean</span>

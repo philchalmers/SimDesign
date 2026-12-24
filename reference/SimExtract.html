@@ -11,7 +11,7 @@ final simulation object."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">SimDesign</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,9 @@ final simulation object.</p>
 
 
   <dt><code>'error_seeds'</code> and <code>'warning_seeds'</code></dt>
-<dd><p>to extract the associated <code>.Random.seed</code> values associated with the ERROR/WARNING messages</p></dd>
+<dd><p>to extract the associated <code>.Random.seed</code> values associated with the ERROR/WARNING messages.
+  When the seeds differ in length (e.g., as some rows in <code>design</code> were not evaluated in
+  parallel) the shorter ones are padded with <code>NA</code>s, which <code>load_seed</code> ignores</p></dd>
 
 
   <dt><code>'prepare_seeds'</code></dt>

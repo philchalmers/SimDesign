@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">SimDesign</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -138,6 +138,23 @@ may also define their own cluster computing object by way of the
 computing resources that are able to communicate via <code>ssh</code>,
 thereby expanding the number of available computing cores detected by
 <code><a href="https://rdrr.io/r/parallel/detectCores.html" class="external-link">parallel::detectCores()</a></code> and friends.</p>
+<div class="section level4">
+<h4 id="same-seed-same-results">Same seed, same results<a class="anchor" aria-label="anchor" href="#same-seed-same-results"></a>
+</h4>
+<p>By default the random number streams belong to the cores rather than
+to the replications. Supplying the same <code>seed</code> therefore
+reproduces a simulation only when it is distributed in the same way, and
+changing the number of cores changes the results. If the results should
+depend on the <code>seed</code> alone then use</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">...</span>, seed <span class="op">=</span> <span class="va">seed</span>, parallel <span class="op">=</span> <span class="cn">TRUE</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>replication_streams <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>This gives every replication its own stream, so running on a single
+core, on any number of cores, with <code>parallel = "future"</code>, or
+as an array job via <code><a href="../reference/runArraySimulation.html">runArraySimulation()</a></code> leads to the same
+results. The results will differ from those that the same
+<code>seed</code> gave without this option, which is why it must be
+requested explicitly.</p>
+</div>
 </div>
 <div class="section level3">
 <h3 id="network-computing">Network computing<a class="anchor" aria-label="anchor" href="#network-computing"></a>
@@ -171,7 +188,7 @@ additional 6 slave nodes. Information will be collected on the master
 node, which is also where the files and objects will be saved using the
 associated <code>save</code>/<code>filename</code> inputs in
 <code><a href="../reference/runSimulation.html">runSimulation()</a></code>.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">parallel</span><span class="op">)</span></span>
 <span><span class="va">primary</span> <span class="op">&lt;-</span> <span class="st">'192.168.2.1'</span></span>
 <span><span class="va">IPs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>host<span class="op">=</span><span class="va">primary</span>, user<span class="op">=</span><span class="st">'myname'</span>, ncore<span class="op">=</span><span class="fl">8</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>host<span class="op">=</span><span class="st">'192.168.2.2'</span>, user<span class="op">=</span><span class="st">'myname'</span>, ncore<span class="op">=</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
@@ -196,7 +213,7 @@ themselves and the master node in the same files (only 2 IP addresses
 required on each slave). Following this setup, and assuming the user
 name is the same across all nodes, the <code>cl</code> object could
 instead be defined with</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">parallel</span><span class="op">)</span></span>
 <span><span class="va">primary</span> <span class="op">&lt;-</span> <span class="st">'master'</span></span>
 <span><span class="va">IPs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>host<span class="op">=</span><span class="va">primary</span>, ncore<span class="op">=</span><span class="fl">8</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>host<span class="op">=</span><span class="st">'slave'</span>, ncore<span class="op">=</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
@@ -224,7 +241,7 @@ work, the computation plan must be pre-specified via
 <code><a href="https://future.futureverse.org/reference/plan.html" class="external-link">future::plan()</a></code>. For example, to initialize a local
 two-worker parallel processing computational plan one can use the
 follow:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://future.futureverse.org" class="external-link">future</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan</a></span><span class="op">(</span><span class="va">multisession</span>, workers <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span></span>
@@ -240,7 +257,7 @@ and is intended as a wrapper around <code><a href="../reference/runSimulation.ht
 Specifically, wrap the function <code><a href="https://progressr.futureverse.org/reference/with_progress.html" class="external-link">with_progress()</a></code> around
 <code><a href="../reference/runSimulation.html">runSimulation()</a></code> after having specified the type of
 <code>handler()</code> to use, such as via the following.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://progressr.futureverse.org" class="external-link">progressr</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Rstudio style handler (if using RStudio)</span></span>
@@ -257,7 +274,7 @@ Specifically, wrap the function <code><a href="https://progressr.futureverse.org
 <span>                     parallel <span class="op">=</span> <span class="st">'future'</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Finally, when the parallel computations are complete be sure to
 manually reset the computation plan to free any workers via</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan</a></span><span class="op">(</span><span class="va">sequential</span><span class="op">)</span> <span class="co"># release workers</span></span></code></pre></div>
 <p>The benefit of the future framework is that it provides a unified
 distribution framework for parallel (multisession, multicore, cluster)

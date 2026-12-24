@@ -51,7 +51,9 @@ SimExtract(object, what, fuzzy = TRUE, append = TRUE)
   `'error_seeds'` and `'warning_seeds'`
 
   :   to extract the associated `.Random.seed` values associated with
-      the ERROR/WARNING messages
+      the ERROR/WARNING messages. When the seeds differ in length (e.g.,
+      as some rows in `design` were not evaluated in parallel) the
+      shorter ones are padded with `NA`s, which `load_seed` ignores
 
   `'prepare_seeds'`
 

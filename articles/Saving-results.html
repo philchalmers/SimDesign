@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">SimDesign</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -147,9 +147,9 @@ called until the simulation is complete.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">files</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">'SIMDESIGN'</span>, <span class="va">files</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "SIMDESIGN-TEMPFILE_runnervmee2he"      </span></span>
-<span><span class="co">## [2] "SIMDESIGN-TEMPROWS_runnervmee2he-row-1"</span></span>
-<span><span class="co">## [3] "SIMDESIGN-TEMPROWS_runnervmee2he-row-2"</span></span></code></pre>
+<pre><code><span><span class="co">## [1] "SIMDESIGN-TEMPFILE_ip-10-0-128-58"      </span></span>
+<span><span class="co">## [2] "SIMDESIGN-TEMPROWS_ip-10-0-128-58-row-1"</span></span>
+<span><span class="co">## [3] "SIMDESIGN-TEMPROWS_ip-10-0-128-58-row-2"</span></span></code></pre>
 <p>Notice here that the simulation stopped at 67% because the third
 design condition threw too many consecutive errors (this is a built-in
 fail-safe in <code>SimDesign</code>). To imitate a type of crash/power

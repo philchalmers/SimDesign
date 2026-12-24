@@ -518,7 +518,12 @@ print(x, list2char = TRUE, ...)
   independence within the replications per conditions but not
   necessarily across conditions. Default randomly generates seeds within
   the range 1 to 2147483647 for each condition via
-  [`genSeeds`](http://philchalmers.github.io/SimDesign/reference/genSeeds.md)
+  [`genSeeds`](http://philchalmers.github.io/SimDesign/reference/genSeeds.md).
+
+  By default the results for a given `seed` also depend on how the
+  replications are distributed (e.g., on the number of cores). To obtain
+  the same results regardless, use
+  `control = list(replication_streams = TRUE)`
 
 - boot_method:
 
@@ -735,6 +740,28 @@ print(x, list2char = TRUE, ...)
       Set this to `TRUE` when replicating warning messages is important,
       however be aware that too many warnings messages raised during the
       simulation implementation could cause RAM related issues.
+
+  `replication_streams`
+
+  :   logical (default is `FALSE`); give every replication its own
+      L'Ecuyer-CMRG random number stream, derived from the `seed` of the
+      respective `design` row? By default the streams belong to the
+      cores, so the same `seed` gives different results when, for
+      example, the number of cores changes. When `TRUE` the same `seed`
+      gives the same results whether the replications are evaluated on a
+      single core, on any number of cores (including when load balancing
+      via `pbapply::pboptions(use_lb = TRUE)`), with
+      `parallel = 'future'`, or by
+      [`runArraySimulation`](http://philchalmers.github.io/SimDesign/reference/runArraySimulation.md)
+      with `seed = genSeeds(design, iseed = iseed)`. The random numbers
+      used in the `prepare` and `summarise` functions, and in the
+      bootstrap, are covered as well.
+
+      Note that the results will differ from those obtained with the
+      same `seed` when this option is `FALSE`. Results may still depend
+      on where they were computed if the functions supplied use other
+      sources of randomness (e.g., external software), or if computers
+      differ in their numerical libraries
 
   `include_replication_index` or `include_reps`
 
@@ -1171,9 +1198,9 @@ Final
 #> # A tibble: 3 × 7
 #>       N      mu      SE REPLICATIONS SIM_TIME       SEED COMPLETED              
 #>   <dbl>   <dbl>   <dbl>        <dbl> <chr>         <int> <chr>                  
-#> 1    10 10.202  1.4729             2 0.00s     533810122 Thu Dec 24 14:11:43 20…
-#> 2    20 10.885  0.31864            2 0.00s    1340659367 Thu Dec 24 14:11:43 20…
-#> 3    30  9.6268 1.2548             2 0.00s     881068069 Thu Dec 24 14:11:43 20…
+#> 1    10 10.202  1.4729             2 0.00s     533810122 Thu Dec 24 18:25:31 20…
+#> 2    20 10.885  0.31864            2 0.00s    1340659367 Thu Dec 24 18:25:31 20…
+#> 3    30  9.6268 1.2548             2 0.00s     881068069 Thu Dec 24 18:25:31 20…
 (results <- SimResults(Final))
 #> # A tibble: 6 × 2
 #>       N  mean
@@ -1200,9 +1227,9 @@ Final_rep
 #> # A tibble: 3 × 7
 #>       N      mu      SE REPLICATIONS SIM_TIME       SEED COMPLETED              
 #>   <dbl>   <dbl>   <dbl>        <dbl> <chr>         <int> <chr>                  
-#> 1    10 10.202  1.4729             2 0.00s     533810122 Thu Dec 24 14:11:43 20…
-#> 2    20 10.885  0.31864            2 0.00s    1340659367 Thu Dec 24 14:11:43 20…
-#> 3    30  9.6268 1.2548             2 0.00s     881068069 Thu Dec 24 14:11:43 20…
+#> 1    10 10.202  1.4729             2 0.00s     533810122 Thu Dec 24 18:25:31 20…
+#> 2    20 10.885  0.31864            2 0.00s    1340659367 Thu Dec 24 18:25:31 20…
+#> 3    30  9.6268 1.2548             2 0.00s     881068069 Thu Dec 24 18:25:31 20…
 (results <- SimResults(Final_rep))
 #> # A tibble: 6 × 2
 #>       N  mean
