@@ -654,9 +654,10 @@ RE <- function(x, MSE = FALSE, percent = FALSE, unname = FALSE){
 #'
 RSE <- function(SE, ests, unname = FALSE){
     if(!is.matrix(ests)) ests <- as.matrix(ests)
-    if(!is.matrix(SE)) SE <- as.matrix(SE)
-    SE <- colMeans(SE)
+    mean_SE <- is.vector(SE) && length(SE) == ncol(ests)
+    if(!mean_SE) SE <- colMeans(as.matrix(SE))
     SD <- colSDs(ests)
+    stopifnot(length(SE) == length(SD))
     ret <- SE / SD
     if(unname) ret <- unname(ret)
     ret
