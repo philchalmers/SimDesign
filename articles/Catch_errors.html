@@ -227,11 +227,11 @@ iterations).</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 8</span></span></span>
-<span><span class="co">##       N     bias REPLICATIONS SIM_TIME       SEED COMPLETED      ERRORS WARNINGS</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.061<span style="text-decoration: underline;">138</span>          100 0.04s    <span style="text-decoration: underline;">1</span>140<span style="text-decoration: underline;">350</span>788 Thu Dec 24 18…     53       59</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.014<span style="text-decoration: underline;">295</span>          100 0.04s     312<span style="text-decoration: underline;">928</span>385 Thu Dec 24 18…     52       60</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.017<span style="text-decoration: underline;">927</span>          100 0.04s     866<span style="text-decoration: underline;">248</span>189 Thu Dec 24 18…     42       56</span></span></code></pre>
+<span><span class="co">##       N       bias REPLICATIONS SIM_TIME       SEED COMPLETED    ERRORS WARNINGS</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10  0.001<span style="text-decoration: underline;">907</span>5          100 0.04s    <span style="text-decoration: underline;">1</span>140<span style="text-decoration: underline;">350</span>788 Thu Dec 24 …     44       65</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  0.008<span style="text-decoration: underline;">168</span>8          100 0.03s     312<span style="text-decoration: underline;">928</span>385 Thu Dec 24 …     32       60</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 -<span style="color: #BB0000;">0.014</span><span style="color: #BB0000; text-decoration: underline;">509</span>           100 0.04s     866<span style="text-decoration: underline;">248</span>189 Thu Dec 24 …     42       55</span></span></code></pre>
 <p>What you’ll immediately notice from this output object is that counts
 of the error and warning messages have been appended to the
 <code>result</code> object. This is useful to determine just how
@@ -245,27 +245,27 @@ invalid-input error) after extracting and inspecting
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/SimErrors.html">SimErrors</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##    N ERROR:  Error in t.test.default("invalid") : not enough 'x' observations\n</span></span>
-<span><span class="co">## 1 10                                                                         12</span></span>
-<span><span class="co">## 2 20                                                                          9</span></span>
-<span><span class="co">## 3 30                                                                         10</span></span>
+<span><span class="co">## 1 10                                                                          4</span></span>
+<span><span class="co">## 2 20                                                                         11</span></span>
+<span><span class="co">## 3 30                                                                          6</span></span>
 <span><span class="co">##   ERROR:  Error in t.test.default() : argument "x" is missing, with no default\n</span></span>
-<span><span class="co">## 1                                                                             31</span></span>
-<span><span class="co">## 2                                                                             38</span></span>
+<span><span class="co">## 1                                                                             27</span></span>
+<span><span class="co">## 2                                                                             19</span></span>
 <span><span class="co">## 3                                                                             25</span></span>
 <span><span class="co">##   ERROR:  Manual error thrown\n</span></span>
-<span><span class="co">## 1                            10</span></span>
-<span><span class="co">## 2                             5</span></span>
-<span><span class="co">## 3                             7</span></span></code></pre>
+<span><span class="co">## 1                            13</span></span>
+<span><span class="co">## 2                             2</span></span>
+<span><span class="co">## 3                            11</span></span></code></pre>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/SimWarnings.html">SimWarnings</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##    N WARNING:  This warning happens much more often</span></span>
-<span><span class="co">## 1 10                                             49</span></span>
+<span><span class="co">## 1 10                                             57</span></span>
 <span><span class="co">## 2 20                                             53</span></span>
-<span><span class="co">## 3 30                                             44</span></span>
+<span><span class="co">## 3 30                                             45</span></span>
 <span><span class="co">##   WARNING:  This warning happens rarely</span></span>
-<span><span class="co">## 1                                    10</span></span>
+<span><span class="co">## 1                                     8</span></span>
 <span><span class="co">## 2                                     7</span></span>
-<span><span class="co">## 3                                    12</span></span></code></pre>
+<span><span class="co">## 3                                    10</span></span></code></pre>
 <p>Finally, <code>SimDesign</code> has a built-in safety feature
 controlled by with <code>max_errors</code> argument to avoid getting
 stuck in infinite redrawing loops. By default, if more than 50 errors
@@ -364,28 +364,24 @@ the <code>$</code> operator). For example,</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># list elements are named based on the error observed</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">eseeds</span><span class="op">$</span><span class="va">SEEDS</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "Error in t test default     argument  x  is missing  with no default "</span></span>
-<span><span class="co">## [2] "Manual error thrown "                                                 </span></span>
+<pre><code><span><span class="co">## [1] "Manual error thrown "                                                 </span></span>
+<span><span class="co">## [2] "Error in t test default     argument  x  is missing  with no default "</span></span>
 <span><span class="co">## [3] "Error in t test default  invalid     not enough  x  observations "</span></span></code></pre>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># one of the seeds seed associated with a condition error (third unique error raised)</span></span>
 <span><span class="va">eseeds</span><span class="op">$</span><span class="va">SEEDS</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span><span class="op">[</span>,<span class="fl">1</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 626 × 1</span></span></span>
-<span><span class="co">##    Design_row_1.11..Error.in.t.test.default..invalid.....not.enough..x..observ…¹</span></span>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 7 × 1</span></span></span>
+<span><span class="co">##   Design_row_1.13..Error.in.t.test.default..invalid.....not.enough..x..observa…¹</span></span>
 <span><span class="co">##                                                                            <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 1</span>                                                                         <span style="text-decoration: underline;">10</span>403</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 2</span>                                                                           115</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 3</span>                                                                    <span style="text-decoration: underline;">2</span>043<span style="text-decoration: underline;">326</span>239</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 4</span>                                                                    -<span style="color: #BB0000;">971</span><span style="color: #BB0000; text-decoration: underline;">754</span><span style="color: #BB0000;">976</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 5</span>                                                                    -<span style="color: #BB0000;">386</span><span style="color: #BB0000; text-decoration: underline;">998</span><span style="color: #BB0000;">729</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 6</span>                                                                    <span style="text-decoration: underline;">1</span>721<span style="text-decoration: underline;">252</span>608</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 7</span>                                                                     230<span style="text-decoration: underline;">191</span>164</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 8</span>                                                                     546<span style="text-decoration: underline;">351</span>527</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 9</span>                                                                     910<span style="text-decoration: underline;">264</span>940</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">10</span>                                                                   -<span style="color: #BB0000; text-decoration: underline;">1</span><span style="color: #BB0000;">637</span><span style="color: #BB0000; text-decoration: underline;">379</span><span style="color: #BB0000;">845</span></span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 616 more rows</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>                                                                          <span style="text-decoration: underline;">10</span>407</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>                                                                      836<span style="text-decoration: underline;">759</span>348</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>                                                                     <span style="text-decoration: underline;">1</span>385<span style="text-decoration: underline;">495</span>171</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span>                                                                      331<span style="text-decoration: underline;">432</span>933</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span>                                                                    -<span style="color: #BB0000; text-decoration: underline;">1</span><span style="color: #BB0000;">285</span><span style="color: #BB0000; text-decoration: underline;">819</span><span style="color: #BB0000;">861</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span>                                                                     <span style="text-decoration: underline;">1</span>315<span style="text-decoration: underline;">535</span>838</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">7</span>                                                                     -<span style="color: #BB0000;">129</span><span style="color: #BB0000; text-decoration: underline;">226</span><span style="color: #BB0000;">183</span></span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ abbreviated name:</span></span></span>
-<span><span class="co">## <span style="color: #949494;">#   ¹​Design_row_1.11..Error.in.t.test.default..invalid.....not.enough..x..observations.</span></span></span></code></pre>
+<span><span class="co">## <span style="color: #949494;">#   ¹​Design_row_1.13..Error.in.t.test.default..invalid.....not.enough..x..observations.</span></span></span></code></pre>
 <p>Given the specific seed of interest, as well as the specific row
 condition that it is associated with, replicating an exact error can be
 achieved by passing this vector to the <code>load_seed</code> input. For

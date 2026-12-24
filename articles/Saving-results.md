@@ -82,9 +82,9 @@ files <- dir()
 files[grepl('SIMDESIGN', files)]
 ```
 
-    ## [1] "SIMDESIGN-TEMPFILE_ip-10-0-128-58"      
-    ## [2] "SIMDESIGN-TEMPROWS_ip-10-0-128-58-row-1"
-    ## [3] "SIMDESIGN-TEMPROWS_ip-10-0-128-58-row-2"
+    ## [1] "SIMDESIGN-TEMPFILE_runnervmee2he"      
+    ## [2] "SIMDESIGN-TEMPROWS_runnervmee2he-row-1"
+    ## [3] "SIMDESIGN-TEMPROWS_runnervmee2he-row-2"
 
 Notice here that the simulation stopped at 67% because the third design
 condition threw too many consecutive errors (this is a built-in
@@ -158,17 +158,17 @@ results
 ```
 
     ## # A tibble: 9 × 2
-    ##       N     p
-    ##   <dbl> <dbl>
-    ## 1    10 0.363
-    ## 2    10 0.816
-    ## 3    10 0.555
-    ## 4    20 0.674
-    ## 5    20 0.481
-    ## 6    20 0.120
-    ## 7    30 0.664
-    ## 8    30 0.527
-    ## 9    30 0.848
+    ##       N      p
+    ##   <dbl>  <dbl>
+    ## 1    10 0.931 
+    ## 2    10 0.976 
+    ## 3    10 0.662 
+    ## 4    20 0.776 
+    ## 5    20 0.313 
+    ## 6    20 0.322 
+    ## 7    30 0.290 
+    ## 8    30 0.0397
+    ## 9    30 0.906
 
 Note that this should be used if the number of replications/`design`
 conditions is small enough to warrant such storage; otherwise, the R
@@ -215,7 +215,7 @@ str(row1)
     ##  $ condition    : tibble [1 × 1] (S3: tbl_df/tbl/data.frame)
     ##   ..$ N: num 10
     ##  $ results      :'data.frame':   1000 obs. of  1 variable:
-    ##   ..$ p: num [1:1000] 0.976 0.397 0.143 0.595 0.453 ...
+    ##   ..$ p: num [1:1000] 0.0133 0.9469 0.8027 0.7952 0.6666 ...
     ##  $ errors       : 'table' int[0 (1d)] 
     ##   ..- attr(*, "dimnames")=List of 1
     ##   .. ..$ : NULL
@@ -241,12 +241,12 @@ head(row1$results)
 ```
 
     ##        p
-    ## 1 0.9759
-    ## 2 0.3974
-    ## 3 0.1430
-    ## 4 0.5947
-    ## 5 0.4534
-    ## 6 0.2007
+    ## 1 0.0133
+    ## 2 0.9469
+    ## 3 0.8027
+    ## 4 0.7952
+    ## 5 0.6666
+    ## 6 0.3495
 
 or, equivalently, with the
 [`SimResults()`](http://philchalmers.github.io/SimDesign/reference/SimResults.md)
@@ -261,7 +261,7 @@ str(row1)
 
     ## tibble [1,000 × 2] (S3: tbl_df/tbl/data.frame)
     ##  $ N: num [1:1000] 10 10 10 10 10 10 10 10 10 10 ...
-    ##  $ p: num [1:1000] 0.976 0.397 0.143 0.595 0.453 ...
+    ##  $ p: num [1:1000] 0.0133 0.9469 0.8027 0.7952 0.6666 ...
 
 The
 [`SimResults()`](http://philchalmers.github.io/SimDesign/reference/SimResults.md)
@@ -278,7 +278,7 @@ str(input)
 
     ## tibble [3,000 × 2] (S3: tbl_df/tbl/data.frame)
     ##  $ N: num [1:3000] 10 10 10 10 10 10 10 10 10 10 ...
-    ##  $ p: num [1:3000] 0.976 0.397 0.143 0.595 0.453 ...
+    ##  $ p: num [1:3000] 0.0133 0.9469 0.8027 0.7952 0.6666 ...
 
 Should the need arise to remove the results directory then the
 [`SimClean()`](http://philchalmers.github.io/SimDesign/reference/SimClean.md)

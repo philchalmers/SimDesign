@@ -147,9 +147,9 @@ called until the simulation is complete.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">files</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">'SIMDESIGN'</span>, <span class="va">files</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "SIMDESIGN-TEMPFILE_ip-10-0-128-58"      </span></span>
-<span><span class="co">## [2] "SIMDESIGN-TEMPROWS_ip-10-0-128-58-row-1"</span></span>
-<span><span class="co">## [3] "SIMDESIGN-TEMPROWS_ip-10-0-128-58-row-2"</span></span></code></pre>
+<pre><code><span><span class="co">## [1] "SIMDESIGN-TEMPFILE_runnervmee2he"      </span></span>
+<span><span class="co">## [2] "SIMDESIGN-TEMPROWS_runnervmee2he-row-1"</span></span>
+<span><span class="co">## [3] "SIMDESIGN-TEMPROWS_runnervmee2he-row-2"</span></span></code></pre>
 <p>Notice here that the simulation stopped at 67% because the third
 design condition threw too many consecutive errors (this is a built-in
 fail-safe in <code>SimDesign</code>). To imitate a type of crash/power
@@ -206,17 +206,17 @@ example,</p>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="va">results</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 9 × 2</span></span></span>
-<span><span class="co">##       N     p</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.363</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    10 0.816</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    10 0.555</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span>    20 0.674</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span>    20 0.481</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span>    20 0.120</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">7</span>    30 0.664</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">8</span>    30 0.527</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">9</span>    30 0.848</span></span></code></pre>
+<span><span class="co">##       N      p</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.931 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    10 0.976 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    10 0.662 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span>    20 0.776 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span>    20 0.313 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span>    20 0.322 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">7</span>    30 0.290 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">8</span>    30 0.039<span style="text-decoration: underline;">7</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">9</span>    30 0.906</span></span></code></pre>
 <p>Note that this should be used if the number of
 replications/<code>design</code> conditions is small enough to warrant
 such storage; otherwise, the R session may run out of memory (RAM) as
@@ -257,7 +257,7 @@ character string. Each file contains the respective simulation results
 <span><span class="co">##  $ condition    : tibble [1 × 1] (S3: tbl_df/tbl/data.frame)</span></span>
 <span><span class="co">##   ..$ N: num 10</span></span>
 <span><span class="co">##  $ results      :'data.frame':   1000 obs. of  1 variable:</span></span>
-<span><span class="co">##   ..$ p: num [1:1000] 0.976 0.397 0.143 0.595 0.453 ...</span></span>
+<span><span class="co">##   ..$ p: num [1:1000] 0.0133 0.9469 0.8027 0.7952 0.6666 ...</span></span>
 <span><span class="co">##  $ errors       : 'table' int[0 (1d)] </span></span>
 <span><span class="co">##   ..- attr(*, "dimnames")=List of 1</span></span>
 <span><span class="co">##   .. ..$ : NULL</span></span>
@@ -275,12 +275,12 @@ character string. Each file contains the respective simulation results
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">row1</span><span class="op">$</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##        p</span></span>
-<span><span class="co">## 1 0.9759</span></span>
-<span><span class="co">## 2 0.3974</span></span>
-<span><span class="co">## 3 0.1430</span></span>
-<span><span class="co">## 4 0.5947</span></span>
-<span><span class="co">## 5 0.4534</span></span>
-<span><span class="co">## 6 0.2007</span></span></code></pre>
+<span><span class="co">## 1 0.0133</span></span>
+<span><span class="co">## 2 0.9469</span></span>
+<span><span class="co">## 3 0.8027</span></span>
+<span><span class="co">## 4 0.7952</span></span>
+<span><span class="co">## 5 0.6666</span></span>
+<span><span class="co">## 6 0.3495</span></span></code></pre>
 <p>or, equivalently, with the <code><a href="../reference/SimResults.html">SimResults()</a></code> function</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># first row</span></span>
@@ -288,7 +288,7 @@ character string. Each file contains the respective simulation results
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">row1</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## tibble [1,000 × 2] (S3: tbl_df/tbl/data.frame)</span></span>
 <span><span class="co">##  $ N: num [1:1000] 10 10 10 10 10 10 10 10 10 10 ...</span></span>
-<span><span class="co">##  $ p: num [1:1000] 0.976 0.397 0.143 0.595 0.453 ...</span></span></code></pre>
+<span><span class="co">##  $ p: num [1:1000] 0.0133 0.9469 0.8027 0.7952 0.6666 ...</span></span></code></pre>
 <p>The <code><a href="../reference/SimResults.html">SimResults()</a></code> function has the added benefit that it
 can read-in all simulation results at once (only recommended if RAM can
 hold all the information), or simply hand pick which ones should be
@@ -299,7 +299,7 @@ inspected:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">input</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## tibble [3,000 × 2] (S3: tbl_df/tbl/data.frame)</span></span>
 <span><span class="co">##  $ N: num [1:3000] 10 10 10 10 10 10 10 10 10 10 ...</span></span>
-<span><span class="co">##  $ p: num [1:3000] 0.976 0.397 0.143 0.595 0.453 ...</span></span></code></pre>
+<span><span class="co">##  $ p: num [1:3000] 0.0133 0.9469 0.8027 0.7952 0.6666 ...</span></span></code></pre>
 <p>Should the need arise to remove the results directory then the
 <code><a href="../reference/SimClean.html">SimClean()</a></code> function is the easiest way to remove all
 unwanted files and directories.</p>

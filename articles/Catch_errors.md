@@ -185,11 +185,11 @@ print(result)
 ```
 
     ## # A tibble: 3 × 8
-    ##       N     bias REPLICATIONS SIM_TIME       SEED COMPLETED      ERRORS WARNINGS
-    ##   <dbl>    <dbl>        <dbl> <chr>         <int> <chr>           <int>    <int>
-    ## 1    10 0.061138          100 0.04s    1140350788 Thu Dec 24 18…     53       59
-    ## 2    20 0.014295          100 0.04s     312928385 Thu Dec 24 18…     52       60
-    ## 3    30 0.017927          100 0.04s     866248189 Thu Dec 24 18…     42       56
+    ##       N       bias REPLICATIONS SIM_TIME       SEED COMPLETED    ERRORS WARNINGS
+    ##   <dbl>      <dbl>        <dbl> <chr>         <int> <chr>         <int>    <int>
+    ## 1    10  0.0019075          100 0.04s    1140350788 Thu Dec 24 …     44       65
+    ## 2    20  0.0081688          100 0.03s     312928385 Thu Dec 24 …     32       60
+    ## 3    30 -0.014509           100 0.04s     866248189 Thu Dec 24 …     42       55
 
 What you’ll immediately notice from this output object is that counts of
 the error and warning messages have been appended to the `result`
@@ -207,17 +207,17 @@ SimErrors(result)
 ```
 
     ##    N ERROR:  Error in t.test.default("invalid") : not enough 'x' observations\n
-    ## 1 10                                                                         12
-    ## 2 20                                                                          9
-    ## 3 30                                                                         10
+    ## 1 10                                                                          4
+    ## 2 20                                                                         11
+    ## 3 30                                                                          6
     ##   ERROR:  Error in t.test.default() : argument "x" is missing, with no default\n
-    ## 1                                                                             31
-    ## 2                                                                             38
+    ## 1                                                                             27
+    ## 2                                                                             19
     ## 3                                                                             25
     ##   ERROR:  Manual error thrown\n
-    ## 1                            10
-    ## 2                             5
-    ## 3                             7
+    ## 1                            13
+    ## 2                             2
+    ## 3                            11
 
 ``` r
 
@@ -225,13 +225,13 @@ SimWarnings(result)
 ```
 
     ##    N WARNING:  This warning happens much more often
-    ## 1 10                                             49
+    ## 1 10                                             57
     ## 2 20                                             53
-    ## 3 30                                             44
+    ## 3 30                                             45
     ##   WARNING:  This warning happens rarely
-    ## 1                                    10
+    ## 1                                     8
     ## 2                                     7
-    ## 3                                    12
+    ## 3                                    10
 
 Finally, `SimDesign` has a built-in safety feature controlled by with
 `max_errors` argument to avoid getting stuck in infinite redrawing
@@ -336,8 +336,8 @@ eseeds
 names(eseeds$SEEDS[[1]])
 ```
 
-    ## [1] "Error in t test default     argument  x  is missing  with no default "
-    ## [2] "Manual error thrown "                                                 
+    ## [1] "Manual error thrown "                                                 
+    ## [2] "Error in t test default     argument  x  is missing  with no default "
     ## [3] "Error in t test default  invalid     not enough  x  observations "
 
 ``` r
@@ -346,22 +346,18 @@ names(eseeds$SEEDS[[1]])
 eseeds$SEEDS[[1]][[3]][,1]
 ```
 
-    ## # A tibble: 626 × 1
-    ##    Design_row_1.11..Error.in.t.test.default..invalid.....not.enough..x..observ…¹
+    ## # A tibble: 7 × 1
+    ##   Design_row_1.13..Error.in.t.test.default..invalid.....not.enough..x..observa…¹
     ##                                                                            <int>
-    ##  1                                                                         10403
-    ##  2                                                                           115
-    ##  3                                                                    2043326239
-    ##  4                                                                    -971754976
-    ##  5                                                                    -386998729
-    ##  6                                                                    1721252608
-    ##  7                                                                     230191164
-    ##  8                                                                     546351527
-    ##  9                                                                     910264940
-    ## 10                                                                   -1637379845
-    ## # ℹ 616 more rows
+    ## 1                                                                          10407
+    ## 2                                                                      836759348
+    ## 3                                                                     1385495171
+    ## 4                                                                      331432933
+    ## 5                                                                    -1285819861
+    ## 6                                                                     1315535838
+    ## 7                                                                     -129226183
     ## # ℹ abbreviated name:
-    ## #   ¹​Design_row_1.11..Error.in.t.test.default..invalid.....not.enough..x..observations.
+    ## #   ¹​Design_row_1.13..Error.in.t.test.default..invalid.....not.enough..x..observations.
 
 Given the specific seed of interest, as well as the specific row
 condition that it is associated with, replicating an exact error can be

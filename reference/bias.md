@@ -124,70 +124,70 @@ Phil Chalmers <rphilip.chalmers@gmail.com>
 pop <- 2
 samp <- rnorm(100, 2, sd = 0.5)
 bias(samp, pop)
-#> [1] 0.03794647
+#> [1] 0.03074356
 bias(samp, pop, type = 'relative')
-#> [1] 0.01897324
+#> [1] 0.01537178
 bias(samp, pop, type = 'standardized')
-#> [1] 0.08430616
+#> [1] 0.06118195
 bias(samp, pop, type = 'abs_relative')
-#> [1] 0.1798972
+#> [1] 0.1970903
 
 dev <- samp - pop
 bias(dev)
-#> [1] 0.03794647
+#> [1] 0.03074356
 
 # equivalent here
 bias(mean(samp), pop)
-#> [1] 0.03794647
+#> [1] 0.03074356
 
 # different center function
 bias(samp, pop, center=median)  # median instead of mean
-#> [1] 0.07150887
+#> [1] 0.02693973
 
 # matrix input
 mat <- cbind(M1=rnorm(100, 2, sd = 0.5), M2 = rnorm(100, 2, sd = 1))
 bias(mat, parameter = 2)
 #>          M1          M2 
-#> -0.07654450  0.02579237 
+#> -0.01338177  0.05318355 
 bias(mat, parameter = 2, type = 'relative')
-#>          M1          M2 
-#> -0.03827225  0.01289619 
+#>           M1           M2 
+#> -0.006690883  0.026591777 
 bias(mat, parameter = 2, type = 'standardized')
 #>          M1          M2 
-#> -0.17388356  0.02381093 
+#> -0.02382745  0.05957275 
 
 # different parameter associated with each column
 mat <- cbind(M1=rnorm(1000, 2, sd = 0.25), M2 = rnorm(1000, 3, sd = .25))
 bias(mat, parameter = c(2,3))
-#>            M1            M2 
-#>  0.0011274050 -0.0001033804 
+#>           M1           M2 
+#> -0.005791743 -0.002930761 
 bias(mat, parameter = c(2,3), type='relative')
 #>            M1            M2 
-#>  5.637025e-04 -3.446014e-05 
+#> -0.0028958714 -0.0009769203 
 bias(mat, parameter = c(2,3), type='standardized')
-#>            M1            M2 
-#>  0.0045699530 -0.0004164888 
+#>          M1          M2 
+#> -0.02351066 -0.01180268 
 
 # same, but with data.frame
 df <- data.frame(M1=rnorm(100, 2, sd = 0.5), M2 = rnorm(100, 2, sd = 1))
 bias(df, parameter = c(2,2))
 #>         M1         M2 
-#> 0.02246154 0.09597741 
+#> 0.04360182 0.04099725 
 
 # parameters of the same size
 parameters <- 1:10
 estimates <- parameters + rnorm(10)
 bias(estimates, parameters)
-#> [1] -0.2471583
+#> [1] 0.4323804
 
 
 # relative difference dividing by the magnitude of parameters
 bias(estimates, parameters, type = 'abs_relative')
-#> [1] 0.2585918
+#> [1] 0.2327199
 
 # relative bias as a percentage
 bias(estimates, parameters, type = 'abs_relative', percent = TRUE)
-#> [1] 25.85918
+#> [1] 23.27199
 
 # percentage error (PE) statistic given alpha (Type I error) and EDR() result
 # edr <- EDR(results, alpha = .05)

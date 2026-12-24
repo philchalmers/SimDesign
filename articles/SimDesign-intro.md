@@ -293,14 +293,14 @@ res
     ## # A tibble: 8 × 18
     ##   sample_size distribution bias.mean_no_trim bias.mean_trim.1 bias.mean_trim.2
     ##         <dbl> <chr>                    <dbl>            <dbl>            <dbl>
-    ## 1          30 norm              -0.0048080        -0.0046834       -0.0029265 
-    ## 2          60 norm               0.0030546         0.0039219        0.0031080 
-    ## 3         120 norm               0.0011275         0.00078027       0.00057227
-    ## 4         240 norm               0.00095261        0.0011309        0.00070515
-    ## 5          30 chi                0.022222         -0.29863         -0.44355   
-    ## 6          60 chi               -0.0042835        -0.34631         -0.49384   
-    ## 7         120 chi               -0.0050244        -0.34566         -0.48818   
-    ## 8         240 chi               -0.000058300      -0.34650         -0.48943   
+    ## 1          30 norm              -0.0044055       -0.0042594        -0.0046256 
+    ## 2          60 norm              -0.00050799       0.00053808        0.00050585
+    ## 3         120 norm              -0.0020139       -0.0010335        -0.00062763
+    ## 4         240 norm              -0.000062387     -0.000081445      -0.00067690
+    ## 5          30 chi                0.010840        -0.30581          -0.44767   
+    ## 6          60 chi                0.020056        -0.31683          -0.46484   
+    ## 7         120 chi                0.00081658      -0.34051          -0.48427   
+    ## 8         240 chi               -0.0064463       -0.35122          -0.49341   
     ## # ℹ 13 more variables: bias.median <dbl>, RMSE.mean_no_trim <dbl>,
     ## #   RMSE.mean_trim.1 <dbl>, RMSE.mean_trim.2 <dbl>, RMSE.median <dbl>,
     ## #   RE.mean_no_trim <dbl>, RE.mean_trim.1 <dbl>, RE.mean_trim.2 <dbl>,
@@ -321,16 +321,16 @@ results
     ## # A tibble: 8,000 × 6
     ##    sample_size distribution mean_no_trim mean_trim.1 mean_trim.2 median
     ##          <dbl> <chr>               <dbl>       <dbl>       <dbl>  <dbl>
-    ##  1          30 norm                 3.18        3.14        3.15   3.17
-    ##  2          30 norm                 2.84        2.80        2.78   2.86
-    ##  3          30 norm                 3.29        3.21        3.14   2.95
-    ##  4          30 norm                 3.34        3.37        3.34   3.28
-    ##  5          30 norm                 2.78        2.77        2.77   2.76
-    ##  6          30 norm                 3.15        3.08        3.06   3.03
-    ##  7          30 norm                 3.03        3.00        3.00   2.99
-    ##  8          30 norm                 3.50        3.51        3.55   3.55
-    ##  9          30 norm                 2.95        2.91        2.90   2.94
-    ## 10          30 norm                 2.98        2.99        3.01   2.95
+    ##  1          30 norm                 3.11        3.08        3.07   2.93
+    ##  2          30 norm                 3.24        3.27        3.28   3.29
+    ##  3          30 norm                 2.84        2.81        2.83   2.79
+    ##  4          30 norm                 3.00        2.99        2.97   3.10
+    ##  5          30 norm                 3.10        3.10        3.08   2.89
+    ##  6          30 norm                 2.65        2.64        2.63   2.62
+    ##  7          30 norm                 2.82        2.82        2.83   2.74
+    ##  8          30 norm                 2.88        2.84        2.80   2.76
+    ##  9          30 norm                 3.26        3.30        3.32   3.40
+    ## 10          30 norm                 3.06        3.06        3.08   3.22
     ## # ℹ 7,990 more rows
 
 As can be seen from the printed results from the `res` object, each
@@ -357,13 +357,13 @@ descript(results)
 ```
 
     ## # A tibble: 5 × 11
-    ##   VARIABLE       n   mean   trim median     sd    IQR   skew   kurt   min    max
-    ##   <fct>      <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl> <dbl>  <dbl>
-    ## 1 sample_si…  8000 112.   107.    90    80.4   97.5    0.657 -1.10  30    240   
-    ## 2 mean_no_t…  8000   3.00   3.00   3.00  0.234  0.208  0.340  3.75   1.86   4.63
-    ## 3 mean_trim…  8000   2.83   2.85   2.90  0.279  0.375 -0.555  0.701  1.50   4.25
-    ## 4 mean_trim…  8000   2.76   2.78   2.85  0.329  0.507 -0.523 -0.169  1.38   4.23
-    ## 5 median      8000   2.69   2.71   2.81  0.402  0.651 -0.440 -0.498  1.05   4.16
+    ##   VARIABLE      n   mean   trim median     sd    IQR   skew    kurt   min    max
+    ##   <fct>     <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>   <dbl> <dbl>  <dbl>
+    ## 1 sample_s…  8000 112.   107.    90    80.4   97.5    0.657 -1.10   30    240   
+    ## 2 mean_no_…  8000   3.00   3.00   3.00  0.241  0.218  0.485  4.26    1.69   4.65
+    ## 3 mean_tri…  8000   2.84   2.85   2.89  0.283  0.381 -0.420  1.06    1.38   4.50
+    ## 4 mean_tri…  8000   2.76   2.78   2.85  0.332  0.512 -0.462 -0.0118  1.32   4.41
+    ## 5 median     8000   2.69   2.72   2.81  0.403  0.642 -0.445 -0.399   1.24   4.43
 
 ``` r
 
@@ -375,14 +375,14 @@ results |> group_by(sample_size, distribution) |>
     ## # A tibble: 8 × 13
     ##   sample_size distribution VARIABLE         n  mean  trim median     sd    IQR
     ##         <dbl> <chr>        <fct>        <dbl> <dbl> <dbl>  <dbl>  <dbl>  <dbl>
-    ## 1          30 chi          mean_no_trim  1000  3.02  3.02   3.02 0.447  0.594 
-    ## 2          30 norm         mean_no_trim  1000  3.00  2.99   2.99 0.185  0.255 
-    ## 3          60 chi          mean_no_trim  1000  3.00  2.99   2.98 0.319  0.415 
-    ## 4          60 norm         mean_no_trim  1000  3.00  3.00   3.00 0.125  0.159 
-    ## 5         120 chi          mean_no_trim  1000  2.99  2.99   2.99 0.224  0.305 
-    ## 6         120 norm         mean_no_trim  1000  3.00  3.00   3.00 0.0908 0.116 
-    ## 7         240 chi          mean_no_trim  1000  3.00  3.00   3.00 0.158  0.210 
-    ## 8         240 norm         mean_no_trim  1000  3.00  3.00   3.00 0.0643 0.0891
+    ## 1          30 chi          mean_no_trim  1000  3.01  2.99   2.98 0.471  0.634 
+    ## 2          30 norm         mean_no_trim  1000  3.00  2.99   3.00 0.184  0.253 
+    ## 3          60 chi          mean_no_trim  1000  3.02  3.01   3.00 0.325  0.470 
+    ## 4          60 norm         mean_no_trim  1000  3.00  3.00   3.01 0.134  0.182 
+    ## 5         120 chi          mean_no_trim  1000  3.00  3.00   2.99 0.221  0.291 
+    ## 6         120 norm         mean_no_trim  1000  3.00  3.00   3.00 0.0931 0.129 
+    ## 7         240 chi          mean_no_trim  1000  2.99  2.99   2.99 0.157  0.222 
+    ## 8         240 norm         mean_no_trim  1000  3.00  3.00   3.00 0.0635 0.0876
     ## # ℹ 4 more variables: skew <dbl>, kurt <dbl>, min <dbl>, max <dbl>
     ## 
     ## ------------------------------------------------------------
@@ -390,14 +390,14 @@ results |> group_by(sample_size, distribution) |>
     ## # A tibble: 8 × 13
     ##   sample_size distribution VARIABLE        n  mean  trim median     sd    IQR
     ##         <dbl> <chr>        <fct>       <dbl> <dbl> <dbl>  <dbl>  <dbl>  <dbl>
-    ## 1          30 chi          mean_trim.1  1000  2.70  2.69   2.69 0.419  0.546 
-    ## 2          30 norm         mean_trim.1  1000  3.00  2.99   2.99 0.190  0.261 
-    ## 3          60 chi          mean_trim.1  1000  2.65  2.64   2.64 0.295  0.390 
-    ## 4          60 norm         mean_trim.1  1000  3.00  3.00   3.00 0.129  0.167 
-    ## 5         120 chi          mean_trim.1  1000  2.65  2.65   2.64 0.214  0.288 
-    ## 6         120 norm         mean_trim.1  1000  3.00  3.00   3.00 0.0940 0.124 
-    ## 7         240 chi          mean_trim.1  1000  2.65  2.65   2.65 0.148  0.204 
-    ## 8         240 norm         mean_trim.1  1000  3.00  3.00   3.00 0.0659 0.0945
+    ## 1          30 chi          mean_trim.1  1000  2.69  2.67   2.65 0.447  0.583 
+    ## 2          30 norm         mean_trim.1  1000  3.00  2.99   2.99 0.191  0.261 
+    ## 3          60 chi          mean_trim.1  1000  2.68  2.68   2.67 0.303  0.408 
+    ## 4          60 norm         mean_trim.1  1000  3.00  3.00   3.01 0.137  0.183 
+    ## 5         120 chi          mean_trim.1  1000  2.66  2.65   2.64 0.209  0.286 
+    ## 6         120 norm         mean_trim.1  1000  3.00  3.00   3.00 0.0959 0.132 
+    ## 7         240 chi          mean_trim.1  1000  2.65  2.65   2.65 0.149  0.204 
+    ## 8         240 norm         mean_trim.1  1000  3.00  3.00   3.00 0.0650 0.0894
     ## # ℹ 4 more variables: skew <dbl>, kurt <dbl>, min <dbl>, max <dbl>
     ## 
     ## ------------------------------------------------------------
@@ -405,14 +405,14 @@ results |> group_by(sample_size, distribution) |>
     ## # A tibble: 8 × 13
     ##   sample_size distribution VARIABLE        n  mean  trim median     sd    IQR
     ##         <dbl> <chr>        <fct>       <dbl> <dbl> <dbl>  <dbl>  <dbl>  <dbl>
-    ## 1          30 chi          mean_trim.2  1000  2.56  2.55   2.54 0.423  0.561 
-    ## 2          30 norm         mean_trim.2  1000  3.00  3.00   2.99 0.196  0.269 
-    ## 3          60 chi          mean_trim.2  1000  2.51  2.50   2.50 0.293  0.384 
-    ## 4          60 norm         mean_trim.2  1000  3.00  3.00   3.00 0.134  0.180 
-    ## 5         120 chi          mean_trim.2  1000  2.51  2.51   2.50 0.215  0.286 
-    ## 6         120 norm         mean_trim.2  1000  3.00  3.00   3.00 0.0977 0.130 
-    ## 7         240 chi          mean_trim.2  1000  2.51  2.51   2.50 0.148  0.198 
-    ## 8         240 norm         mean_trim.2  1000  3.00  3.00   3.00 0.0684 0.0940
+    ## 1          30 chi          mean_trim.2  1000  2.55  2.53   2.50 0.451  0.590 
+    ## 2          30 norm         mean_trim.2  1000  3.00  2.99   2.99 0.198  0.267 
+    ## 3          60 chi          mean_trim.2  1000  2.54  2.53   2.52 0.308  0.415 
+    ## 4          60 norm         mean_trim.2  1000  3.00  3.00   3.00 0.142  0.191 
+    ## 5         120 chi          mean_trim.2  1000  2.52  2.51   2.50 0.213  0.284 
+    ## 6         120 norm         mean_trim.2  1000  3.00  3.00   3.00 0.0997 0.136 
+    ## 7         240 chi          mean_trim.2  1000  2.51  2.51   2.50 0.150  0.208 
+    ## 8         240 norm         mean_trim.2  1000  3.00  3.00   3.00 0.0675 0.0938
     ## # ℹ 4 more variables: skew <dbl>, kurt <dbl>, min <dbl>, max <dbl>
     ## 
     ## ------------------------------------------------------------
@@ -420,14 +420,14 @@ results |> group_by(sample_size, distribution) |>
     ## # A tibble: 8 × 13
     ##   sample_size distribution VARIABLE     n  mean  trim median     sd   IQR
     ##         <dbl> <chr>        <fct>    <dbl> <dbl> <dbl>  <dbl>  <dbl> <dbl>
-    ## 1          30 chi          median    1000  2.42  2.41   2.38 0.476  0.647
-    ## 2          30 norm         median    1000  3.00  3.00   3.00 0.222  0.293
-    ## 3          60 chi          median    1000  2.36  2.35   2.34 0.335  0.432
-    ## 4          60 norm         median    1000  3.01  3.01   3.00 0.157  0.222
-    ## 5         120 chi          median    1000  2.36  2.36   2.35 0.240  0.330
-    ## 6         120 norm         median    1000  3.00  3.00   3.00 0.113  0.151
-    ## 7         240 chi          median    1000  2.37  2.37   2.37 0.164  0.216
-    ## 8         240 norm         median    1000  3.00  3.00   3.00 0.0817 0.115
+    ## 1          30 chi          median    1000  2.42  2.39   2.36 0.497  0.655
+    ## 2          30 norm         median    1000  2.99  2.99   2.99 0.225  0.326
+    ## 3          60 chi          median    1000  2.40  2.39   2.38 0.348  0.465
+    ## 4          60 norm         median    1000  3.00  3.00   3.01 0.165  0.237
+    ## 5         120 chi          median    1000  2.38  2.37   2.36 0.245  0.337
+    ## 6         120 norm         median    1000  3.00  3.00   3.00 0.118  0.162
+    ## 7         240 chi          median    1000  2.37  2.37   2.37 0.171  0.238
+    ## 8         240 norm         median    1000  3.00  3.00   2.99 0.0798 0.107
     ## # ℹ 4 more variables: skew <dbl>, kurt <dbl>, min <dbl>, max <dbl>
 
 ### Interpreting the results
@@ -457,23 +457,23 @@ data.frame(Design, REs)
 ```
 
     ##   sample_size distribution RE.mean_no_trim RE.mean_trim.1 RE.mean_trim.2
-    ## 1          30         norm               1            1.0            1.1
-    ## 2          60         norm               1            1.1            1.1
-    ## 3         120         norm               1            1.1            1.2
-    ## 4         240         norm               1            1.1            1.1
-    ## 5          30          chi               1            1.3            1.9
-    ## 6          60          chi               1            2.0            3.2
+    ## 1          30         norm               1            1.1            1.2
+    ## 2          60         norm               1            1.0            1.1
+    ## 3         120         norm               1            1.1            1.1
+    ## 4         240         norm               1            1.0            1.1
+    ## 5          30          chi               1            1.3            1.8
+    ## 6          60          chi               1            1.8            2.9
     ## 7         120          chi               1            3.3            5.7
-    ## 8         240          chi               1            5.7           10.5
+    ## 8         240          chi               1            5.9           10.8
     ##   RE.median
-    ## 1       1.4
-    ## 2       1.6
-    ## 3       1.5
+    ## 1       1.5
+    ## 2       1.5
+    ## 3       1.6
     ## 4       1.6
-    ## 5       2.8
-    ## 6       5.1
+    ## 5       2.7
+    ## 6       4.6
     ## 7       9.2
-    ## 8      17.1
+    ## 8      17.3
 
 Finally, when the $`\chi^2`$ distribution was investigated only the
 un-adjusted mean accurately portrayed the population mean. This isn’t

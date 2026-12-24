@@ -141,19 +141,18 @@ thereby expanding the number of available computing cores detected by
 <div class="section level4">
 <h4 id="same-seed-same-results">Same seed, same results<a class="anchor" aria-label="anchor" href="#same-seed-same-results"></a>
 </h4>
-<p>By default the random number streams belong to the cores rather than
-to the replications. Supplying the same <code>seed</code> therefore
-reproduces a simulation only when it is distributed in the same way, and
-changing the number of cores changes the results. If the results should
-depend on the <code>seed</code> alone then use</p>
+<p>Every replication uses its own random number stream, derived from the
+<code>seed</code> of the respective row in <code>design</code>. Hence,
+the same <code>seed</code> leads to the same results on a single core,
+on any number of cores, with <code>parallel = "future"</code>, or as an
+array job via <code><a href="../reference/runArraySimulation.html">runArraySimulation()</a></code>.</p>
+<p>In <code>SimDesign</code> version 2.29 and earlier the streams
+belonged to the cores rather than to the replications, so the results
+for a given <code>seed</code> also depended on the number of cores and
+type of cluster. To reproduce results from these versions use the same
+setup as before and include</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">...</span>, seed <span class="op">=</span> <span class="va">seed</span>, parallel <span class="op">=</span> <span class="cn">TRUE</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>replication_streams <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>This gives every replication its own stream, so running on a single
-core, on any number of cores, with <code>parallel = "future"</code>, or
-as an array job via <code><a href="../reference/runArraySimulation.html">runArraySimulation()</a></code> leads to the same
-results. The results will differ from those that the same
-<code>seed</code> gave without this option, which is why it must be
-requested explicitly.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">...</span>, seed <span class="op">=</span> <span class="va">seed</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>replication_streams <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level3">

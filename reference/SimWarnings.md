@@ -111,20 +111,26 @@ res |> select(N1, N2, SD, WARNINGS)
 #>      N1    N2    SD WARNINGS
 #>   <dbl> <dbl> <dbl>    <int>
 #> 1    10    10     1        0
-#> 2    20    10     1        2
-#> 3    10    20     1        1
+#> 2    20    10     1        0
+#> 3    10    20     1        3
 #> 4    20    20     1        0
 SimWarnings(res)
 #> Using fuzzy string matching (set to FALSE for original strings).
 #>   N1 N2 SD WARNING:  Warning in fn1() : Show this warning
-#> 2 20 10  1                                              2
 #> 3 10 20  1                                              1
+#>   WARNING:  Warning in fn2() : Show a different warning
+#> 3                                                     2
 SimWarnings(res, subset=FALSE)
 #> Using fuzzy string matching (set to FALSE for original strings).
 #>   N1 N2 SD WARNING:  Warning in fn1() : Show this warning
 #> 1 10 10  1                                              0
-#> 2 20 10  1                                              2
+#> 2 20 10  1                                              0
 #> 3 10 20  1                                              1
 #> 4 20 20  1                                              0
+#>   WARNING:  Warning in fn2() : Show a different warning
+#> 1                                                     0
+#> 2                                                     0
+#> 3                                                     2
+#> 4                                                     0
 
 ```

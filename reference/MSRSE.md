@@ -103,8 +103,8 @@ results <- runSimulation(replications=500, generate=Generate,
                          analyse=Analyse, summarise=Summarise)
 results
 #> # A tibble: 1 × 6
-#>   `SE.(Intercept)`   SE.X REPLICATIONS SIM_TIME      SEED COMPLETED             
-#>              <dbl>  <dbl>        <dbl> <chr>        <int> <chr>                 
-#> 1          0.99303 1.1838          500 0.39s    402147477 Thu Dec 24 18:25:12 2…
+#>   `SE.(Intercept)`    SE.X REPLICATIONS SIM_TIME      SEED COMPLETED            
+#>              <dbl>   <dbl>        <dbl> <chr>        <int> <chr>                
+#> 1          0.95256 0.93181          500 0.39s    402147477 Thu Dec 24 19:06:46 …
 
 ```

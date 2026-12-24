@@ -254,10 +254,10 @@ Society for Industrial &amp; Applied Mathematics (SIAM), 51, 2261-2279.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $time</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.11s</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.14s</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $iterations</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 172</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 164</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="va">retpba</span><span class="op">$</span><span class="va">root</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.4053405</span>
@@ -270,8 +270,8 @@ Society for Industrial &amp; Applied Mathematics (SIAM), 51, 2261-2279.</p>
 <span class="r-in"><span><span class="co">#  fhat(x) - b + e = 0, where E(e) = 0</span></span></span>
 <span class="r-in"><span><span class="va">f.root_noisy</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">x</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fl">.6</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1</span>, sd<span class="op">=</span><span class="fl">.02</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">.3</span>, <span class="fl">10</span><span class="op">)</span>, <span class="va">f.root_noisy</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] -0.039123616 -0.001791425 -0.023427438 -0.028433850 -0.066480674</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [6] -0.006044210 -0.018417790 -0.017867592 -0.033764287 -0.023880012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] -0.053108428 -0.004108141 -0.014881045 -0.033549910 -0.012624297</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6] -0.029944514 -0.014505874 -0.011247592 -0.018000089 -0.029344531</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># uniroot "converges" unreliably</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span></span>
@@ -292,7 +292,7 @@ Society for Industrial &amp; Applied Mathematics (SIAM), 51, 2261-2279.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $time</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.23s</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.11s</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $iterations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 138</span>
