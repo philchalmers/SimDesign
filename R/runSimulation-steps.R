@@ -270,7 +270,8 @@ resume_rows <- function(design, files, resume.row, verbose)
         if(!is.null(Result_list[[j]]) && file.exists(rowfile))
             attr(Result_list[[j]], 'full_results') <- qs2::qd_read(rowfile)
     }
-    if(unname(attr(Result_list, 'SimDesign_names')['design_names']) !=
+    SimDesign_names <- attr(Result_list, 'SimDesign_names')
+    if(unname(SimDesign_names['design_names']) !=
        paste0(colnames(design), collapse=';'))
         stop('design names are not the same upon resuming simulation.', call.=FALSE)
     if(nrow(design) != length(Result_list)){
@@ -282,6 +283,8 @@ resume_rows <- function(design, files, resume.row, verbose)
             tmp_new[1L:length(Result_list)] <- Result_list
             Result_list <- tmp_new
         }
+        # dropped when changing the number of rows
+        attr(Result_list, 'SimDesign_names') <- SimDesign_names
     }
     pick_tmp <- min(c(which(sapply(Result_list, is.null)), nrow(design)))
     if(pick_tmp > 1)                 # TODO 2nd test can throw false positives
@@ -289,14 +292,13 @@ resume_rows <- function(design, files, resume.row, verbose)
                grepl('reached elapsed time limit', colnames(Result_list[[pick_tmp - 1]]))))
             pick_tmp <- pick_tmp - 1
 
-    tmp <- attr(Result_list, 'SimDesign_names')
     strip_root <- function(x){
         root <- paste0(files$out_rootdir, '/')
         x <- unname(x)
         if(startsWith(x, root)) substring(x, nchar(root) + 1L) else x
     }
-    files$save_results_dirname <- strip_root(tmp['save_results_dirname'])
-    files$save_seeds_dirname <- strip_root(tmp['save_seeds_dirname'])
+    files$save_results_dirname <- strip_root(SimDesign_names['save_results_dirname'])
+    files$save_seeds_dirname <- strip_root(SimDesign_names['save_seeds_dirname'])
     list(Result_list=Result_list, files=files,
          start=ifelse(is.na(resume.row), pick_tmp, resume.row))
 }
@@ -485,12 +487,13 @@ save_tempfile <- function(Result_list, row, files)
     qs2::qd_save(Result_list, file.path(files$out_rootdir, files$tmpfilename))
 }
 
-remove_tempfiles <- function(files, nrows)
+remove_tempfiles <- function(files)
 {
     file.remove(file.path(files$out_rootdir, files$tmpfilename))
-    rowfiles <- file.path(files$out_rootdir, tmp_rowfile(files$tmpfilename, seq_len(nrows)))
-    rowfiles <- rowfiles[file.exists(rowfiles)]
-    if(length(rowfiles)) file.remove(rowfiles)
+    # by name rather than by row, as the design may have had more rows before resuming
+    rowfiles <- dir(files$out_rootdir)
+    rowfiles <- rowfiles[startsWith(rowfiles, tmp_rowfile(files$tmpfilename, ''))]
+    if(length(rowfiles)) file.remove(file.path(files$out_rootdir, rowfiles))
     invisible(NULL)
 }
 

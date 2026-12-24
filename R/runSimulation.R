@@ -1541,7 +1541,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         saveRDS(Final, file.path(files$out_rootdir, filename))
     }
     if((save || save_results || save_seeds) && !rows$terminated_early)
-        remove_tempfiles(files, nrows=length(Result_list))
+        remove_tempfiles(files)
     if(notification %in% c('condition', 'complete')) notify_single_or_list(notifier, "complete", list(final = Final))
     if(beep)
         beepr::beep(sound=sound)
