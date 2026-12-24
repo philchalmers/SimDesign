@@ -735,7 +735,7 @@ RAB <- function(x, percent = FALSE, unname = FALSE){
 #'
 #' @param SE a \code{numeric} scalar/vector indicating the average standard errors across
 #'   the replications, or a \code{matrix} of collected standard error estimates themselves
-#'   to be used to compute the average standard errors. Each column/element in this input
+#'   to be used to compute the average squared standard errors. Each column/element in this input
 #'   corresponds to the column/element in \code{SD}
 #'
 #' @param SD a \code{numeric} scalar/vector indicating the standard deviation across
@@ -751,9 +751,9 @@ RAB <- function(x, percent = FALSE, unname = FALSE){
 #'
 #' @return returns a \code{vector} of ratios indicating the relative performance
 #'   of the standard error estimates to the observed parameter standard deviation.
-#'   Values less than 1 indicate that the standard errors were larger than the standard
+#'   Values greater than 1 indicate that the standard errors were larger than the standard
 #'   deviation of the parameters (hence, the SEs are interpreted as more conservative),
-#'   while values greater than 1 were smaller than the standard deviation of the
+#'   while values less than 1 were smaller than the standard deviation of the
 #'   parameters (i.e., more liberal SEs)
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
@@ -796,7 +796,7 @@ RAB <- function(x, percent = FALSE, unname = FALSE){
 #'
 MSRSE <- function(SE, SD, percent = FALSE, unname = FALSE){
     if((is.matrix(SE) || is.data.frame(SE)) && nrow(SE) > 1L)
-        SE <- apply(SE, 2L, mean)
+        SE <- sqrt(colMeans(SE^2))
     if((is.matrix(SD) || is.data.frame(SD)) && nrow(SD) > 1L)
         SD <- apply(SD, 2L, sd)
     ret <- SE^2 / SD^2

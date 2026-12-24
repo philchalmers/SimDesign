@@ -9,7 +9,7 @@ MSRSE(SE, SD, percent = FALSE, unname = FALSE)
 \arguments{
 \item{SE}{a \code{numeric} scalar/vector indicating the average standard errors across
 the replications, or a \code{matrix} of collected standard error estimates themselves
-to be used to compute the average standard errors. Each column/element in this input
+to be used to compute the average squared standard errors. Each column/element in this input
 corresponds to the column/element in \code{SD}}
 
 \item{SD}{a \code{numeric} scalar/vector indicating the standard deviation across
@@ -26,9 +26,9 @@ names?}
 \value{
 returns a \code{vector} of ratios indicating the relative performance
   of the standard error estimates to the observed parameter standard deviation.
-  Values less than 1 indicate that the standard errors were larger than the standard
+  Values greater than 1 indicate that the standard errors were larger than the standard
   deviation of the parameters (hence, the SEs are interpreted as more conservative),
-  while values greater than 1 were smaller than the standard deviation of the
+  while values less than 1 were smaller than the standard deviation of the
   parameters (i.e., more liberal SEs)
 }
 \description{
