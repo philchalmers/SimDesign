@@ -148,6 +148,8 @@ Summarise <- function(condition, results, fixed_objects) {
 }
 ```
 
+Note that the `stop()` calls above cause new data to be drawn for *both* analyses whenever one of them does not converge. This is harmless here because failures are rare, but can affect the comparison when they are not. See the vignette *"Handling non-convergence"* for alternatives.
+
 ```{r include=FALSE}
 # Note that all attached packages are automatically exported in SimDesign
 library(SimDesign)
