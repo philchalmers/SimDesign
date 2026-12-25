@@ -69,7 +69,7 @@ median_parametric_boot <- function(dat, fun, R = 1000, verbose = FALSE, ...){
 }
 ```
 
-Using this function definition we can pass the necessary elements to obtain a parametrically estimate $p$-value indicating how likely the observed statistic was to observe given that a suitable empirically generated null hypothesis distribution. 
+Using this function definition we can pass the necessary elements to obtain a parametrically estimate $p$-value indicating how likely a statistic at least this large is given a suitable empirically generated null hypothesis distribution. 
 
 ```{r}
 median_parametric_boot(dat, median_diff)
@@ -87,3 +87,83 @@ parallel::stopCluster(cl)
 ```
 
 The general benefits of `SimDesign` becomes immediately useful here as well. Consider situations where data must be redrawn during the parametric bootstrap simulation scheme, or when warning messages appear that may suggest issues with the simulation. R's `parallel` packages by default will either error-out when `stop()` messages are thrown (which must be dealt with manually within the user's code), and information such as `warning()`s will generally disappear in the output when distributed across many cores (potentially influencing the reliability of the results in unexpected ways). However, as with running general Monte Carlo simulations, `runSimulation()` will collect all this information in a safe and efficient way, thereby providing the user a safety-blanket when implementing their own parametric bootstrap experiments.
+
+
+# Does the test work?
+
+A new test should itself be evaluated with a simulation. The bootstrap above assumes a normal population, so an obvious question is whether it still controls the Type I error rate when this assumption is wrong. A second question is whether it has any advantage over the usual $t$-test. 
+
+Running a parametric bootstrap in each replication would be slow, since every $p$-value takes 1000 simulated data sets. In this example it can be avoided. The statistic does not change when all scores are shifted or multiplied by a constant, so its null distribution depends only on the sample size. It can be simulated once per sample size, and then given to `runSimulation()` via `fixed_objects`.
+
+```{r}
+library(SimDesign)
+
+# null distribution of the statistic for each sample size
+Generate_null <- function(condition, fixed_objects = NULL) {
+    dat <- data.frame(DV = rnorm(condition$N), 
+                      group = rep(c('Group 1', 'Group 2'), each = condition$N/2))
+    dat
+}
+
+Analyse_null <- function(condition, dat, fixed_objects = NULL) {
+    ret <- c(stat = with(dat, fixed_objects$fun(DV, group)))
+    ret
+}
+
+null <- runSimulation(createDesign(N = c(20, 100)), replications=10000, 
+                      generate=Generate_null, analyse=Analyse_null, 
+                      fixed_objects=list(fun=median_diff), 
+                      verbose=FALSE, parallel=TRUE)
+null_stats <- split(null$stat, null$N)
+sapply(null_stats, quantile, probs = c(.5, .95))
+```
+
+The second simulation applies the test to three populations, with and without a difference between the groups.
+
+```{r}
+Design <- createDesign(N = c(20, 100),
+                       distribution = c('normal', 'exponential', 't3'),
+                       difference = c(0, .5))
+
+Generate <- function(condition, fixed_objects = NULL) {
+    Attach(condition)
+    DV <- switch(distribution,
+                 normal = rnorm(N),
+                 exponential = rexp(N),
+                 t3 = rt(N, df=3))
+    dat <- data.frame(DV = DV + rep(c(0, difference), each = N/2),
+                      group = rep(c('Group 1', 'Group 2'), each = N/2))
+    dat
+}
+
+Analyse <- function(condition, dat, fixed_objects = NULL) {
+    null <- fixed_objects$null_stats[[as.character(condition$N)]]
+    observed <- with(dat, fixed_objects$fun(DV, group))
+    ret <- c(boot = (sum(null >= observed) + 1) / (length(null) + 1),
+             t_test = t.test(DV ~ group, dat)$p.value)
+    ret
+}
+
+Summarise <- function(condition, results, fixed_objects = NULL) {
+    ret <- EDR(results, alpha = .05)
+    ret
+}
+
+res <- runSimulation(Design, replications=5000, generate=Generate, analyse=Analyse, 
+                     summarise=Summarise, verbose=FALSE, parallel=TRUE,
+                     fixed_objects=list(fun=median_diff, null_stats=null_stats))
+```
+
+The $p$-value now adds one to the numerator and denominator, which counts the observed statistic as part of the null distribution. This prevents $p$-values of exactly zero, which are impossible for a test based on a finite number of draws.
+
+```{r message=FALSE}
+library(dplyr)
+
+# Type I error rates
+res |> filter(difference == 0) |> select(N, distribution, boot, t_test) |> knitr::kable()
+
+# power
+res |> filter(difference > 0) |> select(N, distribution, boot, t_test) |> knitr::kable()
+```
+
+The Type I error rates of the bootstrap stay close to .05 for these three populations, even though two of them are not normal. The $t$-test is more powerful when the data are normal, as expected. For the heavy-tailed population, and for the skewed population with the smaller sample size, the bootstrap test has slightly more power because medians are affected less by extreme scores. With 100 observations from the skewed population there is hardly any difference. Note that this conclusion is limited to groups that differ only in location. Groups with different variances, for instance, would need conditions of their own.

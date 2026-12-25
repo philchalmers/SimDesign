@@ -16,7 +16,7 @@ format:
 options(digits = 3)
 ```
 
-For some simulations, the purpose is to determine how well estimators behave in the presence of missing data. Several approaches exist for dealing with missing data including case-wise removal, pairwise removal, full-information maximum-likelihood estimation, and multiple imputation. This simulation is simply a demonstration of how to use the `add_missing()` function to the `generate` step to create different missing data mechanisms.
+For some simulations, the purpose is to determine how well estimators behave in the presence of missing data. Several approaches exist for dealing with missing data including case-wise removal, pairwise removal, full-information maximum-likelihood estimation, and multiple imputation. This simulation is simply a demonstration of how to use the `addMissing()` function in the `Generate()` step to create different missing data mechanisms.
 
 ### Define the functions
 
@@ -24,7 +24,7 @@ For some simulations, the purpose is to determine how well estimators behave in 
 set.seed(1234)
 ```
 
-The first simulation defined here is simply a missing at random scheme where 20% of the observation are missing. Three sample size conditions are studied to determine the effect of list-wise versus pairwise removal of missing data when computing correlation coefficients.
+The first simulation defined here is simply a missing completely at random (MCAR) scheme where 20% of the observations are missing. Three sample size conditions are studied to determine the effect of list-wise versus pairwise removal of missing data when computing correlation coefficients.
 
 ```{r}
 library(SimDesign)
@@ -39,7 +39,7 @@ Generate <- function(condition, fixed_objects = NULL) {
     cormat <- matrix(.5, 3, 3)
     diag(cormat) <- 1
     dat <- rmvnorm(condition$N, sigma = cormat) # from SimDesign
-    dat <- apply(dat, 2, add_missing, rate = .2)
+    dat <- apply(dat, 2, addMissing, rate = .2)
     dat
 }
 
@@ -69,11 +69,11 @@ res <- runSimulation(Design, replications=1000, verbose=FALSE, parallel = TRUE,
 res
 ```
 
-Not surprisingly, these results suggest that computing correlations with the pairwise-complete method is more efficient than removing rows in a list-wise fashion, though both approaches results in unbiased estimates when the missing data mechanism is MCAR. The selected removal mechanism appears to be less of an issue as the sample size increases, however in general pairwise complete provides better results. 
+Not surprisingly, these results suggest that computing correlations with the pairwise-complete method is more efficient than removing rows in a list-wise fashion, though both approaches result in unbiased estimates when the missing data mechanism is MCAR. The selected removal mechanism appears to be less of an issue as the sample size increases, however in general pairwise complete provides better results. 
 
 ## MNAR as the missing data mechanism
 
-This is essentially the same simulation as a above, however the missing data mechanism is selected such that extremely positive values in the data are more likely to be set to NA. This creates a missing not a random effect (a.k.a., non-ignorable missingness).
+This is essentially the same simulation as above, however the missing data mechanism is selected such that extremely positive values in the data are more likely to be set to NA. This creates a missing not at random effect (a.k.a., non-ignorable missingness).
 
 ```{r}
 Generate <- function(condition, fixed_objects = NULL) {
@@ -81,7 +81,7 @@ Generate <- function(condition, fixed_objects = NULL) {
     cormat <- matrix(.5, 3, 3)
     diag(cormat) <- 1
     dat <- rmvnorm(condition$N, sigma = cormat)
-    dat <- apply(dat, 2, add_missing, fun=fun)
+    dat <- apply(dat, 2, addMissing, fun=fun)
     dat
 }
 
@@ -93,4 +93,68 @@ res <- runSimulation(Design, replications=1000, verbose=FALSE, parallel = TRUE,
 res
 ```
 
-In this case we can see the effect of MNAR influencing the bias of the correlation values. This particular missing data mechanism causes the observed parameter estimates to be too lower on average, thereby underestimating the true magnitude of the correlation statistics. 
+In this case we can see the effect of MNAR influencing the bias of the correlation values. This particular missing data mechanism causes the observed parameter estimates to be too low on average, thereby underestimating the true magnitude of the correlation statistics. 
+
+## MAR and multiple imputation
+
+Between these two mechanisms is missing at random (MAR), where the probability that a value is missing depends on other variables that *were* observed. In this case the observed variables contain information about the missing values, which list-wise removal ignores but multiple imputation uses.
+
+The following simulation compares the three mechanisms for two variables, where `x` is always observed and 30% of the values of `y` are missing. The variable that determines the missing values is the only difference between them. Additional arguments given to `addMissing()`, here `x`, are passed on to `fun`.
+
+```{r}
+Design <- createDesign(N = c(50, 200),
+                       mechanism = c('MCAR', 'MAR', 'MNAR'))
+
+Generate <- function(condition, fixed_objects = NULL) {
+    Attach(condition)
+    dat <- rmvnorm(N, sigma = matrix(c(1, .5, .5, 1), 2))
+    dat <- data.frame(x = dat[ ,1], y = dat[ ,2])
+    fun <- switch(mechanism,
+                  MCAR = function(y, x) rep(.3, length(y)),
+                  MAR  = function(y, x) ifelse(x > 0, .5, .1),
+                  MNAR = function(y, x) ifelse(y > 0, .5, .1))
+    dat$y <- addMissing(dat$y, fun=fun, x=dat$x)
+    dat
+}
+
+Analyse <- function(condition, dat, fixed_objects = NULL) {
+    # list-wise removal
+    complete_cases <- na.omit(dat)
+    
+    # multiple imputation, averaged over the imputed data sets
+    imp <- mice(dat, m = 5, method = 'norm', printFlag = FALSE)
+    imputed <- mice::complete(imp, 'all')
+    r_MI <- sapply(imputed, function(d) cor(d$x, d$y))
+    
+    ret <- c(mean_listwise = mean(complete_cases$y),
+             mean_MI = mean(sapply(imputed, function(d) mean(d$y))),
+             r_listwise = with(complete_cases, cor(x, y)),
+             r_MI = tanh(mean(atanh(r_MI))))  # average of Fisher's z
+    ret
+}
+
+Summarise <- function(condition, results, fixed_objects = NULL) {
+    population <- c(0, 0, .5, .5)
+    ret <- c(bias = bias(results, parameter = population),
+             RMSE = RMSE(results, parameter = population))
+    ret
+}
+
+res <- runSimulation(Design, replications=1000, verbose=FALSE, parallel = TRUE, 
+                     packages = 'mice', 
+                     generate=Generate, analyse=Analyse, summarise=Summarise)
+```
+
+```{r message=FALSE}
+library(dplyr)
+res |> select(N, mechanism, starts_with('bias')) |> knitr::kable()
+res |> select(N, mechanism, starts_with('RMSE')) |> knitr::kable()
+```
+
+The estimates of the mean of `y` show the differences most clearly:
+
+- With MCAR both approaches are unbiased.
+- With MAR the complete cases underestimate the mean, as large values of `x`, and therefore of `y`, are removed more often. Multiple imputation removes this bias because the reason for the missing values is in the data. The bias of list-wise removal does not become smaller in larger samples.
+- With MNAR both approaches are biased. Multiple imputation helps a little, as `x` is related to `y`, but it cannot recover information that is not in the data.
+
+The correlation is affected much less, and here multiple imputation has no real advantage. How harmful missing data are therefore depends on the parameter of interest, not only on the mechanism.

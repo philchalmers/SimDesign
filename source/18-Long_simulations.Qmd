@@ -1,0 +1,203 @@
+---
+title: "Long simulations: seeds, checkpoints, and adding replications"
+author: "Phil Chalmers"
+format:
+  html:
+    theme:
+      dark: darkly
+      light: spacelab
+    number_sections: true
+    toc: true
+    fontsize: 1.1em
+    embed-resources: true
+---
+
+```{r include=FALSE}
+options(digits = 3)
+```
+
+Simulations that run for hours or days raise questions that small examples do not. Can the results be reproduced on a computer with a different number of cores? What is lost when the computer restarts? What if more replications turn out to be necessary? This example answers these with a simulation small enough to run in a few minutes. For distributing a simulation across the nodes of a computing cluster see the [HPC vignette](https://philchalmers.github.io/SimDesign/articles/HPC-computing.html).
+
+*NOTE*: identical results for any number of cores, load balancing, checkpoints, and the use of `SimCollect()` shown below require version 2.30 of `SimDesign`, which is currently the version on [GitHub](https://github.com/philchalmers/SimDesign).
+
+# Example
+
+The simulation estimates the Type I error rate of the Welch test. To imitate an analysis that takes much longer for some data sets than for others, about 5% of the replications pause for a moment.
+
+```{r}
+library(SimDesign)
+
+Design <- createDesign(N = c(20, 50),
+                       sd_ratio = c(1, 3))
+
+Generate <- function(condition, fixed_objects) {
+    Attach(condition)
+    dat <- list(group1 = rnorm(N),
+                group2 = rnorm(N/2, sd=sd_ratio))
+    dat
+}
+
+Analyse <- function(condition, dat, fixed_objects) {
+    if(runif(1) < .05) Sys.sleep(.2)    # a difficult data set
+    ret <- c(welch = t.test(dat$group1, dat$group2)$p.value)
+    ret
+}
+
+Summarise <- function(condition, results, fixed_objects) {
+    ret <- EDR(results, alpha = .05)
+    ret
+}
+```
+
+# Same seed, same results
+
+With one `seed` per row in the design the results are the same no matter how many cores are used.
+
+```{r}
+two <- runSimulation(Design, replications = 400, seed = 1:4, verbose=FALSE,
+                     generate=Generate, analyse=Analyse, summarise=Summarise,
+                     parallel=TRUE, ncores=2)
+four <- runSimulation(Design, replications = 400, seed = 1:4, verbose=FALSE,
+                      generate=Generate, analyse=Analyse, summarise=Summarise,
+                      parallel=TRUE, ncores=4)
+
+identical(SimResults(two), SimResults(four))
+```
+
+This holds for every single replication, not just for the summaries. The simulation can therefore be tested on a laptop, and repeated later on a larger computer or by a reader of the article.
+
+The replications are also divided over the cores while the simulation runs. A core that is finished receives more work, so a few slow data sets do not keep the other cores waiting. This does not require any changes to the code. 
+
+# Continue after an interruption
+
+`runSimulation()` saves its progress after each row in the design. When a single row takes hours this may not be enough, in which case `checkpoint` saves the progress within a row as well. 
+
+To show what happens, the following version of `Generate()` stops R in the second row at replication 250, as if somebody had pressed the stop button. (`control = list(include_replication_index = TRUE)` is only needed to know which replication is being evaluated.)
+
+```{r}
+Generate_stop <- function(condition, fixed_objects) {
+    if(condition$ID == 2 && condition$REPLICATION == 250) rlang::interrupt()
+    Generate(condition, fixed_objects)
+}
+
+tryCatch(
+    runSimulation(Design, replications = 400, seed = 1:4, verbose=FALSE,
+                  generate=Generate_stop, analyse=Analyse, summarise=Summarise,
+                  save_details = list(checkpoint = 100),
+                  control = list(include_replication_index = TRUE)),
+    interrupt = function(e) message('The simulation was interrupted'))
+```
+
+The files with the progress so far are in the working directory. The first row is complete, and 200 replications of the second row were saved.
+
+```{r}
+dir(pattern = 'SIMDESIGN')
+```
+
+Running the simulation again continues from there. The number of cores may be changed.
+
+```{r}
+resumed <- runSimulation(Design, replications = 400, seed = 1:4, verbose=FALSE,
+                         generate=Generate, analyse=Analyse, summarise=Summarise,
+                         save_details = list(checkpoint = 100),
+                         control = list(include_replication_index = TRUE),
+                         parallel=TRUE, ncores=4)
+
+# same p-values as the simulation that was not interrupted?
+identical(SimResults(resumed)$welch, SimResults(four)$welch)
+
+# the temporary files are removed at the end
+dir(pattern = 'SIMDESIGN')
+```
+
+The cores wait for each other before each save, so in real applications a checkpoint should take minutes rather than seconds.
+
+# Add replications later
+
+Suppose that 400 replications are not precise enough. Instead of starting over, run additional ones with *different* seeds and combine the two simulations with `SimCollect()`. This requires that both were saved with a `filename`.
+
+```{r}
+first <- runSimulation(Design, replications = 400, seed = 1:4, verbose=FALSE,
+                       generate=Generate, analyse=Analyse, summarise=Summarise,
+                       parallel=TRUE, filename='first')
+more <- runSimulation(Design, replications = 600, seed = 11:14, verbose=FALSE,
+                      generate=Generate, analyse=Analyse, summarise=Summarise,
+                      parallel=TRUE, filename='more')
+
+combined <- SimCollect(files = c('first.rds', 'more.rds'))
+combined
+```
+
+The estimates in `combined` are based on all 1000 replications, which can be verified by pooling the stored results by hand.
+
+```{r}
+pooled <- rbind(SimResults(first), SimResults(more))
+aggregate(welch ~ N + sd_ratio, data = pooled, FUN = function(p) mean(p < .05))
+```
+
+*NOTE*: versions 2.27 to 2.29 of `SimDesign` mix the replications of different conditions when files with several design rows are combined in this way, and so return incorrect summaries. The stored results themselves are correct, so with an affected version pool them by hand as above, or update the package and collect the same files again.
+
+```{r include=FALSE}
+unlink(c('first.rds', 'more.rds'))
+```
+
+# Look at one replication
+
+Sometimes a single result deserves a closer look, for example the smallest $p$-value in the last condition. When the states of the random number generator are stored the data of this replication can be generated again.
+
+```{r}
+stored <- runSimulation(Design, replications = 400, seed = 1:4, verbose=FALSE,
+                        generate=Generate, analyse=Analyse, summarise=Summarise,
+                        parallel=TRUE, control = list(store_Random.seeds = TRUE))
+
+row4 <- subset(SimResults(stored), N == 50 & sd_ratio == 3)
+pick <- which.min(row4$welch)
+row4[pick, ]
+
+# state of the random number generator for this replication
+state <- SimExtract(stored, 'Random.seeds')[[4]][pick, ]
+```
+
+Passing this state to `load_seed` repeats exactly this replication. Adding `debug = 'analyse'` to the call opens R's debugger at the start of `Analyse()`, where the data can be inspected as `dat`.
+
+```{r eval=FALSE}
+runSimulation(Design[4, ], replications = 1, load_seed = state, debug = 'analyse',
+              generate=Generate, analyse=Analyse, summarise=Summarise)
+```
+
+Without the debugger the data can be obtained as follows.
+
+```{r}
+keep_data <- function(condition, dat, fixed_objects) {
+    saveRDS(dat, 'one-replication.rds')
+    Analyse(condition, dat, fixed_objects)
+}
+
+one <- runSimulation(Design[4, ], replications = 1, load_seed = state, verbose=FALSE,
+                     generate=Generate, analyse=keep_data, summarise=Summarise)
+
+dat <- readRDS('one-replication.rds')
+t.test(dat$group1, dat$group2)$p.value   # same as above
+sapply(dat, function(x) c(n = length(x), mean = mean(x), sd = sd(x)))
+```
+
+```{r include=FALSE}
+unlink('one-replication.rds')
+```
+
+Errors and warnings do not need this preparation, as the seeds of errors are always stored (see the vignette on [errors and warnings](https://philchalmers.github.io/SimDesign/articles/Catch_errors.html)).
+
+# Recommended call
+
+For a long simulation the pieces above combine to the following.
+
+```{r eval=FALSE}
+# run genSeeds() once, and store the number it returns in the script
+seeds <- genSeeds(Design, iseed = 1276149341)
+
+res <- runSimulation(Design, replications = 10000, seed = seeds,
+                     generate=Generate, analyse=Analyse, summarise=Summarise,
+                     parallel = TRUE,
+                     filename = 'my-simulation',
+                     save_details = list(checkpoint = 1000))
+```

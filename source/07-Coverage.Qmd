@@ -128,3 +128,56 @@ res <- runSimulation(Design, replications=10000, verbose=FALSE, parallel = FALSE
 
 
 Many secondary function in `SimDesign` have this type of flexibility, therefore it's generally useful to refer to the documentation to help think about easier ways to summarise your results.
+
+# Beyond the coverage rate
+
+A coverage rate does not show *why* an interval misses the population value too often. Two other properties help to explain this, and `ECR()` can return both of them: 
+
+- the average width of the intervals (`CI_width = TRUE`), and
+- how often the population value was below or above the interval (`tails = TRUE`).
+
+The next simulation adds a skewed population, for which neither interval was designed. Both populations have a mean of 1.
+
+```{r}
+Design <- createDesign(distribution = c('normal', 'exponential'),
+                       sample_size = c(10, 30, 100))
+
+Generate <- function(condition, fixed_objects = NULL) {
+    Attach(condition)
+    dat <- if(distribution == 'normal') rnorm(sample_size, mean=1) else rexp(sample_size, rate=1)
+    dat
+}
+
+Analyse <- function(condition, dat, fixed_objects = NULL) {
+    ret <- c(t = t.test(dat)$conf.int, z = z.CI(dat))
+    ret
+}
+
+Summarise <- function(condition, results, fixed_objects = NULL) {
+    nms <- c('t', 'z')
+    t_tails <- ECR(results[ ,1:2], parameter = 1, tails = TRUE)
+    ret <- c(coverage = ECR(results, parameter = 1, names = nms),
+             width = ECR(results, parameter = 1, CI_width = TRUE, names = nms),
+             t_mean_below = t_tails[1], t_mean_above = t_tails[2])
+    ret
+}
+
+res <- runSimulation(Design, replications=10000, verbose=FALSE, parallel = TRUE,
+                     generate=Generate, analyse=Analyse, summarise=Summarise)
+```
+
+```{r message=FALSE}
+library(dplyr)
+res |> select(distribution:t_mean_above) |> arrange(distribution) |> knitr::kable()
+```
+
+The widths explain the low coverage of the $z$ interval, which is always narrower than the $t$ interval because it ignores the uncertainty in the estimated standard deviation. A narrow interval is only an advantage when its coverage is right. 
+
+For the exponential distribution the $t$ interval falls short as well, and its errors are not balanced. Instead of 2.5% on each side, the population mean is usually *above* the interval when it is missed (with 10 observations nearly always). Samples without any of the rare large values have a mean that is too low and also a standard deviation that is too small, and so give a short interval in the wrong place. The coverage improves with the sample size, but the imbalance is still visible with 100 observations. This matters for one-sided conclusions, for which an acceptable overall coverage rate can be misleading.
+
+The estimates can also be compared to the nominal rate, given that 10000 replications were used.
+
+```{r}
+# 95% of the estimates fall in this range if the true coverage is .95
+.95 + c(-1.96, 1.96) * sqrt(.95 * .05 / 10000)
+```

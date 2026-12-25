@@ -30,7 +30,7 @@ As an aside, while following simulation explores the empirical Type I and power 
 
 Alternatively, substituting in *estimates* of the associated effect size from a research study, however, will result in (highly-questionable) estimates of **observed power**. In general, observed power is of little use in applied research as it conflates population generating parameters with sub-optimal empirical estimates of said parameters, which can be particularly problematic in smaller samples size when the difference between the parameter and associated parameter estimate is large. 
 
-## Step1 1: Define conditions
+## Step 1: Define conditions
 
 First, define the condition combinations that should be investigated. In this case we know that the size and
 ratio of the sample sizes within each group, as well as the respective group standard deviations, will
@@ -195,6 +195,44 @@ What is immediately obvious from these figures is that the Welch test performs f
 
 However, when the second group contained a larger variance **AND** a larger sample size than the first group the detection rates became more conservative. The converse was true when larger variances were paired with smaller sample sizes compared to the first group, where the detection rates became progressively more liberal as both the ratio of sample sizes increase and the ratio of standard deviations increased.
 
+## Judging the rates
+
+The red lines in the figures above are the limits of Bradley's (1978) liberal criterion, under which a test with $\alpha = .05$ is called robust when its Type I error rate falls between .025 and .075. The function `Bradley1978()` applies this criterion, or the more stringent version, to the simulation results.
+
+```{r}
+Bradley1978()
+Bradley1978(type = 'stringent')
+
+# number of conditions with each classification
+sapply(TypeI[c('welch', 'independent')], function(rate)
+    table(factor(Bradley1978(rate), levels = c('conservative', 'robust', 'liberal'))))
+```
+
+The rates themselves are estimates based on 1000 replications, so they also contain sampling error. The standard error of a rate follows from the binomial distribution.
+
+```{r}
+rate_SE <- function(rate, replications) sqrt(rate * (1 - rate) / replications)
+
+reps <- c(500, 1000, 5000, 10000)
+data.frame(replications = reps,
+           SE = rate_SE(.05, reps),
+           lower = .05 - 1.96 * rate_SE(.05, reps),
+           upper = .05 + 1.96 * rate_SE(.05, reps))
+```
+
+With 1000 replications a test whose true rate is exactly .05 gives an estimate between about .036 and .064 in 95% of the simulations. This is precise enough for the liberal criterion, but not for the stringent one (.045 to .055), which requires closer to 10000 replications. 
+
+Lastly, the detection rates in `Power` can only be compared between the two tests in conditions where both of them control the Type I error rate. The following keeps the conditions where this was the case.
+
+```{r}
+robust <- with(TypeI, Bradley1978(welch, out.logical = TRUE) &
+                      Bradley1978(independent, out.logical = TRUE))
+keys <- c('sample_size', 'group_size_ratio', 'standard_deviation_ratio')
+merge(TypeI[robust, keys], Power)
+```
+
+In these conditions there is little difference in power between the two tests, so using the Welch test costs next to nothing when the variances happen to be equal.
+
 # An alternative approach
 
 The following is the same simulation design as above, however the approach is slightly different. Because the `design` input object is a `data.frame` object it is technically possible to include `list`s as factors as well to be passed to `createDesign()`, thereby creating a fully-crossed simulation design with the `list` inputs. This may be preferable to some users if, for example, you would rather explicitly include grouping distributions in `design` rather than using scalars like 1/2, 1, and 2.
@@ -256,3 +294,7 @@ res <- runSimulation(design = Design, replications = 1000, verbose = FALSE, para
                      generate = Generate, analyse = Analyse, summarise = Summarise)
 res
 ```
+
+# References
+
+Bradley, J. V. (1978). Robustness? *British Journal of Mathematical and Statistical Psychology, 31*, 144-152.

@@ -173,3 +173,67 @@ Finally, in this case one can compare the $\hat{N}$ with the $N$ associated with
 pwr.t.test(d=0.5, sig.level=0.05, power=.8, type="two.sample", alternative="two.sided")
 ```
 
+# Using fewer replications
+
+The interpolation above only uses the two conditions next to the target, and ignores the replications from all other conditions. Two alternatives in `SimDesign` make better use of them.
+
+## Fit a curve to all replications
+
+`SFA()` fits a *surrogate function* to the results, which in this case is a probit regression that predicts whether a replication was significant given the sample size. As all conditions contribute to the curve, each of them needs fewer replications. The following uses 1000 instead of 10000 per condition.
+
+```{r}
+res1000 <- runSimulation(Design, replications=1000, verbose=FALSE, parallel=TRUE, 
+                         generate=Generate, analyse=Analyse, summarise=Summarise)
+
+# results from the individual replications
+results <- SimResults(res1000)
+results$sig <- results$p < .05
+
+# solve N for a power of .80
+sfa <- SFA(results, sig ~ sqrt(sample_size), family = binomial('probit'),
+           b = .80, design = data.frame(sample_size = NA))
+sfa
+```
+
+The square root is used because the non-centrality of the $t$-test increases with $\sqrt{N}$. The curve has to fit, so it should always be compared with the observed rates.
+
+```{r fig.align='center'}
+curve_dat <- data.frame(sample_size = 10:100)
+curve_dat$p <- predict(sfa$mod, newdata=curve_dat, type='response')
+
+ggplot(res1000, aes(sample_size, p)) + geom_point() + 
+    geom_line(data=curve_dat) + 
+    geom_hline(yintercept=.80, col='red', linetype='dashed') +
+    geom_vline(xintercept=sfa$root, col='blue', linetype='dashed') + 
+    xlab('N') + ylab('Detection Rate') + 
+    ggtitle('Observed rates with 1000 replications and the fitted curve')
+```
+
+## Search for the sample size directly
+
+`SimSolve()` does not need a grid of sample sizes. The unknown value is set to `NA` in the design, and the replications are concentrated on sample sizes that are close to the solution.
+
+```{r include=FALSE}
+set.seed(1234)
+```
+
+```{r}
+DesignNA <- createDesign(mean_diff = .5, sample_size = NA)
+
+solved <- SimSolve(DesignNA, b=.80, interval=c(10, 100), verbose=FALSE, 
+                   generate=Generate, analyse=Analyse, summarise=Summarise)
+solved
+```
+
+## Comparison
+
+```{r}
+exact <- pwr.t.test(d=0.5, sig.level=0.05, power=.8, type="two.sample")$n
+
+data.frame(method = c('interpolation', 'SFA', 'SimSolve', 'exact'),
+           N = c(root$root, sfa$root, solved$sample_size, exact),
+           replications = c(sum(res$REPLICATIONS), sum(res1000$REPLICATIONS), 
+                            summary(solved)$total.replications, NA))
+```
+
+Building the complete curve remains useful when the curve itself is of interest, for instance to show how much power is lost when fewer participants can be recruited. When only the sample size is needed `SimSolve()` is the more direct choice, and does not require a decision about the form of the curve. Further examples with `SimSolve()` are listed on the [wiki](https://github.com/philchalmers/SimDesign/wiki).

@@ -1,0 +1,139 @@
+---
+title: "Comparing estimators when the data contain outliers"
+author: "Phil Chalmers"
+format:
+  html:
+    theme:
+      dark: darkly
+      light: spacelab
+    number_sections: true
+    toc: true
+    fontsize: 1.1em
+    embed-resources: true
+---
+
+```{r include=FALSE}
+options(digits = 3)
+```
+
+This example compares three estimators of the centre of a distribution when some of the observations are outliers: the mean, the 20% trimmed mean, and the median. It is a parameter recovery simulation that only requires `SimDesign` and `ggplot2`, and may be a helpful starting point before the larger example that [compares two estimators for item factor analysis](https://philchalmers.github.io/SimDesign/html/03-Parameter_recovery_simulation.html). The focus is on 
+
+- which performance measures to use (bias, RMSE, and relative efficiency), 
+- removing design conditions that are redundant, and
+- showing the uncertainty of the results.
+
+# Define the conditions
+
+Most observations come from a standard normal distribution, and the centre of this distribution (0) is the parameter to recover. Each observation has a small probability of being an outlier. Two types of outliers are included:
+
+- *symmetric*: from a normal distribution with the same centre and a standard deviation of 5 (e.g., careless measurements)
+- *one-sided*: from a normal distribution with a mean of 5 (e.g., members of another population)
+
+```{r}
+library(SimDesign)
+
+Design <- createDesign(N = c(20, 100),
+                       outliers = c(0, .05, .15),
+                       type = c('symmetric', 'one-sided'),
+                       # without outliers the type is irrelevant
+                       subset = !(outliers == 0 & type == 'one-sided'))
+Design
+```
+
+# Define the functions
+
+```{r}
+Generate <- function(condition, fixed_objects) {
+    Attach(condition)
+    dat <- rnorm(N)
+    is_outlier <- runif(N) < outliers
+    n_outliers <- sum(is_outlier)
+    dat[is_outlier] <- if(type == 'symmetric') rnorm(n_outliers, sd=5) else rnorm(n_outliers, mean=5)
+    dat
+}
+
+Analyse <- function(condition, dat, fixed_objects) {
+    ret <- c(mean = mean(dat),
+             trimmed = mean(dat, trim = .2),
+             median = median(dat))
+    ret
+}
+
+Summarise <- function(condition, results, fixed_objects) {
+    rmse <- RMSE(results, parameter = 0)
+    ret <- c(bias = bias(results, parameter = 0),
+             RMSE = rmse,
+             RE = RE(rmse))
+    ret
+}
+```
+
+All three estimators are applied to the same data sets, so differences between them are not caused by one estimator receiving more difficult data. 
+
+`RE()` returns the *relative efficiency*, the ratio of the mean square errors using the first estimator (the mean) as the reference. Values below 1 indicate that the estimator is more precise than the mean. An estimator with a value of .5 needs about half the observations to be as precise as the mean, provided that both are unbiased.
+
+# Run the simulation
+
+The argument `boot_method` adds 95% bootstrap confidence intervals for each value that `Summarise()` returns, in columns that start with `BOOT_`.
+
+```{r}
+res <- runSimulation(Design, replications = 5000, seed = 1:10, 
+                     generate=Generate, analyse=Analyse, summarise=Summarise,
+                     boot_method = 'percentile', parallel=TRUE, verbose=FALSE)
+```
+
+# Results
+
+## Bias
+
+```{r message=FALSE}
+library(dplyr)
+
+res |> select(N:type, starts_with('bias')) |> arrange(type, outliers) |> knitr::kable()
+```
+
+With symmetric outliers none of the estimators are biased, as the errors in the two directions cancel out. One-sided outliers pull all of them upwards. The mean is affected the most, by an amount of $5 \times$ the proportion of outliers. The other two are more resistant but not immune, and a larger sample does not solve the problem.
+
+## RMSE and relative efficiency
+
+Bias alone would suggest that the choice between the estimators is irrelevant when the outliers are symmetric. The RMSE also includes the variability of the estimates, and leads to a different conclusion.
+
+```{r}
+library(ggplot2)
+
+# one row per condition and estimator
+estimators <- c('mean', 'trimmed', 'median')
+long <- lapply(estimators, function(est){
+    data.frame(res[c('N', 'outliers', 'type')], estimator = est,
+               RMSE = res[[paste0('RMSE.', est)]],
+               lower = res[[paste0('BOOT_RMSE.', est, '_2.5')]],
+               upper = res[[paste0('BOOT_RMSE.', est, '_97.5')]])
+}) |> bind_rows() |> mutate(estimator = factor(estimator, levels = estimators))
+
+# show the conditions without outliers in both panels
+none <- filter(long, outliers == 0) |> mutate(type = 'one-sided')
+
+ggplot(bind_rows(long, none), aes(outliers, RMSE, colour=estimator)) +
+    geom_line() + 
+    geom_pointrange(aes(ymin=lower, ymax=upper), size=.3) +
+    facet_grid(N ~ type, labeller = label_both, scales='free_y') +
+    labs(x='Proportion of outliers', y='RMSE (95% CI)', colour='Estimator')
+```
+
+```{r}
+res |> select(N:type, starts_with('RE.')) |> arrange(type, outliers) |> knitr::kable()
+```
+
+- Without outliers the mean is the best estimator. The trimmed mean loses little, while the median is clearly less precise.
+- With only 5% outliers the order between the mean and the others is reversed.
+- The trimmed mean is the better of the two robust estimators for symmetric outliers. With 15% one-sided outliers the median is better, because bias then makes up a large part of its RMSE and the median has the least of it.
+
+The intervals in the figure are so narrow that the points hide most of them. They are small compared to the differences between the estimators, so 5000 replications are sufficient for these conclusions. 
+
+# Variations
+
+The design is easily extended to other questions. For example,
+
+- replace the outliers with a skewed distribution. Note that the mean and the median of the *population* then differ, so each estimator needs its own `parameter` value, 
+- add an estimator to `Analyse()`, such as the Huber estimator in `MASS::huber()`, or
+- return confidence intervals from `Analyse()` and study their coverage with `ECR()` (see the [coverage example](https://philchalmers.github.io/SimDesign/html/07-Coverage.html)).
