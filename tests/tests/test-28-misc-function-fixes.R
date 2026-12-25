@@ -134,7 +134,7 @@ test_that('printing of designs and data.frames', {
     expect_true(any(grepl('<lst>', out, fixed = TRUE)))
     expect_false(any(grepl('3.5', capture.output(print(Design, list2char = FALSE)), fixed = TRUE)))
     # only for vectors
-    expect_output(print(createDesign(N = 1, x = list(1:2, diag(2)))), 'dbl [2 x 2]', fixed = TRUE)
+    expect_output(print(createDesign(N = 1, x = list(1:2, diag(2)))), 'dbl \\[2 . 2\\]')
     expect_type(Design$x, 'list')
 
     data(BF_sim, package = 'SimDesign')
