@@ -113,6 +113,20 @@ Design
 
 Each row in `Design` represents a unique condition to be studied in the simulation. In this case, the first condition to be studied comes from row 1, where $N=30$ and the distribution is from the Gaussian/normal family. 
 
+The levels do not have to be completely crossed, nor do they have to be single values. Combinations that are not of interest can be removed with the `subset` argument, and levels that consist of more than one value can be supplied as a named list.
+
+```{r}
+# all combinations except the large SD in the smallest sample
+createDesign(N = c(10, 20),
+             SD = c(1, 2),
+             subset = !(N == 10 & SD == 2))
+
+# each level of 'means' contains the population means of three groups
+createDesign(N = c(10, 20),
+             means = list(equal = c(0, 0, 0),
+                          one_differs = c(0, 0, 1)))
+```
+
 ## Define the functions
 
 We first start by defining the data generation functional component. The only argument accepted by this function is `condition`, which will always be a *single row from the Design data.frame object*. Conditions are run sequentially from row 1 to the last row in `Design`. It is also
@@ -179,6 +193,22 @@ Stopping for a moment and thinking carefully, we know that each `condition` will
 `Summarise()`. Therefore, you might be thinking that the result returned from the simulation will be in
 a rectangular form, such as in a `matrix`, `data.frame`, or `tibble`. Well, you'd be right!
 
+## Try it out first
+
+Before starting a simulation that takes a long time it is worth checking that the code does what it should. A run with only a few replications shows whether all conditions can be evaluated and whether the output has the intended structure.
+
+```{r}
+runSimulation(Design, replications = 5, generate=Generate, 
+              analyse=Analyse, summarise=Summarise, verbose=FALSE)
+```
+
+When something looks wrong the `debug` argument pauses the simulation inside one of the functions, where the objects can be inspected interactively. For example, `debug = 'analyse'` stops in `Analyse()`, `debug = 'analyse-3'` does so only for the third row in `Design`, and `debug = 'error'` stops wherever the first error occurs.
+
+```{r eval=FALSE}
+runSimulation(Design, replications = 5, generate=Generate, 
+              analyse=Analyse, summarise=Summarise, debug = 'error')
+```
+
 ## Putting it all together
 
 The last stage of the `SimDesign` work-flow is to pass the four defined elements to the `runSimulation()` 
@@ -227,6 +257,18 @@ results |> group_by(sample_size, distribution) |>
 ```
 
 
+The seeds make it possible to repeat the simulation exactly. They can be extracted from the object, or chosen beforehand by passing one number per row in `Design` to the `seed` argument.
+
+```{r}
+seeds <- SimExtract(res, what = 'seeds')
+seeds
+
+again <- runSimulation(Design, replications = 1000, seed = seeds, 
+                       generate=Generate, analyse=Analyse, summarise=Summarise, 
+                       verbose=FALSE)
+identical(SimResults(again), SimResults(res))
+```
+
 ## Interpreting the results
 
 In this case, visually inspecting the simulation table is enough to understand what is occurring, though for
@@ -244,6 +286,20 @@ prints the relative efficiency of the estimators:
 ```{r}
 REs <- res[,grepl('RE\\.', colnames(res))]
 data.frame(Design, REs)
+```
+
+The same information can be presented in a figure, which becomes more useful as the number of conditions grows. This requires one row per condition and estimator, which `pivot_longer()` from the `tidyr` package can create.
+
+```{r fig.width=7, fig.height=4}
+library(ggplot2)
+
+long <- tidyr::pivot_longer(res, cols = starts_with('RMSE.'), 
+                            names_to = 'estimator', names_prefix = 'RMSE.', 
+                            values_to = 'RMSE')
+
+ggplot(long, aes(sample_size, RMSE, colour = estimator)) +
+    geom_line() + geom_point() +
+    facet_wrap(~distribution)
 ```
 
 Finally, when the $\chi^2$ distribution was investigated only the un-adjusted mean accurately portrayed the
@@ -301,5 +357,22 @@ This process is then repeated for each row `condition` in the `Design` object un
 is complete. 
 
 Of course, `runSimulation()` does much more than this conceptual outline, which is why it exists. Namely, errors and warnings are controlled and tracked, data is re-drawn when needed, parallel processing is supported, debugging is easier with the `debug` input (or by inserting `browser()` directly), temporary and full results can be saved to external files, the simulation state can be saved/restored, build-in safety features are included, and more. The point, however, is that you as the user *should not be bogged down with the nitty-gritty details of setting up the simulation work-flow/features*; instead, you should be focusing your time on the important generate-analyse-summarise steps, organized in the body of the above functions, that are required to obtain your interesting simulation results. After all, the point designing a computer simulation experiment is to understand the resulting output, not to become a master of all aspects of your select computing language pertaining to object storage, parallel processing, RAM storage, defensive coding, progress reporting, reproducibility, post-processing, ..., ad nauseam. 
+
+# Where to go next
+
+The other vignettes in the package describe specific topics in more detail.
+
+| Vignette | Topics |
+|:---------|:-------|
+| *From a plan to reported results* | Planning a study, choosing the number of replications, and reporting the results |
+| *Multiple analysis functions* | Organizing several analyses, and applying them only in some conditions |
+| *Exporting objects and functions from the workspace* | Using your own objects, functions, and other packages in the simulation |
+| *Managing warning and error messages* | Finding out what went wrong, and reproducing it |
+| *Handling non-convergence* | What to do with data sets for which an analysis fails |
+| *Saving simulation results and state* | Resuming after interruptions, and working with stored results |
+| *Parallel computing information* | Using several cores or computers |
+| *HPC cluster array jobs* | Submitting simulations to schedulers such as Slurm |
+
+If the aim is to find the value of a condition that leads to a given result, such as the sample size with a power of .80, see `help(SimSolve)`.
 
 To access further examples and instructions feel free to visit the [package wiki on Github](https://github.com/philchalmers/SimDesign/wiki)

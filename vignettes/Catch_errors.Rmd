@@ -88,6 +88,31 @@ out3 <- manageWarnings(myfun(),
 ```
 which now converts the previous warning message into an error message, thereby correctly disrupting the flow of the Monte Carlo simulation experiment and prompting a new call to `Generate()`. Of course, all warning and error messages are tallied in the resulting `runSimulation()` object, though now the serious warnings will be tallied as disruptive errors instead of warnings that continued normally.  
 
+### Ignoring messages that are known to be harmless
+
+The opposite situation is also common: a function raises a warning that is known to be harmless in the simulation, and would only clutter the output. The `suppress` argument removes these specific warnings, while any other warning is still raised and recorded. For this reason it is safer than `suppressWarnings()`, which would also hide problems that you do not know about yet.
+
+```{r}
+set.seed(2)
+out <- manageWarnings(myfun(), 
+                      warning2error='This warning is serious',
+                      suppress='This warning is no big deal')
+out
+```
+
+Functions that print to the console can be silenced with `quiet()`, which leaves warnings and errors untouched. If a function only reports a problem by printing a message, then `manageMessages()` can turn this message into a warning or an error.
+
+```{r error=TRUE}
+chatty <- function() {
+    cat('Iteration 1 ... 2 ... 3\n')
+    message('Solution may not be optimal')
+    return(1)
+}
+
+quiet(chatty())
+manageMessages(chatty(), message2error='Solution may not be optimal')
+```
+
 # Error Managing Workflow
 
 ## Define the functions
@@ -169,6 +194,37 @@ SimWarnings(result)
 
 Finally, `SimDesign` has a built-in safety feature controlled by with `max_errors` argument to avoid getting stuck in infinite redrawing loops. By default, if more than 50 errors are consecutively returned then the simulation condition will be halted, and a warning message will be printed to the console indicating the last observed fatal error. These safety features are built-in because too many consecutive `stop()` calls generally indicates a major problem in the simulation code which should be fixed before continuing. However, when encountering fatal errors in a given simulation condition the remainder of the simulation experiment will still be executed as normal, where for the problematic conditions`NA` placeholders will be assigned to these rows in the final output object. This is so that the entire experiment does not unexpectedly terminate due to one or more problematic row conditions in `Design`, and instead these conditions can be inspected and debugged all at once at a later time. Of course, if inspecting the code directly, the simulation could be manually halted so that these terminal errors can be attended to immediately (e.g., using `Ctrl + c`, or clicking the 'Stop' icon in Rstudio).
 
+## Conditions that were terminated
+
+The following shows what such a fatal condition looks like. Here the analysis can never work when $N = 30$.
+
+```{r}
+Analyse_fatal <- function(condition, dat, fixed_objects) {
+    if(condition$N == 30) stop('Model cannot be estimated')
+    ret <- mean(dat)
+    ret
+}
+
+fatal <- runSimulation(Design, replications = 100, seed = 1:3, verbose=FALSE,
+                       generate=Generate, analyse=Analyse_fatal, summarise=Summarise)
+fatal
+```
+
+The column `FATAL_TERMINATION` contains the last error message, and only appears when at least one condition was terminated. Once the problem has been fixed there is no need to repeat the complete simulation. Evaluate the terminated conditions again, and combine these with the conditions that were fine.
+
+```{r}
+Analyse_fixed <- function(condition, dat, fixed_objects) {
+    ret <- mean(dat)
+    ret
+}
+
+fixed <- runSimulation(Design[3, ], replications = 100, seed = 3, verbose=FALSE,
+                       generate=Generate, analyse=Analyse_fixed, summarise=Summarise)
+rbind(subset(fatal, is.na(FATAL_TERMINATION)), fixed)
+```
+
+This is only appropriate if the fix does not change the results of the other conditions.
+
 # What to do? 
 
 When errors are raised the first step is to locate and potentially fix them if the issue affects the quality of the simulation experimenter. Note that not all 'errors' are problematic (e.g., some algorithms simply cannot converge under select empirical conditions, and this is worth noting), however in situations where the error was surprising, and potentially addressable (e.g., is simply a coding mistake), then various strategies can be taken moving forward. 
@@ -181,7 +237,7 @@ If errors occur too often (but not in a fatal way) then the respective design co
 runSimulation(..., debug = 'error-4')
 ```
 
-The `error` flag is used to enter R's debugger on the first instance of an error, while the `-4` indicates that only the 4th row of `design` should be evaluated. This is also one instance where changing warning messages into error messages (i.e., `runSimulation(..., extra_options = list(warnings_as_errors=TRUE))`) is particularly useful so that the state that generated a warning can be inspected directly. Note that similar arguments can be made for explicitly debugging functions in the generate-analyse-summarise chain (e.g., `debug = 'analyse-4'`), though these are less useful for debugging (more useful for initial code design). 
+The `error` flag is used to enter R's debugger on the first instance of an error, while the `-4` indicates that only the 4th row of `design` should be evaluated. This is also one instance where changing warning messages into error messages (i.e., `runSimulation(..., control = list(warnings_as_errors=TRUE))`) is particularly useful so that the state that generated a warning can be inspected directly. Note that similar arguments can be made for explicitly debugging functions in the generate-analyse-summarise chain (e.g., `debug = 'analyse-4'`), though these are less useful for debugging (more useful for initial code design). 
 
 ## Manual debugging via `try()` 
 
@@ -218,7 +274,23 @@ runSimulation(Design, replications = 100, load_seed=picked_seed, debug='analyse-
 #              generate=Generate, analyse=Analyse, summarise=Summarise)
 ```
 
-The `.Random.seed` state will be loaded at this exact state, and will always be repeated at this state as well (in case `c` is typed in the debugger, or somehow the error is harder to find while walking through the debug mode). Hence, users must type `Q` to exit the debugger after they have better understood the nature of the error message first-hand, after which the `load_seed` input should be removed. 
+The `.Random.seed` state will be loaded at this exact state, and will always be repeated at this state as well (in case `c` is typed in the debugger, or somehow the error is harder to find while walking through the debug mode). Hence, users must type `Q` to exit the debugger after they have better understood the nature of the error message first-hand, after which the `load_seed` input should be removed.
 
+## Extracting warning seeds
 
+The seeds of replications that raised a warning are not stored by default, as warnings can be very frequent. Request them with `store_warning_seeds`, after which they can be extracted with `SimExtract()` and passed to `load_seed` in the same way as above.
 
+```{r eval=FALSE}
+result <- runSimulation(Design, replications = 100, 
+                        generate=Generate, analyse=Analyse, summarise=Summarise,
+                        control = list(store_warning_seeds = TRUE))
+wseeds <- SimExtract(result, what = 'warning_seeds')
+
+# column names contain the design row and the warning message
+names(wseeds)
+picked_seed <- wseeds[[1]]
+```
+
+# When are errors a concern for the results?
+
+Each error causes the data to be drawn again, so the results only describe data sets for which the analyses worked. This makes little difference when errors are rare, but can change the conclusions when they are not. The vignette *"Handling non-convergence"* shows an example, and describes alternatives to drawing new data. In either case report how often errors occurred in each condition.
