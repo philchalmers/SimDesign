@@ -18,7 +18,7 @@ options(digits = 3)
 
 Simulations that run for hours or days raise questions that small examples do not. Can the results be reproduced on a computer with a different number of cores? What is lost when the computer restarts? What if more replications turn out to be necessary? This example answers these with a simulation small enough to run in a few minutes. For distributing a simulation across the nodes of a computing cluster see the [HPC vignette](https://philchalmers.github.io/SimDesign/articles/HPC-computing.html).
 
-*NOTE*: identical results for any number of cores, load balancing, checkpoints, and the use of `SimCollect()` shown below require version 2.30 of `SimDesign`, which is currently the version on [GitHub](https://github.com/philchalmers/SimDesign).
+*NOTE*: identical results for any number of cores, load balancing, checkpoints, and the use of `SimCollect()` shown below require version 2.30 of `SimDesign`.
 
 # Example
 
@@ -134,8 +134,6 @@ The estimates in `combined` are based on all 1000 replications, which can be ver
 pooled <- rbind(SimResults(first), SimResults(more))
 aggregate(welch ~ N + sd_ratio, data = pooled, FUN = function(p) mean(p < .05))
 ```
-
-*NOTE*: versions 2.27 to 2.29 of `SimDesign` mix the replications of different conditions when files with several design rows are combined in this way, and so return incorrect summaries. The stored results themselves are correct, so with an affected version pool them by hand as above, or update the package and collect the same files again.
 
 ```{r include=FALSE}
 unlink(c('first.rds', 'more.rds'))
