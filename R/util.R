@@ -1090,7 +1090,7 @@ valid_control.list <- function()
 
 valid_save_details.list <- function()
     c("safe", "compname", "out_rootdir", "save_results_dirname", "save_results_filename",
-      "save_seeds_dirname", 'arrayID', "tmpfilename")
+      "save_seeds_dirname", 'arrayID', "tmpfilename", 'checkpoint')
 
 on_HPC.cluster <- function() {
     env_vars <- names(Sys.getenv())

@@ -631,6 +631,20 @@
 #'         If not specified the following will be used:
 #'         \code{paste0('SIMDESIGN-TEMPFILE_', compname)}}
 #'
+#'     \item{\code{checkpoint}}{number of replications after which to save the progress
+#'       \emph{within} a \code{design} row (e.g., \code{save_details = list(checkpoint = 500)}).
+#'       If the simulation is interrupted then running the same code again continues after the last
+#'       replication that was saved, and returns the same results as a
+#'       simulation that was not interrupted, also when the number of cores has changed.
+#'       By default progress is only saved after each complete row.
+#'
+#'       The cores wait for each other before every save, so for efficiency
+#'       choose a number that is many times the number of cores, and that takes minutes rather than seconds
+#'       to evaluate. Requires \code{save = TRUE} and a \code{summarise} function. When jobs may
+#'       be resumed on another computer (e.g., another node of an HPC cluster) set \code{compname} as well,
+#'       as the temporary files are otherwise named after the computer. Also
+#'       supported by \code{\link{runArraySimulation}}, which names these files after the array ID}
+#'
 #'   }
 #'
 #' @param max_errors the simulation will terminate when more than this number of consecutive
@@ -1231,7 +1245,8 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         useFuture <- tolower(parallel) == 'future'
         parallel <- TRUE
     } else useFuture <- FALSE
-    if(is.null(seed))
+    random_seed <- is.null(seed)
+    if(random_seed)
         seed <- genSeeds(design)
     if(debug != 'none'){
         if(grepl('-', debug)){
@@ -1444,6 +1459,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         Result_list <- resumed$Result_list
         start <- resumed$start
         files <- resumed$files
+        if(random_seed) seed <- resumed_seed(seed, stored=resumed$seed)
     }
     TIME0 <- proc.time()[3L]
     if(save_results){
@@ -1462,6 +1478,15 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         c(save_results_dirname=file.path(files$out_rootdir, files$save_results_dirname),
           save_seeds_dirname=file.path(files$out_rootdir, files$save_seeds_dirname),
           design_names=paste0(colnames(design), collapse=';'))
+    attr(Result_list, 'seed') <- seed
+    checkpoint <- if(save && !is.null(files$checkpoint))
+        list(size=files$checkpoint, files=files, verbose=verbose)
+    if(is.null(checkpoint)){
+        if(!is.null(files$checkpoint) && any(replications > 2L) && debug == 'none' &&
+           is.null(load_seed))
+            warning('save_details$checkpoint has no effect without save = TRUE and a ',
+                    'summarise function', call.=FALSE)
+    } else if(!resuming) start_tempfile(Result_list, files=files)
     if(progress) verbose <- TRUE
 
     #### design rows
@@ -1479,6 +1504,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                  save_results_filename=files$save_results_filename,
                  save_seeds_dirname=files$save_seeds_dirname,
                  arrayID=save_details$arrayID,
+                 checkpoint=if(!is.null(checkpoint)) c(checkpoint, row=i),
                  store_results=store_results && !summarise_asis,
                  store_Random.seeds=flags$store_Random.seeds,
                  store_warning_seeds=flags$store_warning_seeds,
@@ -1505,7 +1531,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                      verbose=verbose, progress=progress)
     if(!is.null(rows$SimSolve)) return(rows$SimSolve)
     Result_list <- rows$Result_list
-    attr(Result_list, 'SimDesign_names') <- NULL
+    attr(Result_list, 'SimDesign_names') <- attr(Result_list, 'seed') <- NULL
     if(rows$terminated_early){
         keep <- rows$keep
         design <- design[keep, , drop=FALSE]

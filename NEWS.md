@@ -2,6 +2,18 @@
 
 ## Changes in SimDesign 2.30
 
+- `runSimulation()` can save its progress within a design row, for simulations
+  with long-running conditions. For example, with
+  `save_details = list(checkpoint = 500)` the results are saved after every 500
+  replications, and an interrupted simulation continues from there when it is
+  run again. The results are identical to those of an uninterrupted
+  simulation. Also works for array jobs via `runArraySimulation()`, where the
+  temporary files are named after the array ID (suggested in #81)
+
+- A resumed simulation for which no `seed` was given now uses the seeds of the
+  original run for the remaining design rows, so that the stored seeds
+  match the results
+
 - The same `seed` now gives the same results in `runSimulation()` and
   `runArraySimulation()` regardless of how the replications are run: serially,
   on any number of cores, with `parallel = 'future'`, or as array jobs.

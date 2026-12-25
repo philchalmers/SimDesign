@@ -17,6 +17,12 @@ check_control <- function(control, save_details, replications, verbose)
     if(length(save_details)){
         stopifnot("Argument(s) to save_details list invalid"=
                       all(names(save_details) %in% valid_save_details.list()))
+        size <- save_details$checkpoint
+        stopifnot("save_details$checkpoint must be a single number of replications"=
+                      is.null(size) || (is.numeric(size) && length(size) == 1L &&
+                                            !is.na(size) && size >= 1))
+        if(!is.null(size) && isFALSE(control$replication_streams))
+            stop('save_details$checkpoint requires control$replication_streams = TRUE', call.=FALSE)
     }
     if(is.null(control$use_mirai)) control$use_mirai <- TRUE
     if(!requireNamespace("mirai", quietly = TRUE)) control$use_mirai <- FALSE
@@ -103,9 +109,10 @@ file_locations <- function(save_details, filename)
 {
     files <- save_details[c('compname', 'safe', 'out_rootdir', 'tmpfilename',
                             'save_results_dirname', 'save_results_filename',
-                            'save_seeds_dirname')]
+                            'save_seeds_dirname', 'checkpoint')]
     names(files) <- c('compname', 'safe', 'out_rootdir', 'tmpfilename',
-                      'save_results_dirname', 'save_results_filename', 'save_seeds_dirname')
+                      'save_results_dirname', 'save_results_filename', 'save_seeds_dirname',
+                      'checkpoint')
     if(is.null(files$compname)) files$compname <- Sys.info()['nodename']
     if(is.null(files$safe)) files$safe <- TRUE
     if(is.null(files$out_rootdir)) files$out_rootdir <- '.'
@@ -279,6 +286,7 @@ resume_rows <- function(design, files, resume.row, verbose)
             attr(Result_list[[j]], 'full_results') <- qs2::qd_read(rowfile)
     }
     SimDesign_names <- attr(Result_list, 'SimDesign_names')
+    seed <- attr(Result_list, 'seed')
     if(unname(SimDesign_names['design_names']) !=
        paste0(colnames(design), collapse=';'))
         stop('design names are not the same upon resuming simulation.', call.=FALSE)
@@ -307,7 +315,7 @@ resume_rows <- function(design, files, resume.row, verbose)
     }
     files$save_results_dirname <- strip_root(SimDesign_names['save_results_dirname'])
     files$save_seeds_dirname <- strip_root(SimDesign_names['save_seeds_dirname'])
-    list(Result_list=Result_list, files=files,
+    list(Result_list=Result_list, files=files, seed=seed,
          start=ifelse(is.na(resume.row), pick_tmp, resume.row))
 }
 
@@ -407,8 +415,11 @@ run_rows <- function(analyse_row, design, rows, Result_list, replications, summa
                                               store_results=store_results)
             Result_list[[i]]$COMPLETED <- date()
             time1 <- proc.time()[3L]
-            Result_list[[i]]$SIM_TIME <- time1 - time0
-            if(save) save_tempfile(Result_list, row=i, files=files)
+            Result_list[[i]]$SIM_TIME <- time1 - time0 + sum(attr(result, 'saved_time'))
+            if(save){
+                save_tempfile(Result_list, row=i, files=files)
+                remove_checkpoints(files, row=i)
+            }
         }
 
         if(notification == "condition") {
@@ -487,17 +498,26 @@ save_tempfile <- function(Result_list, row, files)
 {
     full_results <- attr(Result_list[[row]], 'full_results')
     if(!is.null(full_results))
-        qs2::qd_save(full_results,
-                     file.path(files$out_rootdir, tmp_rowfile(files$tmpfilename, row)))
+        save_atomic(full_results,
+                    file.path(files$out_rootdir, tmp_rowfile(files$tmpfilename, row)),
+                    save=qs2::qd_save)
     for(j in seq_along(Result_list))
         if(!is.null(Result_list[[j]]))
             attr(Result_list[[j]], 'full_results') <- NULL
-    qs2::qd_save(Result_list, file.path(files$out_rootdir, files$tmpfilename))
+    save_atomic(Result_list, file.path(files$out_rootdir, files$tmpfilename), save=qs2::qd_save)
+}
+
+# A temporary file without any rows, so that a run can be resumed before its first row is done
+start_tempfile <- function(Result_list, files)
+{
+    remove_tempfiles(files)
+    save_atomic(Result_list, file.path(files$out_rootdir, files$tmpfilename), save=qs2::qd_save)
 }
 
 remove_tempfiles <- function(files)
 {
-    file.remove(file.path(files$out_rootdir, files$tmpfilename))
+    tempfile <- file.path(files$out_rootdir, files$tmpfilename)
+    if(file.exists(tempfile)) file.remove(tempfile)
     # by name rather than by row, as the design may have had more rows before resuming
     rowfiles <- dir(files$out_rootdir)
     rowfiles <- rowfiles[startsWith(rowfiles, tmp_rowfile(files$tmpfilename, ''))]

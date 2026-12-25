@@ -2,7 +2,7 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
                      load_seed_prepare = NULL, cl, MPI, seed, save,
                      save_results, save_results_out_rootdir, save_results_dirname, max_errors,
                      boot_method, boot_draws, CI, logging,
-                     save_seeds, save_seeds_dirname, load_seed,
+                     save_seeds, save_seeds_dirname, load_seed, checkpoint = NULL,
                      export_funs, summarise_asis, warnings_as_errors, progress, store_results,
                      allow_na, allow_nan, use_try, stop_on_fatal, store_warning_seeds,
                      include_replication_index, packages, useFuture, multirow,
@@ -77,8 +77,8 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
         reps <- Map(\(index, seed) list(index=index, seed=seed), reps, streams$replications)
     else if(!is.null(seed))
         set_backend_seed(seed, cl=if(useFuture) NULL else cl)
-    results <- try(run_replications(reps,
-                                    if(is.finite(max_time)) mainsim_maxtime else mainsim,
+    results <- try(run_checkpointed(reps, checkpoint=checkpoint,
+                                    FUN=if(is.finite(max_time)) mainsim_maxtime else mainsim,
                                     condition=condition, condition.row=condition.row,
                                     generate=Functions$generate, analyse=Functions$analyse,
                                     fixed_objects=fixed_objects, load_seed=load_seed,
@@ -96,6 +96,8 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
                                     .cl=cl, .useFuture=useFuture, .progress=progress,
                                     .load_balance=load_balance),
                    silent=TRUE)
+    saved_time <- attr(results, 'saved_time')
+    attr(results, 'saved_time') <- NULL
     if(is.finite(max_time)){
         # replications interrupted part way by R.utils::withTimeout() return NULL
         not_timed_out <- vapply(results, \(x) !is.null(x) && !is(x, 'timed_out'),
@@ -213,5 +215,6 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
         }
     }
     attr(ret, 'generate_analyse_times') <- generate_analyse_times
+    attr(ret, 'saved_time') <- saved_time
     ret
 }

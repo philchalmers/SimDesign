@@ -471,6 +471,20 @@ in the simulation}
         If not specified the following will be used:
         \code{paste0('SIMDESIGN-TEMPFILE_', compname)}}
 
+    \item{\code{checkpoint}}{number of replications after which to save the progress
+      \emph{within} a \code{design} row (e.g., \code{save_details = list(checkpoint = 500)}).
+      If the simulation is interrupted then running the same code again continues after the last
+      replication that was saved, and returns the same results as a
+      simulation that was not interrupted, also when the number of cores has changed.
+      By default progress is only saved after each complete row.
+
+      The cores wait for each other before every save, so for efficiency
+      choose a number that is many times the number of cores, and that takes minutes rather than seconds
+      to evaluate. Requires \code{save = TRUE} and a \code{summarise} function. When jobs may
+      be resumed on another computer (e.g., another node of an HPC cluster) set \code{compname} as well,
+      as the temporary files are otherwise named after the computer. Also
+      supported by \code{\link{runArraySimulation}}, which names these files after the array ID}
+
   }}
 
 \item{control}{a list for extra information flags for controlling less
