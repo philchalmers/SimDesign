@@ -35,6 +35,13 @@
   before the workers were started, so in practice it was often never reached
   (reported in #101)
 
+- `SimCollect()` now pools the replications by design row when the files contain
+  more than one row each (e.g., several `runSimulation()` files of the same
+  design). 
+
+- `SimCollect()` no longer fails when files were saved with different sets of
+  loaded packages, and only reports packages whose versions differ
+
 ## Changes in SimDesign 2.29
 
 - `runSimulation()` can resume from the temporary file when the first design

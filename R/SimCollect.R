@@ -294,13 +294,18 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
                      'The following files had the fewest columns:\n%s'),
                      paste0(pick, collapse='\n')))
     }
-    Design.ID <- sapply(readin, \(x) SimExtract(x, 'Design.ID'))
-    if(is.matrix(Design.ID)){
-        set.index <- rep(1L, ncol(Design.ID))
-        Design.ID <- Design.ID[,1]
-    } else {
-        set.index <- Design.ID
-    }
+    # files that contain the same design rows form a set, which is labelled by its first row
+    Design.IDs <- lapply(readin, \(x){
+        id <- SimExtract(x, 'Design.ID')
+        if(length(id) == nrow(x)) as.integer(id) else seq_len(nrow(x))
+    })
+    set.index <- sapply(Design.IDs, \(id) id[1L])
+    sets <- unique(Design.IDs)
+    if(anyDuplicated(unlist(lapply(sets, unique))))
+        stop(c('Files contain overlapping but different rows of the design. ',
+               'Please collect the files with the same rows separately, and combine these with rbind()'),
+             call.=FALSE)
+    Design.ID <- unlist(Design.IDs)
     unique.set.index <- unique(set.index)
     full_out <- vector('list', length(unique.set.index))
     readin.old <- readin
@@ -314,15 +319,16 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
             same <- identical(x[[1]], SIs[[1]][[1]])
             if(!same){
                 warning("R build information not the same as first file. Printing mismatch", call.=FALSE)
-                cat(sprintf('\n------- Mismatch (%s): \n\n', filename[i]))
+                cat(sprintf('\n------- Mismatch (%s): \n\n', filenames[i]))
                 print(x[[1]])
             }
             pack <- SIs[[1]][[2]]$package
             v1 <- SIs[[1]][[2]]$ondiskversion
-            v2 <- x[[2]]$ondiskversion[match(x[[2]]$package, pack)]
-            if(!all(v1 == v2)){
+            # NA for packages that were not loaded in both sessions
+            v2 <- x[[2]]$ondiskversion[match(pack, x[[2]]$package)]
+            pick <- which(v1 != v2)
+            if(length(pick)){
                 warning("Package versions mismatched from first file", call.=FALSE)
-                pick <- v1 != v2
                 print(dplyr::tibble(package=pack[pick],
                       original=v1[pick], mismatched=v2[pick],
                       original_file=filenames[1], mismatched_file=filenames[i]))
@@ -373,40 +379,35 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
                     caught_warnings[,match(nmsw, names(caught_warnings))]
             }
             ret$SIM_TIME <- ret$SIM_TIME + readin[[i]]$SIM_TIME
-            dnames <- SimExtract(readin[[1]], what = 'design')
-            sumfun <- if(is.null(summarise))
-                attr(readin[[1]], 'extra_info')$functions$Summarise else summarise
-            fo <- attr(readin[[1]], 'extra_info')$fixed_objects
-            simresults_lst <- lapply(readin, SimResults)
-            if(!is.data.frame(simresults_lst[[1]])){
-                simresults <- do.call(c, simresults_lst)
-            } else {
-                simresults <- do.call(rbind, simresults_lst)
-                start <- max(c(which(colnames(simresults) == colnames(dnames)[length(dnames)]) + 1, 1))
-                simresults <- simresults[ , start:ncol(simresults), drop=FALSE]
-            }
-            if(nrow(ret) > 1){
-                from_to <- c(0, cumsum(ret$REPLICATIONS))
-                for(row in 1:nrow(ret)){
-                    tmp_results <- if(!(is.data.frame(simresults) || is.matrix(simresults)))
-                        simresults[(from_to[row]+1):from_to[row+1]] else
-                        simresults[(from_to[row]+1):from_to[row+1], , drop=FALSE]
-                    if(any(names(ret) == 'SUMMARISE'))
-                        ret$SUMMARISE[row] <- sumfun(condition=dnames[row,], results=tmp_results,
-                                                     fixed_objects=fo)
-                    else ret[row, pick] <- matrix(sumfun(condition=dnames[row,], results=tmp_results,
-                                                         fixed_objects=fo), 1)
-                }
-            } else {
-                if(any(names(ret) == 'SUMMARISE'))
-                    ret$SUMMARISE <- list(sumfun(condition=dnames, results = simresults, fixed_objects = fo))
-                else ret[,pick] <- matrix(sumfun(condition=dnames, results = simresults, fixed_objects = fo), 1)
-            }
             if(has_stored_results & i > 1L){
                 attr(ret, 'extra_info')$stored_results <-
                 rbind(attr(ret, 'extra_info')$stored_results,
                       attr(readin[[i]], 'extra_info')$stored_results)
             }
+        }
+        if(!replications_only){
+            dnames <- SimExtract(readin[[1]], what = 'design')
+            sumfun <- if(is.null(summarise))
+                attr(readin[[1]], 'extra_info')$functions$Summarise else summarise
+            fo <- attr(readin[[1]], 'extra_info')$fixed_objects
+            by_row <- lapply(readin, results_by_row)
+            is_df <- is.data.frame(by_row[[1L]][[1L]])
+            pooled <- lapply(seq_len(nrow(ret)), \(row)
+                do.call(if(is_df) rbind else c, lapply(by_row, \(x) x[[row]])))
+            for(row in seq_len(nrow(ret))){
+                simresults <- pooled[[row]]
+                if(is_df){
+                    start <- max(c(which(colnames(simresults) == colnames(dnames)[length(dnames)]) + 1, 1))
+                    simresults <- simresults[ , start:ncol(simresults), drop=FALSE]
+                }
+                out <- sumfun(condition=dnames[row,], results=simresults, fixed_objects=fo)
+                if(any(names(ret) == 'SUMMARISE')) ret$SUMMARISE[[row]] <- out
+                else ret[row, pick] <- matrix(out, 1)
+            }
+            # store the replications in the order of the design rows
+            if(has_stored_results && nrow(ret) > 1L)
+                attr(ret, 'extra_info')$stored_results <-
+                    if(is_df) do.call(rbind, pooled) else pooled
         }
         if(has_stored_results)
             results <- attr(ret, 'extra_info')$stored_results
@@ -418,6 +419,7 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
             attr(out, 'extra_info') <- list(stored_results=results)
         full_out[[j]] <- out
     }
+    full_out <- Filter(Negate(is.null), full_out)
     if(length(unique.set.index) == 1L){
         out <- full_out[[1L]]
         extra_info1$stored_results <- attr(out, 'extra_info')$stored_results
@@ -492,6 +494,25 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
         saveRDS(out, filename)
     }
     out
+}
+
+# Split the stored replications into a list with one element per design row
+results_by_row <- function(x){
+    results <- SimResults(x)
+    n <- nrow(x)
+    if(!is.data.frame(results)) return(if(n == 1L) list(results) else unname(results))
+    if(n == 1L) return(list(results))
+    design <- SimExtract(x, 'design')
+    # files saved by SimCollect() up to version 2.29.1 are not ordered by design row,
+    # so prefer matching the design values when these identify the rows
+    if(all(colnames(design) %in% colnames(results)) && !any(sapply(design, is.list))){
+        rows <- lapply(seq_len(n), \(i)
+            match.df.rows(design[i, , drop=FALSE], results[ , colnames(design), drop=FALSE]))
+        if(identical(as.numeric(lengths(rows)), as.numeric(x$REPLICATIONS)))
+            return(lapply(rows, \(i) results[i, , drop=FALSE]))
+    }
+    index <- rep(seq_len(n), times=x$REPLICATIONS)
+    lapply(seq_len(n), \(i) results[index == i, , drop=FALSE])
 }
 
 subset_results <- function(obj, select){
