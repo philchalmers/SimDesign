@@ -87,6 +87,12 @@ console?}
 
 \item{main}{plot title}
 }
+\value{
+an object of class \code{'PBA'}, which is a list containing the estimated \code{root},
+  the number of iterations (\code{iter}), whether the search terminated before \code{maxiter}
+  (\code{terminated_early}), and the history of the estimates. If
+  \code{check.interval.only = TRUE} a single logical value is returned instead
+}
 \description{
 The function \code{PBA} searches a specified \code{interval} for a root
 (i.e., zero) of the function \code{f(x)} with respect to its first argument.

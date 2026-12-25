@@ -1624,9 +1624,11 @@ summary.SimDesign <- function(object, ...){
 #' @rdname runSimulation
 #' @export
 print.SimDesign <- function(x, list2char = TRUE, ...){
+    org <- x
     if(suppressWarnings(!is.null(x$SIM_TIME)))
         x$SIM_TIME <- sapply(x$SIM_TIME, function(x)
             noquote(timeFormater_internal(x)))
     class(x) <- c('Design', class(x)[-1L])
     print(x=x, list2char=list2char, ...)
+    invisible(org)
 }

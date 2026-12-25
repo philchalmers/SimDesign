@@ -20,6 +20,9 @@
 #' @param subset an optional argument to be passed to \code{\link{subset}} with the same name. Used to
 #'   subset the results object while preserving the associated attributes
 #'
+#' @return a \code{data.frame} containing the ANOVA table and effect sizes, or a named list of these
+#'   (one per dependent variable) if the left side of \code{formula} was omitted
+#'
 #' @references
 #'
 #' Chalmers, R. P., & Adkins, M. C.  (2020). Writing Effective and Reliable Monte Carlo Simulations

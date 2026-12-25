@@ -13,6 +13,9 @@ notify(notifier, event, event_data)
 
 \item{event_data}{List containing context information for the notification}
 }
+\value{
+depends on the method. Called to send the notification
+}
 \description{
 Package extensions can implement custom notifiers by creating S3 methods
 for this generic.

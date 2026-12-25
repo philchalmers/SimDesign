@@ -15,7 +15,7 @@
 #'
 #'   If this input is missing, the interval criteria will be printed to the console
 #'
-#' @param alpha Type I error rate to evaluated (default is .05)
+#' @param alpha Type I error rate to evaluate (default is .05)
 #'
 #' @param type character vector indicating the type of interval classification to use.
 #'   Default is 'liberal', however can be 'stringent' to use Bradley's more
@@ -33,6 +33,10 @@
 #'
 #' @param unname logical; apply \code{\link{unname}} to the results to remove any variable
 #'   names?
+#'
+#' @return if \code{rate} is missing, a named vector with the lower and upper bounds of the
+#'   interval. Otherwise, a vector with one element per \code{rate}, containing the matching
+#'   \code{out.labels} or, when \code{out.logical = TRUE}, logical values
 #'
 #' @seealso \code{\link{EDR}}, \code{\link{ECR}}, \code{\link{Serlin2000}}
 #'

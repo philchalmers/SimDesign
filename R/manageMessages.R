@@ -13,9 +13,9 @@
 #'
 #' @param expr expression to be evaluated (e.g., ret <- \code{myfun(args)}).
 #'   Function should either be used as a wrapper,
-#'   such as \code{manageMassages(ret <- myfun(args), ...)} or
-#'   \code{ret <- manageMassages(myfun(args), ...)}, or more
-#'   readably as a pipe, \code{ret <- myfun(args) |> manageMassages(...)}
+#'   such as \code{manageMessages(ret <- myfun(args), ...)} or
+#'   \code{ret <- manageMessages(myfun(args), ...)}, or more
+#'   readably as a pipe, \code{ret <- myfun(args) |> manageMessages(...)}
 #'
 #' @param allow (optional) a \code{character} vector indicating messages that
 #'   should still appear, while all other messages should remain suppressed.

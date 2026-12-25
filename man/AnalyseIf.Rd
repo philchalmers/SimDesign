@@ -14,6 +14,10 @@ then the remainder of the defined function will be evaluated}
 if the expression in \code{x} evaluates to valid logical (e.g., use \code{Attach(condition)}
 prior to using \code{AnalyseIf}, or use \code{with(condition, AnalyseIf(someLogicalTest))})}
 }
+\value{
+invisibly returns \code{NULL} when the statement is \code{TRUE}. Otherwise the
+  analysis function is skipped for the current condition
+}
 \description{
 This function is designed to prevent specific analysis function executions when the
 design conditions are not met. Primarily useful when the \code{analyse} argument to

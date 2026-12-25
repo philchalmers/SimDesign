@@ -62,6 +62,9 @@
 #'   the simulation information as \code{.rds} files that should be carried over into the
 #'   new files. Only applicable when input files are of class \code{'SimDesign'}
 #'
+#' @return a \code{tibble} with the design conditions and the new summary statistics. If the
+#'   \code{summarise} function returns a list then these are stored in the list-column \code{SUMMARISE}
+#'
 #' @export
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}

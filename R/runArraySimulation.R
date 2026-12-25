@@ -135,6 +135,10 @@
 #' @param progress logical; display progress bar? Unlike the same argument in
 #'   \code{\link{runSimulation}} this is set to \code{FALSE} by default
 #'
+#' @return invisibly returns the object from \code{\link{runSimulation}}, or \code{NULL} if several
+#'   design rows were evaluated within the array job. In both cases the results are saved to the
+#'   hard-drive, to be collected later with \code{\link{SimCollect}}
+#'
 #' @export
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
@@ -334,7 +338,7 @@ runArraySimulation <- function(design, ..., replications,
     if(!is.null(dots$save_results) && isTRUE(dots$save_results))
         stop('save_results not supported for array jobs. Please use store_results only')
     if(!is.null(control$save_seeds) && isTRUE(control$save_seeds))
-        stop(c('save_seeds not supported for array jobs. If this is truely',
+        stop(c('save_seeds not supported for array jobs. If this is truly',
                ' necessary use store_Random.seeds instead'))
     control$global_fun_level <- 3
     rngkind <- RNGkind()

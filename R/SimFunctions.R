@@ -61,6 +61,9 @@
 #' @param clip logical; use the `clipr` package to copy the simulation template to the
 #'  OS clipboard?
 #'
+#' @return invisibly returns \code{NULL}. Called to print the template to the console, or to write it
+#'   to the files or clipboard
+#'
 #' @aliases SimFunctions
 #'
 #' @seealso \code{\link{runSimulation}}

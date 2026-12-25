@@ -16,6 +16,10 @@ returned warnings?}
 This argument is passed to \code{\link{SimExtract}}. Set to \code{FALSE} to report
 every distinct message}
 }
+\value{
+a \code{data.frame} with the design conditions and the frequency of each warning message.
+  If there were no warnings an empty \code{tibble} is returned
+}
 \description{
 Extractor function in situations where \code{\link{runSimulation}} returned a simulation
 with detected \code{WARNINGS}.

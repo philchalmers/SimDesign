@@ -20,7 +20,7 @@ test_that('partial replications lists use the documented defaults', {
         runSimulation = function(..., replications) {
             seen <<- c(seen, replications)
             stop('stop after first call')
-        })
+        }, .package = 'SimDesign')
     Design <- createDesign(N = NA, d = .5)
     Generate <- function(condition, fixed_objects) rnorm(condition$N)
     Analyse <- function(condition, dat, fixed_objects) t.test(dat)$p.value < .05

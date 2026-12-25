@@ -306,6 +306,7 @@ expandDesign <- function(Design, repeat_conditions){
 #' @export
 print.Design <- function(x, list2char = TRUE, pillar.sigfig = 5, show.IDs = FALSE,
                          ...){
+    org <- x
     cls <- class(x)
     if(show.IDs){
         x <- cbind(Design.ID=attr(x, 'Design.ID'), x)
@@ -321,7 +322,7 @@ print.Design <- function(x, list2char = TRUE, pillar.sigfig = 5, show.IDs = FALS
     if(is(x, 'tbl_df')) printDesign(x, whichlist=  which(pick), ...)
     else print(x, ...)
     options(old)
-    invisible(NULL)
+    invisible(org)
 }
 
 list2char <- function(x){

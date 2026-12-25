@@ -20,6 +20,9 @@ Default is .05}
 \item{unname}{logical; apply \code{\link{unname}} to the results to remove any variable
 names?}
 }
+\value{
+a vector of empirical detection rates, one per column in \code{p}
+}
 \description{
 Computes the detection/rejection rate for determining empirical
 Type I error and power rates using information from p-values.

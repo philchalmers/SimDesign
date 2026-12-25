@@ -18,10 +18,14 @@ Only used when \code{type} is an integer}
 Useful when there are array range limitation that must be specified in the
 shell files (e.g., array can only be 10000 but there are more rows
 in the \code{design} object). For example, if the array ID should be 10000 through
-12000, but the cluster computer enviroment does not allow these indices, then
+12000, but the cluster computer environment does not allow these indices, then
 including the arrange range as 1-2000 in the shell file with \code{shift=9999}
 would add this constant to the detected arrayID, thereby indexing the remaining
 row elements in the \code{design} object}
+}
+\value{
+a single integer with the array ID, including \code{ID.shift}. Is \code{NA}, with a
+  warning, if no ID was found
 }
 \description{
 Get the array ID from an HPC array distribution job (e.g., from SLURM or

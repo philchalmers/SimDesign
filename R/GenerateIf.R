@@ -13,6 +13,9 @@
 #'   if the expression in \code{x} evaluates to valid logical (e.g., use \code{Attach(condition)}
 #'   prior to using \code{AnalyseIf}, or use \code{with(condition, AnalyseIf(someLogicalTest))})
 #'
+#' @return invisibly returns \code{NULL} when the statement is \code{TRUE}. Otherwise the
+#'   generate function is skipped for the current condition
+#'
 #' @references
 #'
 #' Chalmers, R. P., & Adkins, M. C.  (2020). Writing Effective and Reliable Monte Carlo Simulations

@@ -23,6 +23,10 @@ supported values)}
 
 \item{sround}{function used to round last seconds computation}
 }
+\value{
+a single numeric value in the unit given by \code{output}, or a character string if
+  \code{output = 'SBATCH'}
+}
 \description{
 Format time input string into suitable numeric output metric (e.g., seconds).
 Input follows the \code{SBATCH} utility specifications.

@@ -123,6 +123,11 @@ can be tracked in locally stored files (e.g., in SLURM, the \code{.out} files)}
 \item{progress}{logical; display progress bar? Unlike the same argument in
 \code{\link{runSimulation}} this is set to \code{FALSE} by default}
 }
+\value{
+invisibly returns the object from \code{\link{runSimulation}}, or \code{NULL} if several
+  design rows were evaluated within the array job. In both cases the results are saved to the
+  hard-drive, to be collected later with \code{\link{SimCollect}}
+}
 \description{
 This function has the same purpose as \code{\link{runSimulation}}, however
 rather than evaluating each row in a \code{design} object (potentially with

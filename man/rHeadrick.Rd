@@ -40,6 +40,11 @@ data sets drawn and will avoid repetitive computations. Must be the object retur
 
 \item{control}{a list of control parameters when locating the polynomial coefficients}
 }
+\value{
+a numeric matrix with \code{n} rows and one column per variable. If
+  \code{return_coefs = TRUE} a \code{data.frame} is returned instead, containing the coefficients for
+  each variable
+}
 \description{
 Generate multivariate non-normal distributions using the fifth-order polynomial
 method described by Headrick (2002).

@@ -65,6 +65,10 @@ see \code{https://bookdown.org/yihui/rmarkdown-cookbook/spin.html} for further d
 \item{SimSolve}{logical; should the template be generated that is intended for a
 \code{\link{SimSolve}} implementation? Default is \code{FALSE}}
 }
+\value{
+invisibly returns \code{NULL}. Called to print the template to the console, or to write it
+  to the files or clipboard
+}
 \description{
 This function prints template versions of the required \code{Design} and Generate-Analyse-Summarise functions
 for \code{SimDesign} to run simulations. Templated output comes complete with the correct inputs,

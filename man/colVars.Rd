@@ -18,6 +18,10 @@ or a numeric data frame}
 \item{unname}{logical; apply \code{\link{unname}} to the results to remove any variable
 names?}
 }
+\value{
+a vector with one element per column in \code{x}, containing the variances
+  (\code{colVars()}) or standard deviations (\code{colSDs()})
+}
 \description{
 Form column standard deviation and variances for numeric arrays (or data frames).
 }

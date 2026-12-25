@@ -43,6 +43,10 @@
 #' @param verbose logical; should the iterations and estimate be printed to the
 #'   console?
 #'
+#' @return an object of class \code{'RM'}, which is a list containing the estimated \code{root},
+#'   the number of iterations (\code{iter}), whether the search terminated before \code{maxiter}
+#'   (\code{terminated_early}), and the \code{history} of the estimates
+#'
 #' @references
 #'
 #' Polyak, B. T. and Juditsky, A. B. (1992). Acceleration of Stochastic
@@ -164,6 +168,7 @@ PK_average <- function(history){
 print.RM <- function(x, ...)
 {
     print(x$root)
+    invisible(x)
 }
 
 #' @rdname RobbinsMonro

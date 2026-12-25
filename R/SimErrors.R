@@ -14,6 +14,10 @@
 #'   This argument is passed to \code{\link{SimExtract}}. Set to \code{FALSE} to report
 #'   every distinct message
 #'
+#' @return a \code{data.frame} with the design conditions and the frequency of each error message or,
+#'   when \code{seeds = TRUE}, a \code{tibble} with the design conditions and a list-column \code{SEEDS}.
+#'   If there were no errors an empty \code{tibble} is returned
+#'
 #' @references
 #'
 #' Chalmers, R. P., & Adkins, M. C.  (2020). Writing Effective and Reliable Monte Carlo Simulations

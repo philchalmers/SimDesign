@@ -30,6 +30,11 @@
 #'
 #' @param ... additional arguments to pass to \code{\link{glm}}
 #'
+#' @return if \code{b} is not supplied, the fitted \code{\link{glm}} object. Otherwise, an object of
+#'   class \code{'SFA'}, which is a list containing the solved \code{root}, the confidence interval of
+#'   the prediction at the root (\code{CI}), the fitted model (\code{mod}), the output from
+#'   \code{\link{uniroot}}, and the target \code{b}
+#'
 #' @seealso \code{\link{runSimulation}}, \code{\link{SimSolve}}
 #'
 #' @references
@@ -254,4 +259,5 @@ print.SFA <- function(x, ...)
                       CI.upper=x$CI[2L])
     rownames(out) <- ""
     print(out, ...)
+    invisible(x)
 }

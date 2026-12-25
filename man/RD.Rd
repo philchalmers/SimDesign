@@ -21,7 +21,8 @@ names?}
 }
 \value{
 returns a \code{vector} or \code{matrix} depending on the inputs and whether
-  \code{as.vector} was used
+  \code{as.vector} was used. If \code{est} is a list then a list of the same length is returned,
+  where each element is compared to \code{pop}
 }
 \description{
 Computes the relative difference statistic of the form \code{(est - pop)/ pop}, which
@@ -45,6 +46,9 @@ est2 <- pop + rnorm(9, 0, .2)
 RD(est2, pop, as.vector = FALSE)
 (rds <- RD(est2, pop))
 summary(rds)
+
+# list of matrices
+RD(list(est2, est2 + .1), pop)
 
 
 }

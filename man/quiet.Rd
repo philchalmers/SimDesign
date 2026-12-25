@@ -19,6 +19,10 @@ instead, as \code{NULL} cannot have attributes}
 
 \item{attr.name}{attribute name to use when \code{keep = TRUE}}
 }
+\value{
+the result of the evaluated expression. If \code{keep = TRUE} this includes an attribute
+  with the suppressed output
+}
 \description{
 This function is used to suppress information printed from external functions
 that make internal use of \code{\link{message}} and \code{\link{cat}}, which

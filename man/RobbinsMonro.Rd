@@ -66,6 +66,11 @@ console?}
 
 \item{main}{plot title}
 }
+\value{
+an object of class \code{'RM'}, which is a list containing the estimated \code{root},
+  the number of iterations (\code{iter}), whether the search terminated before \code{maxiter}
+  (\code{terminated_early}), and the \code{history} of the estimates
+}
 \description{
 Performs stochastic root solving for the provided \code{f(x)}
 using the Robbins-Monro (1951) algorithm. Differs from deterministic

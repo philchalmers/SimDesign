@@ -23,6 +23,9 @@ rValeMaurelli(
 
 \item{kurt}{a vector of k elements for the kurtosis of the variables}
 }
+\value{
+a numeric matrix with \code{n} rows and one column per variable
+}
 \description{
 Generate multivariate non-normal distributions using the third-order polynomial method described
 by Vale & Maurelli (1983). If only a single variable is generated then this function

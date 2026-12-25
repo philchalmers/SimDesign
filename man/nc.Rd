@@ -15,6 +15,9 @@ default is \code{FALSE})}
 \item{error.on.duplicate}{logical; if the same object name appears in the returning object
 should an error be thrown? Default is \code{TRUE}}
 }
+\value{
+a named vector or list, as in \code{\link{c}}
+}
 \description{
 This is a wrapper to the function \code{\link{c}}, however names the respective elements
 according to their input object name. For this reason, nesting \code{nc()} calls

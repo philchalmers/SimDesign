@@ -12,6 +12,8 @@
 #' @param replace should sampling be with replacement?
 #' @param prob a vector of probability weights for obtaining the elements of the vector being sampled
 #'
+#' @return an integer vector of length \code{n}
+#'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references
 #'
@@ -66,6 +68,8 @@ rint <- function(n, min, max, replace = TRUE, prob = NULL){
 #'   is positively related with kurtosis
 #' @param mean a vector of k elements for the mean of the variables
 #' @param sigma desired k x k covariance matrix between bivariate non-normal variables
+#'
+#' @return a numeric matrix with \code{n} rows and one column per variable
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references
@@ -134,6 +138,8 @@ rmgh <- function(n, g, h, mean = rep(0, length(g)), sigma = diag(length(mean))) 
 #' @param sigma desired k x k covariance matrix between bivariate non-normal variables
 #' @param skew a vector of k elements for the skewness of the variables
 #' @param kurt a vector of k elements for the kurtosis of the variables
+#'
+#' @return a numeric matrix with \code{n} rows and one column per variable
 #'
 #' @references
 #'
@@ -285,6 +291,10 @@ rValeMaurelli <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mea
 #'   data sets drawn and will avoid repetitive computations. Must be the object returned after passing
 #'   \code{return_coefs = TRUE}
 #' @param control a list of control parameters when locating the polynomial coefficients
+#'
+#' @return a numeric matrix with \code{n} rows and one column per variable. If
+#'   \code{return_coefs = TRUE} a \code{data.frame} is returned instead, containing the coefficients for
+#'   each variable
 #'
 #' @references
 #'

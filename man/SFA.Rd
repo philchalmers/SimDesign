@@ -45,6 +45,12 @@ will be used}
 
 \item{x}{an object of class \code{SFA}}
 }
+\value{
+if \code{b} is not supplied, the fitted \code{\link{glm}} object. Otherwise, an object of
+  class \code{'SFA'}, which is a list containing the solved \code{root}, the confidence interval of
+  the prediction at the root (\code{CI}), the fitted model (\code{mod}), the output from
+  \code{\link{uniroot}}, and the target \code{b}
+}
 \description{
 Given a simulation that was executed with \code{\link{runSimulation}},
 potentially with the argument \code{store_results = TRUE} to store the

@@ -16,6 +16,9 @@
 #'   \code{design} object is not used directly, and instead provides options to be
 #'   selected in the GUI
 #'
+#' @return invisibly returns \code{NULL}. Called to print the code for the application to the console,
+#'   or to write it to \code{filename}
+#'
 #' @seealso \code{\link{runSimulation}}
 #' @references
 #'

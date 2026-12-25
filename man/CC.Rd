@@ -18,6 +18,10 @@ combinations}
 \item{unname}{logical; apply \code{\link{unname}} to the results to remove any variable
 names?}
 }
+\value{
+a single congruence coefficient or, if more than two variables are supplied, a symmetric matrix
+  containing the coefficients of all pairs
+}
 \description{
 Computes the congruence coefficient, also known as an "unadjusted" correlation
 or Tucker's congruence coefficient.

@@ -19,6 +19,9 @@ is positively related with kurtosis}
 
 \item{sigma}{desired k x k covariance matrix between bivariate non-normal variables}
 }
+\value{
+a numeric matrix with \code{n} rows and one column per variable
+}
 \description{
 Generate non-normal distributions using the multivariate g-and-h distribution. Can be used to
 generate several different classes of univariate and multivariate distributions.

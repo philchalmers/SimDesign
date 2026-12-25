@@ -22,6 +22,10 @@ subset the results object while preserving the associated attributes}
 to help stabilize the proportion-based summary statistics when computing the parameters and
 effect sizes}
 }
+\value{
+a \code{data.frame} containing the ANOVA table and effect sizes, or a named list of these
+  (one per dependent variable) if the left side of \code{formula} was omitted
+}
 \description{
 Given the results from a simulation with \code{\link{runSimulation}} form an ANOVA table (without
 p-values) with effect sizes based on the eta-squared statistic. These results provide approximate

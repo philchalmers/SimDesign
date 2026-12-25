@@ -39,6 +39,10 @@ in an interactive debugging session \code{Attach(condition, RStudio_flags=TRUE)}
 clipboard using \code{clipr}? Makes it easier to paste into existing code. Only
 clipped in interactive mode}
 }
+\value{
+invisibly returns \code{NULL}. Called to create the objects in the environment from
+  which the function was called or, when \code{RStudio_flags = TRUE}, to print the RStudio flags
+}
 \description{
 The behaviour of this function is very similar to \code{\link{attach}},
 however it is environment specific, and

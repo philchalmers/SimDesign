@@ -65,6 +65,10 @@ effectively the same, and likely should be reported in the same columns of the e
 
 \item{append}{logical; append the design conditions when extracting error/warning messages?}
 }
+\value{
+the requested information, where the type of object depends on \code{what} (e.g., a
+  \code{tibble} for \code{'design'}). \code{NULL} is returned if the information was not stored
+}
 \description{
 Extracts any error or warnings messages, the seeds associated
 with any error or warning messages, and any analysis results that were stored in the

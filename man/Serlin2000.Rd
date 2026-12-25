@@ -21,6 +21,11 @@ of .01 when \code{alpha = .05} would test the robustness window .04-.06)}
 \item{CI}{confidence interval for \code{alpha} as a proportion. Default of 0.95
 indicates a 95\% interval}
 }
+\value{
+returns a \code{data.frame} with the critical values \code{CV1} and \code{CV2}. If
+  \code{p} is supplied there is one row per element, which also contains the test statistic,
+  its p-value, and whether the rate is considered robust
+}
 \description{
 Hypothesis test to determine whether an observed empirical detection rate,
 coupled with a given robustness interval, statistically differs from the

@@ -73,6 +73,10 @@ This is useful in output like \code{\link{runArraySimulation}} which contains al
 the simulation information as \code{.rds} files that should be carried over into the
 new files. Only applicable when input files are of class \code{'SimDesign'}}
 }
+\value{
+a \code{tibble} with the design conditions and the new summary statistics. If the
+  \code{summarise} function returns a list then these are stored in the list-column \code{SUMMARISE}
+}
 \description{
 When \code{runSimulation()} uses the option \code{save_results = TRUE}
 the R replication results from the Generate-Analyse functions are

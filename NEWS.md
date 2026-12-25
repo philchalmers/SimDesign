@@ -215,7 +215,7 @@
 ## Changes in SimDesign 2.21
 
 - `createDesign()` gains a `fully.crossed = TRUE` argument. When disabled (`FALSE`) will create a 
-  column-binded object instead of a fully crossed experimental design
+  column-bound object instead of a fully crossed experimental design
 
 - `verbose` flags now check for interactivity instead of simple logical. Provides less verbose
   output when compiled in, for instance, markdown files
@@ -225,7 +225,7 @@
 
 - `Attach(..., Rstudio_flags = TRUE)` now copies the output to the 
   clipboard for easier insertion into existing code. Only performed 
-  in interative sessions
+  in interactive sessions
 
 - Added `not_parallel` argument to `runSimulation()` to avoid using 
   parallel processing for specific row conditions. Also works within 

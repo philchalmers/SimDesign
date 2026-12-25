@@ -12,7 +12,7 @@ passed to \code{rfun}}
 
 \item{rfun}{a function to generate random values. Function can return
 a numeric/integer vector or matrix, and additional arguments
-requred for this function are passed through the argument \code{...}}
+required for this function are passed through the argument \code{...}}
 
 \item{range}{a numeric vector of length two, where the first element
 indicates the lower bound and the second the upper bound. When values are
@@ -48,7 +48,7 @@ until the number of values within the specified bound are obtained.
 In situations where it is unlikely for the bounds to be located
 (e.g., sampling from a standard normal distribution where all values are
 within [-10,-6]) then the sampling scheme will throw an error if too many
-re-sampling executions are required (default will stop if more that 100
+re-sampling executions are required (default will stop if more than 100
 calls to \code{rfun} are required).
 }
 \examples{

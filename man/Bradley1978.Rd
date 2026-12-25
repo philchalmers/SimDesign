@@ -26,7 +26,7 @@ Bradley1978(
 
   If this input is missing, the interval criteria will be printed to the console}
 
-\item{alpha}{Type I error rate to evaluated (default is .05)}
+\item{alpha}{Type I error rate to evaluate (default is .05)}
 
 \item{type}{character vector indicating the type of interval classification to use.
 Default is 'liberal', however can be 'stringent' to use Bradley's more
@@ -44,6 +44,11 @@ labels according to the desired robustness interval}
 
 \item{unname}{logical; apply \code{\link{unname}} to the results to remove any variable
 names?}
+}
+\value{
+if \code{rate} is missing, a named vector with the lower and upper bounds of the
+  interval. Otherwise, a vector with one element per \code{rate}, containing the matching
+  \code{out.labels} or, when \code{out.logical = TRUE}, logical values
 }
 \description{
 Robustness interval criteria for empirical detection rate estimates and

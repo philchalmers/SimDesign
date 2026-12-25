@@ -23,6 +23,8 @@
 #' @param save_details a list pertaining to information about how and where files were saved
 #'   (see the corresponding list in \code{\link{runSimulation}})
 #'
+#' @return invisibly returns \code{NULL}. Called to remove files
+#'
 #' @seealso \code{\link{runSimulation}}
 #' @references
 #'
@@ -58,6 +60,7 @@ SimClean <- function(..., dirs = NULL, temp = TRUE, results = FALSE,
     out_rootdir <- save_details$out_rootdir
     if(!is.null(out_rootdir)){
         gtw <- getwd()
+        on.exit(setwd(gtw))
         setwd(out_rootdir)
     }
     save_results_dirname <- save_details$save_results_dirname
@@ -82,6 +85,5 @@ SimClean <- function(..., dirs = NULL, temp = TRUE, results = FALSE,
         file.remove(fs[grepl('SIMDESIGN-TEMPROWS_', fs)])
         file.remove(fs[grepl('SIMSOLVE-TEMPFILE_', fs)])
     }
-    if(!is.null(out_rootdir)) setwd(gtw)
     invisible(NULL)
 }

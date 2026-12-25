@@ -48,6 +48,11 @@ when more than one CI estimate is investigated at once}
 \item{unname}{logical; apply \code{\link{unname}} to the results to remove any variable
 names?}
 }
+\value{
+a vector of empirical coverage rates, one per pair of columns in \code{CIs} (two per pair
+  when \code{tails = TRUE}). If \code{CI_width = TRUE} these are the average widths of the
+  intervals instead
+}
 \description{
 Computes the detection rate for determining empirical coverage rates given a set of estimated
 confidence intervals. Note that using \code{1 - ECR(CIs, parameter)} will provide the empirical

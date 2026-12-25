@@ -81,6 +81,11 @@
 #'
 #' @importFrom e1071 skewness kurtosis
 #'
+#' @return a \code{tibble} with one row per variable (and group) and one column per summary function.
+#'   When several variables are summarised by group, or when \code{discrete = TRUE}, a list-like object
+#'   with one table per variable is returned instead, unless \code{collapse = TRUE}. \code{get_descriptFuns()}
+#'   returns the default list of summary functions
+#'
 #' @export
 #'
 #' @seealso \code{\link[dplyr]{summarise}}, \code{\link[dplyr]{group_by}},

@@ -62,6 +62,9 @@
 #'
 #' @param append logical; append the design conditions when extracting error/warning messages?
 #'
+#' @return the requested information, where the type of object depends on \code{what} (e.g., a
+#'   \code{tibble} for \code{'design'}). \code{NULL} is returned if the information was not stored
+#'
 #' @export
 #'
 #' @seealso \code{\link{SimErrors}}, \code{\link{SimWarnings}}

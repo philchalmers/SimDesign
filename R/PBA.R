@@ -72,6 +72,11 @@
 #' @param verbose logical; should the iterations and estimate be printed to the
 #'   console?
 #'
+#' @return an object of class \code{'PBA'}, which is a list containing the estimated \code{root},
+#'   the number of iterations (\code{iter}), whether the search terminated before \code{maxiter}
+#'   (\code{terminated_early}), and the history of the estimates. If
+#'   \code{check.interval.only = TRUE} a single logical value is returned instead
+#'
 #' @references
 #'
 #' Horstein, M. (1963). Sequential transmission using noiseless feedback.
@@ -413,6 +418,7 @@ print.PBA <- function(x, ...)
     if(x$integer && !is.null(x$tab))
         out$tab <- x$tab
     print(out, ...)
+    invisible(x)
 }
 
 #' @rdname PBA

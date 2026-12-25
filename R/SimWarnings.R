@@ -12,6 +12,9 @@
 #'   This argument is passed to \code{\link{SimExtract}}. Set to \code{FALSE} to report
 #'   every distinct message
 #'
+#' @return a \code{data.frame} with the design conditions and the frequency of each warning message.
+#'   If there were no warnings an empty \code{tibble} is returned
+#'
 #' @references
 #'
 #' Chalmers, R. P., & Adkins, M. C.  (2020). Writing Effective and Reliable Monte Carlo Simulations

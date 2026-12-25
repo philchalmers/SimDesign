@@ -7,6 +7,8 @@
 #' @param event Character string indicating the notification trigger ("condition" or "complete")
 #' @param event_data List containing context information for the notification
 #'
+#' @return depends on the method. Called to send the notification
+#'
 #' @keywords internal
 notify <- function(notifier, event, event_data) {
     UseMethod("notify")
@@ -196,7 +198,7 @@ notify.PushbulletNotifier <- function(notifier, event, event_data) {
 #' Requires a valid Telegram bot token and chat ID.
 #'
 #' To use send notifications over Telegram with \code{httr} in \code{SimDesign},
-#' install \code{httr}, set set up a Telegram bot, and obtain a bot token and chat ID.
+#' install \code{httr}, set up a Telegram bot, and obtain a bot token and chat ID.
 #' For more information, see the \href{https://core.telegram.org/bots}{Telegram Bots API}.
 #' Then use the \code{new_TelegramNotifier()} function to create a \code{TelegramNotifier}
 #' object and pass it to the \code{notifier} argument in \code{runSimulation()}.

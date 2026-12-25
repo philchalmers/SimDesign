@@ -40,6 +40,11 @@ Length must be equal to the number of rows in \code{design}}
 
 \item{...}{does nothing}
 }
+\value{
+if \code{iseed} is not supplied, an integer vector with one seed per row in \code{design}.
+  Otherwise, a list of L'Ecuyer-CMRG \code{.Random.seed} states with one element per row, or a list
+  of length one if \code{arrayID} is supplied
+}
 \description{
 Generate seeds to be passed to \code{runSimulation}'s \code{seed} input. Values
 are sampled from 1 to 2147483647, or are generated using L'Ecuyer-CMRG's (2002)

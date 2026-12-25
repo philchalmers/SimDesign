@@ -30,6 +30,9 @@ saved when passing \code{save_seeds = TRUE}?}
 \item{save_details}{a list pertaining to information about how and where files were saved
 (see the corresponding list in \code{\link{runSimulation}})}
 }
+\value{
+invisibly returns \code{NULL}. Called to remove files
+}
 \description{
 This function is mainly used in pilot studies where results and datasets have been temporarily saved
 by \code{\link{runSimulation}} but should be removed before beginning the full

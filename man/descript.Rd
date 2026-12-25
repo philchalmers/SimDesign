@@ -71,6 +71,12 @@ Default is \code{FALSE}}
 \item{drop.miss}{logical; if no missing values in the dataset should the element
 \code{'miss'} be removed from the \code{fun} list?}
 }
+\value{
+a \code{tibble} with one row per variable (and group) and one column per summary function.
+  When several variables are summarised by group, or when \code{discrete = TRUE}, a list-like object
+  with one table per variable is returned instead, unless \code{collapse = TRUE}. \code{get_descriptFuns()}
+  returns the default list of summary functions
+}
 \description{
 Function returns univariate data summaries for each variable supplied. For presentation
 purposes, discrete and continuous variables are treated separately, the former of which

@@ -18,6 +18,11 @@ returned errors?}
 This argument is passed to \code{\link{SimExtract}}. Set to \code{FALSE} to report
 every distinct message}
 }
+\value{
+a \code{data.frame} with the design conditions and the frequency of each error message or,
+  when \code{seeds = TRUE}, a \code{tibble} with the design conditions and a list-column \code{SEEDS}.
+  If there were no errors an empty \code{tibble} is returned
+}
 \description{
 Extractor function in situations where \code{\link{runSimulation}} returned a simulation
 with detected \code{ERRORS}.

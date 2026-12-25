@@ -17,6 +17,9 @@ rint(n, min, max, replace = TRUE, prob = NULL)
 
 \item{prob}{a vector of probability weights for obtaining the elements of the vector being sampled}
 }
+\value{
+an integer vector of length \code{n}
+}
 \description{
 Efficiently generate positive and negative integer values with (default) or without replacement.
 This function is mainly a wrapper to the \code{\link{sample.int}} function (which itself is much

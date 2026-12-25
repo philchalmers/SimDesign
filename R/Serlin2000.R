@@ -21,6 +21,10 @@
 #' @param CI confidence interval for \code{alpha} as a proportion. Default of 0.95
 #'   indicates a 95\% interval
 #'
+#' @return returns a \code{data.frame} with the critical values \code{CV1} and \code{CV2}. If
+#'   \code{p} is supplied there is one row per element, which also contains the test statistic,
+#'   its p-value, and whether the rate is considered robust
+#'
 #' @references
 #'
 #' Chalmers, R. P., & Adkins, M. C.  (2020). Writing Effective and Reliable Monte Carlo Simulations

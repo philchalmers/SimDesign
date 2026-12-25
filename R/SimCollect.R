@@ -508,7 +508,7 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
     attr(out, 'extra_info') <- extra_info1
     attr(out, "design_names") <- attr(readin[[1L]], "design_names")
     if(!is.null(filename)){
-        message(sprintf('Writing combinded file from %i simulations to \"%s\"',
+        message(sprintf('Writing combined file from %i simulations to \"%s\"',
                         length(filenames), filename))
         saveRDS(out, filename)
     }

@@ -829,7 +829,8 @@ MSRSE <- function(SE, SD, percent = FALSE, unname = FALSE){
 #'   names?
 #'
 #' @return returns a \code{vector} or \code{matrix} depending on the inputs and whether
-#'   \code{as.vector} was used
+#'   \code{as.vector} was used. If \code{est} is a list then a list of the same length is returned,
+#'   where each element is compared to \code{pop}
 #'
 #' @aliases RD
 #'
@@ -862,12 +863,13 @@ MSRSE <- function(SE, SD, percent = FALSE, unname = FALSE){
 #' (rds <- RD(est2, pop))
 #' summary(rds)
 #'
+#' # list of matrices
+#' RD(list(est2, est2 + .1), pop)
+#'
 #'
 RD <- function(est, pop, as.vector = TRUE, unname = FALSE){
     if(isList(est)){
-        return(unwind_apply_wind.list(
-            lst=est, mat=pop, fun=RD,
-            as.vector=as.vector, unname=unname))
+        return(lapply(est, RD, pop=pop, as.vector=as.vector, unname=unname))
     }
     if(is.matrix(est)){
         slv <- try(solve(pop), TRUE)
@@ -897,6 +899,8 @@ RD <- function(est, pop, as.vector = TRUE, unname = FALSE){
 #'
 #' @param unname logical; apply \code{\link{unname}} to the results to remove any variable
 #'   names?
+#'
+#' @return a vector of empirical detection rates, one per column in \code{p}
 #'
 #' @aliases EDR ERR
 #'
@@ -988,6 +992,10 @@ ERR <- EDR
 #'
 #' @param unname logical; apply \code{\link{unname}} to the results to remove any variable
 #'   names?
+#'
+#' @return a vector of empirical coverage rates, one per pair of columns in \code{CIs} (two per pair
+#'   when \code{tails = TRUE}). If \code{CI_width = TRUE} these are the average widths of the
+#'   intervals instead
 #'
 #' @aliases ECR
 #'
@@ -1111,6 +1119,9 @@ ECR <- function(CIs, parameter, tails = FALSE, CI_width = FALSE,
 #'
 #' @param unname logical; apply \code{\link{unname}} to the results to remove any variable
 #'   names?
+#'
+#' @return a single congruence coefficient or, if more than two variables are supplied, a symmetric matrix
+#'   containing the coefficients of all pairs
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #'

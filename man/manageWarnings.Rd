@@ -69,7 +69,7 @@ that the developer's code depends upon throw new warnings in the future as the
 code developer will be less likely to become aware of these newly implemented warnings.
 
 On the other extreme, where all warning messages are turned into errors
-using \code{options(warn=2)}, innocuous warning messages can and will be (unwantingly)
+using \code{options(warn=2)}, innocuous warning messages can and will be (unintentionally)
 raised to an error. This negatively affects the logical workflow of the
 developer's functions, where more error messages must now be manually managed
 (e.g., via \code{\link{tryCatch}}), including the known to be innocuous

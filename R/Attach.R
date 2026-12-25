@@ -41,6 +41,9 @@
 #'   clipboard using \code{clipr}? Makes it easier to paste into existing code. Only
 #'   clipped in interactive mode
 #'
+#' @return invisibly returns \code{NULL}. Called to create the objects in the environment from
+#'   which the function was called or, when \code{RStudio_flags = TRUE}, to print the RStudio flags
+#'
 #' @seealso \code{\link{runSimulation}}, \code{\link{Generate}}
 #' @references
 #'

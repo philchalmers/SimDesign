@@ -177,6 +177,9 @@ myundebug <- function(fun) if(isdebugged(fun)) undebug(fun)
 #'
 #' @param attr.name attribute name to use when \code{keep = TRUE}
 #'
+#' @return the result of the evaluated expression. If \code{keep = TRUE} this includes an attribute
+#'   with the suppressed output
+#'
 #' @seealso \code{\link{manageWarnings}}
 #'
 #' @export
@@ -258,6 +261,8 @@ capture_quietly <- function(..., cat=TRUE){
 #'
 #' @param error.on.duplicate logical; if the same object name appears in the returning object
 #'   should an error be thrown? Default is \code{TRUE}
+#'
+#' @return a named vector or list, as in \code{\link{c}}
 #'
 #' @export
 #'
@@ -732,6 +737,9 @@ clip_names <- function(vec, maxchar = 150L){
 #' @param unname logical; apply \code{\link{unname}} to the results to remove any variable
 #'   names?
 #'
+#' @return a vector with one element per column in \code{x}, containing the variances
+#'   (\code{colVars()}) or standard deviations (\code{colSDs()})
+#'
 #' @seealso \code{\link{colMeans}}
 #'
 #' @export
@@ -851,6 +859,10 @@ valid_results <- function(x)
 #'   but for simulations with 100 * 2 = 200 replications this is more
 #'   likely to be sub-optimal).
 #'   Length must be equal to the number of rows in \code{design}
+#'
+#' @return if \code{iseed} is not supplied, an integer vector with one seed per row in \code{design}.
+#'   Otherwise, a list of L'Ecuyer-CMRG \code{.Random.seed} states with one element per row, or a list
+#'   of length one if \code{arrayID} is supplied
 #'
 #' @export
 #'
@@ -978,6 +990,9 @@ genSeeds <- function(design = 1L, iseed = NULL, arrayID = NULL, old.seeds = NULL
 #'   supported values)
 #'
 #' @param sround function used to round last seconds computation
+#'
+#' @return a single numeric value in the unit given by \code{output}, or a character string if
+#'   \code{output = 'SBATCH'}
 #'
 #' @export
 #'

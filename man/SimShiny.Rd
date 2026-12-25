@@ -18,6 +18,10 @@ SimShiny(filename = NULL, dir = getwd(), design, ...)
 \code{design} object is not used directly, and instead provides options to be
 selected in the GUI}
 }
+\value{
+invisibly returns \code{NULL}. Called to print the code for the application to the console,
+  or to write it to \code{filename}
+}
 \description{
 This function generates suitable stand-alone code from the \code{shiny} package to create simple
 web-interfaces for performing single condition Monte Carlo simulations. The template
