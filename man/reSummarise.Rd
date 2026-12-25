@@ -44,7 +44,11 @@ located within \code{dir} will be used}
 
   Alternatively, if \code{store_results = TRUE} in the \code{runSimulation()} execution then
   the final SimDesign object may be passed, where the generate-analyse information will be
-  extracted from the object instead}
+  extracted from the object instead
+
+  A single \code{tibble} with the results of several design conditions, as returned by
+  \code{\link{runSimulation}} without a \code{summarise} function, requires the \code{Design}
+  input as well}
 
 \item{Design}{(optional) if \code{results} input used, and design condition information
 important in the summarise step, then the original \code{design} object from

@@ -23,6 +23,12 @@
   `control = list(replication_streams = FALSE)` for the previous behaviour
   (suggested in #101)
 
+- `reSummarise()` now gives correct summaries for objects from `runSimulation()`
+  whose design rows have different numbers of replications (e.g.,
+  `replications = c(500, 1000)`). Previously the stored results were divided over the
+  design rows using the number of replications in the first row. Fatally
+  terminated rows are now returned with `NA`s
+
 - Replications evaluated on a cluster are now load balanced: they are sent to the
   cores in small chunks, and a core that finishes early receives more of them.
   This is faster when replications differ in how long they take, also when the

@@ -35,6 +35,10 @@
 #'   the final SimDesign object may be passed, where the generate-analyse information will be
 #'   extracted from the object instead
 #'
+#'   A single \code{tibble} with the results of several design conditions, as returned by
+#'   \code{\link{runSimulation}} without a \code{summarise} function, requires the \code{Design}
+#'   input as well
+#'
 #' @param Design (optional) if \code{results} input used, and design condition information
 #'   important in the summarise step, then the original \code{design} object from
 #'   \code{\link{runSimulation}} should be included
@@ -164,15 +168,20 @@ reSummarise <- function(summarise, dir = NULL, files = NULL, results = NULL, Des
             if(is.null(Design))
                 Design <- SimExtract(obj, 'Design')
             results <- SimExtract(obj, 'results')
+            # rows can differ in their number of replications. Fatally terminated rows have none
+            reps <- obj$REPLICATIONS
+            reps[is.na(reps)] <- 0L
+            design_row <- rep(seq_along(reps), times=reps)
+        } else if(is.data.frame(results) || is.matrix(results)){
+            results <- dplyr::as_tibble(results)
+            if(is.null(Design)) results <- list(results)
+            else design_row <- find_design_row(results, Design)
         }
         if(is(results, 'tbl')){
             results <- results[,!(colnames(results) %in% colnames(Design))]
             tmp <- vector('list', nrow(Design))
-            reps <- obj$REPLICATIONS[1L]
-            for(i in 1L:length(tmp)){
-                pick <- 1:reps + (i-1)*reps
-                tmp[[i]] <- results[pick, ]
-            }
+            for(i in 1L:length(tmp))
+                tmp[[i]] <- results[design_row == i, ]
             results <- tmp
         }
         files <- 1L:length(results)
@@ -194,6 +203,8 @@ reSummarise <- function(summarise, dir = NULL, files = NULL, results = NULL, Des
     stopifnot(nargs %in% 1:3)
 
     for(i in 1L:length(files)){
+        # nothing to summarise when the row was fatally terminated
+        if(!read_files && is.data.frame(results[[i]]) && !nrow(results[[i]])) next
         if(read_files){
             inp <- SimRead(files[i])
             if(is(inp, 'SimDesign')){
@@ -262,6 +273,12 @@ reSummarise <- function(summarise, dir = NULL, files = NULL, results = NULL, Des
         }
     }
     is_list <- FALSE
+    empty <- vapply(res, is.null, logical(1L))
+    if(any(empty) && !all(empty)){
+        placeholder <- res[[which(!empty)[1L]]]
+        placeholder[] <- NA
+        res[empty] <- list(placeholder)
+    }
     new_sum <- if(!is.list(res[[1]])){
         do.call(rbind, res)
     } else {
@@ -286,4 +303,24 @@ reSummarise <- function(summarise, dir = NULL, files = NULL, results = NULL, Des
         }
     }
     dplyr::as_tibble(res)
+}
+
+# Which row of Design each replication belongs to, when only the results are available
+find_design_row <- function(results, Design)
+{
+    shared <- intersect(colnames(Design), colnames(results))
+    if(!length(shared) && nrow(Design) == 1L) return(rep(1L, nrow(results)))
+    key <- function(x) do.call(paste, c(lapply(as.list(x)[shared], function(col)
+        if(is.list(col)) vapply(col, function(y) paste(deparse(y), collapse=''), character(1L))
+        else as.character(col)), sep='\r'))
+    if(length(shared)){
+        observed <- key(results)
+        expected <- key(Design)
+        ret <- match(observed, expected)
+        if(!anyDuplicated(expected) && !anyNA(ret)) return(ret)
+        # Design was modified, but has the same number of rows
+        runs <- rle(observed)$lengths
+        if(length(runs) == nrow(Design)) return(rep(seq_along(runs), times=runs))
+    }
+    stop('The rows in results could not be matched to the rows in Design', call.=FALSE)
 }
