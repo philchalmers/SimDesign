@@ -11,6 +11,18 @@
   `control = list(replication_streams = FALSE)` for the previous behaviour
   (suggested in #101)
 
+- Replications evaluated on a cluster are now load balanced: they are sent to the
+  cores in small chunks, and a core that finishes early receives more of them.
+  This is faster when replications differ in how long they take, also when the
+  progress bar is shown, and leaves the results unchanged. Use
+  `control = list(load_balance = FALSE)` to turn this off, or `TRUE` to also
+  balance `parallel = 'future'` (suggested in #101)
+
+- `max_time` now also stops the replications that run on a cluster. The time
+  limit was previously extended by however long the R session had been open
+  before the workers were started, so in practice it was often never reached
+  (reported in #101)
+
 ## Changes in SimDesign 2.29
 
 - `runSimulation()` can resume from the temporary file when the first design

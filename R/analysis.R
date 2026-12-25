@@ -8,10 +8,13 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
                      include_replication_index, packages, useFuture, multirow,
                      allow_gen_errors, max_time.start, max_time, max_RAM, store_Random.seeds, useGenerate,
                      useAnalyseHandler, save_results_filename = NULL, arrayID = NULL,
-                     replication_streams = TRUE)
+                     replication_streams = TRUE, load_balance = FALSE)
 {
     # This defines the work-flow for the Monte Carlo simulation given the condition (row in Design)
     #  and number of replications desired
+
+    # from proc.time() to the system clock, which the workers share (see mainsim_maxtime())
+    max_time.start <- as.numeric(Sys.time()) - unname(proc.time()[3L] - max_time.start)
 
     # One random stream per replication, so that results do not depend on where each
     # replication is evaluated. The session's own RNG state is put back on exit
@@ -90,7 +93,8 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
                                     allow_na=allow_na, allow_nan=allow_nan, use_try=use_try,
                                     allow_gen_errors=allow_gen_errors,
                                     max_time.start=max_time.start, max_time=max_time,
-                                    .cl=cl, .useFuture=useFuture, .progress=progress),
+                                    .cl=cl, .useFuture=useFuture, .progress=progress,
+                                    .load_balance=load_balance),
                    silent=TRUE)
     if(is.finite(max_time)){
         # replications interrupted part way by R.utils::withTimeout() return NULL

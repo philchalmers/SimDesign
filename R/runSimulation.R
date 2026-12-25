@@ -490,11 +490,23 @@
 #'       that too many warnings messages raised during the simulation implementation could cause
 #'       RAM related issues.}
 #'
+#'      \item{\code{load_balance}}{logical; send the replications to the cores in small chunks, where
+#'       a core receives its next chunk whenever it has finished one? This keeps all cores
+#'       busy when some replications take longer than others, and
+#'       does not affect the results, as each replication has its own random number stream (see
+#'       \code{replication_streams}, without which the replications are not balanced).
+#'
+#'       Default is \code{TRUE} when using a cluster and \code{FALSE} when
+#'       \code{parallel = 'future'}, because some \code{future} plans have a high
+#'       cost per chunk (e.g., submitting a job to a scheduler). Has no effect when \code{cl} was
+#'       created by \code{mirai::make_cluster()}, which hands out its work in
+#'       turn; use \code{parallel = TRUE} without \code{cl} instead}
+#'
 #'      \item{\code{replication_streams}}{logical (default is \code{TRUE}); give every
 #'       replication its own L'Ecuyer-CMRG random number stream, derived from the \code{seed} of
 #'       the respective \code{design} row? When \code{TRUE} the same \code{seed} gives the same results whether the replications are
-#'       evaluated on a single core, on any number of cores (including when load balancing via
-#'       \code{pbapply::pboptions(use_lb = TRUE)}), with \code{parallel = 'future'},
+#'       evaluated on a single core, on any number of cores (including with
+#'       \code{load_balance}), with \code{parallel = 'future'},
 #'       or by \code{\link{runArraySimulation}} with
 #'       \code{seed = genSeeds(design, iseed = iseed)}. The random numbers used in the
 #'       \code{prepare} and \code{summarise} functions, and in the bootstrap, are covered as well.
@@ -1395,9 +1407,14 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     #### cluster
     # (the calling environments are located relative to this function)
     export_funs <- parent_env_fun(control$global_fun_level)
+    load_balance <- if(is.null(control$load_balance)) !useFuture && !SimSolveRun
+        else control$load_balance
     if(parallel && !useFuture){
         if(is.null(cl)){
-            if(control$use_mirai){
+            if(control$use_mirai && load_balance && control$replication_streams){
+                cl <- balanced_daemons(ncores)
+                on.exit(stop_daemons(cl), add = TRUE)
+            } else if(control$use_mirai){
                 cl <- mirai::make_cluster(ncores)
                 on.exit(mirai::stop_cluster(cl), add = TRUE)
             } else {
@@ -1405,7 +1422,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                 on.exit(parallel::stopCluster(cl), add = TRUE)
             }
         }
-        parallel::clusterExport(cl=cl, export_funs, envir = parent.frame(1L))
+        export_to_workers(cl, export_funs, envir=parent.frame(1L))
         export_function_lists(cl, GENERATE_FUNCTIONS=GENERATE_FUNCTIONS,
                               ANALYSE_FUNCTIONS=ANALYSE_FUNCTIONS,
                               TRY_ALL_ANALYSE=TRY_ALL_ANALYSE, prepare=prepare)
@@ -1475,7 +1492,8 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                  packages=packages, export_funs=export_funs,
                  progress=progress, use_try=use_try,
                  allow_gen_errors=!SimSolveRun, logging=control$logging,
-                 replication_streams=control$replication_streams)
+                 replication_streams=control$replication_streams,
+                 load_balance=load_balance)
     rows <- run_rows(analyse_row, design=design, rows=start:end, Result_list=Result_list,
                      replications=replications, summarise=summarise,
                      fixed_objects=fixed_objects, was_tibble=was_tibble,

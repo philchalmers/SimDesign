@@ -26,6 +26,9 @@ check_control <- function(control, save_details, replications, verbose)
     if(is.null(control$replication_streams)) control$replication_streams <- TRUE
     stopifnot("control$replication_streams must be TRUE or FALSE"=
                   isTRUE(control$replication_streams) || isFALSE(control$replication_streams))
+    stopifnot("control$load_balance must be TRUE or FALSE"=
+                  is.null(control$load_balance) || isTRUE(control$load_balance) ||
+                  isFALSE(control$load_balance))
     if(all(replications < 3L)){
         if(verbose)
             message('save, stop_on_fatal, and print_RAM flags disabled for testing purposes')
@@ -211,11 +214,11 @@ export_function_lists <- function(cl, GENERATE_FUNCTIONS, ANALYSE_FUNCTIONS,
                                   TRY_ALL_ANALYSE, prepare)
 {
     if(!is.null(GENERATE_FUNCTIONS))
-        parallel::clusterExport(cl=cl, "GENERATE_FUNCTIONS", envir = environment())
-    parallel::clusterExport(cl=cl, "ANALYSE_FUNCTIONS", envir = environment())
-    parallel::clusterExport(cl=cl, "TRY_ALL_ANALYSE", envir = environment())
+        export_to_workers(cl, "GENERATE_FUNCTIONS", envir=environment())
+    export_to_workers(cl, "ANALYSE_FUNCTIONS", envir=environment())
+    export_to_workers(cl, "TRY_ALL_ANALYSE", envir=environment())
     if(!is.null(prepare))
-        parallel::clusterExport(cl=cl, "prepare", envir = environment())
+        export_to_workers(cl, "prepare", envir=environment())
     invisible(NULL)
 }
 
@@ -224,6 +227,11 @@ check_worker_packages <- function(packages, cl, parallel, useFuture)
 {
     tmp <- packages[packages != 'SimDesign']
     if(!length(tmp)) tmp <- 'stats'
+    if(is(cl, 'SimDesign_daemons')){
+        # on this machine, and so with the package versions of this session
+        on_every_daemon(cl, load_packages, packages=packages)
+        return(invisible(NULL))
+    }
     if(!useFuture){
         if(parallel){
             parallel::parSapply(cl, 1L:(length(cl)*2),

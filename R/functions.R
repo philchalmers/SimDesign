@@ -445,9 +445,10 @@ mainsim <- function(index, condition, condition.row, generate, analyse, fixed_ob
     }
 }
 
+# max_time.start is in seconds on the system clock, as proc.time() is relative to the start of
+# each R process and so differs between this session and the workers
 mainsim_maxtime <- function(max_time, max_time.start, ...){
-    st <- proc.time()['elapsed']
-    time_left <- max_time - (st - max_time.start)
+    time_left <- max_time - (as.numeric(Sys.time()) - max_time.start)
     if(time_left <= 0){
         out <- NA
         class(out) <- 'timed_out'

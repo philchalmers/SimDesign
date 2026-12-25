@@ -561,11 +561,23 @@ in the simulation}
       that too many warnings messages raised during the simulation implementation could cause
       RAM related issues.}
 
+     \item{\code{load_balance}}{logical; send the replications to the cores in small chunks, where
+      a core receives its next chunk whenever it has finished one? This keeps all cores
+      busy when some replications take longer than others, and
+      does not affect the results, as each replication has its own random number stream (see
+      \code{replication_streams}, without which the replications are not balanced).
+
+      Default is \code{TRUE} when using a cluster and \code{FALSE} when
+      \code{parallel = 'future'}, because some \code{future} plans have a high
+      cost per chunk (e.g., submitting a job to a scheduler). Has no effect when \code{cl} was
+      created by \code{mirai::make_cluster()}, which hands out its work in
+      turn; use \code{parallel = TRUE} without \code{cl} instead}
+
      \item{\code{replication_streams}}{logical (default is \code{TRUE}); give every
       replication its own L'Ecuyer-CMRG random number stream, derived from the \code{seed} of
       the respective \code{design} row? When \code{TRUE} the same \code{seed} gives the same results whether the replications are
-      evaluated on a single core, on any number of cores (including when load balancing via
-      \code{pbapply::pboptions(use_lb = TRUE)}), with \code{parallel = 'future'},
+      evaluated on a single core, on any number of cores (including with
+      \code{load_balance}), with \code{parallel = 'future'},
       or by \code{\link{runArraySimulation}} with
       \code{seed = genSeeds(design, iseed = iseed)}. The random numbers used in the
       \code{prepare} and \code{summarise} functions, and in the bootstrap, are covered as well.
