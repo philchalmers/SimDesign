@@ -118,6 +118,54 @@ Of course, all warning and error messages are tallied in the resulting
 object, though now the serious warnings will be tallied as disruptive
 errors instead of warnings that continued normally.
 
+#### Ignoring messages that are known to be harmless
+
+The opposite situation is also common: a function raises a warning that
+is known to be harmless in the simulation, and would only clutter the
+output. The `suppress` argument removes these specific warnings, while
+any other warning is still raised and recorded. For this reason it is
+safer than [`suppressWarnings()`](https://rdrr.io/r/base/warning.html),
+which would also hide problems that you do not know about yet.
+
+``` r
+
+set.seed(2)
+out <- manageWarnings(myfun(), 
+                      warning2error='This warning is serious',
+                      suppress='This warning is no big deal')
+out
+```
+
+    ## [1] 1
+
+Functions that print to the console can be silenced with
+[`quiet()`](http://philchalmers.github.io/SimDesign/reference/quiet.md),
+which leaves warnings and errors untouched. If a function only reports a
+problem by printing a message, then
+[`manageMessages()`](http://philchalmers.github.io/SimDesign/reference/manageMessages.md)
+can turn this message into a warning or an error.
+
+``` r
+
+chatty <- function() {
+    cat('Iteration 1 ... 2 ... 3\n')
+    message('Solution may not be optimal')
+    return(1)
+}
+
+quiet(chatty())
+```
+
+    ## [1] 1
+
+``` r
+
+manageMessages(chatty(), message2error='Solution may not be optimal')
+```
+
+    ## Error:
+    ## ! Solution may not be optimal
+
 ## Error Managing Workflow
 
 ### Define the functions
@@ -187,8 +235,8 @@ print(result)
     ## # A tibble: 3 × 8
     ##       N       bias REPLICATIONS SIM_TIME       SEED COMPLETED    ERRORS WARNINGS
     ##   <dbl>      <dbl>        <dbl> <chr>         <int> <chr>         <int>    <int>
-    ## 1    10  0.0019075          100 0.04s    1140350788 Fri Dec 25 …     44       65
-    ## 2    20  0.0081688          100 0.03s     312928385 Fri Dec 25 …     32       60
+    ## 1    10  0.0019075          100 0.03s    1140350788 Fri Dec 25 …     44       65
+    ## 2    20  0.0081688          100 0.02s     312928385 Fri Dec 25 …     32       60
     ## 3    30 -0.014509           100 0.03s     866248189 Fri Dec 25 …     42       55
 
 What you’ll immediately notice from this output object is that counts of
@@ -253,6 +301,66 @@ be manually halted so that these terminal errors can be attended to
 immediately (e.g., using `Ctrl + c`, or clicking the ‘Stop’ icon in
 Rstudio).
 
+### Conditions that were terminated
+
+The following shows what such a fatal condition looks like. Here the
+analysis can never work when $`N = 30`$.
+
+``` r
+
+Analyse_fatal <- function(condition, dat, fixed_objects) {
+    if(condition$N == 30) stop('Model cannot be estimated')
+    ret <- mean(dat)
+    ret
+}
+
+fatal <- runSimulation(Design, replications = 100, seed = 1:3, verbose=FALSE,
+                       generate=Generate, analyse=Analyse_fatal, summarise=Summarise)
+```
+
+    ## Warning: One or more design rows were fatally terminated. Please inspect/debug
+    ## row(s): 3
+
+``` r
+
+fatal
+```
+
+    ## # A tibble: 3 × 7
+    ##       N      bias FATAL_TERMINATION        REPLICATIONS SIM_TIME  SEED COMPLETED
+    ##   <dbl>     <dbl> <chr>                           <dbl> <chr>    <int> <chr>    
+    ## 1    10 -0.046699 NA                                100 0.01s        1 Fri Dec …
+    ## 2    20  0.021452 NA                                100 0.05s        2 Fri Dec …
+    ## 3    30 NA        Model cannot be estimat…           NA 0.01s        3 Fri Dec …
+
+The column `FATAL_TERMINATION` contains the last error message, and only
+appears when at least one condition was terminated. Once the problem has
+been fixed there is no need to repeat the complete simulation. Evaluate
+the terminated conditions again, and combine these with the conditions
+that were fine.
+
+``` r
+
+Analyse_fixed <- function(condition, dat, fixed_objects) {
+    ret <- mean(dat)
+    ret
+}
+
+fixed <- runSimulation(Design[3, ], replications = 100, seed = 3, verbose=FALSE,
+                       generate=Generate, analyse=Analyse_fixed, summarise=Summarise)
+rbind(subset(fatal, is.na(FATAL_TERMINATION)), fixed)
+```
+
+    ## # A tibble: 3 × 7
+    ##       N       bias FATAL_TERMINATION REPLICATIONS SIM_TIME  SEED COMPLETED      
+    ##   <dbl>      <dbl> <chr>                    <dbl> <chr>    <dbl> <chr>          
+    ## 1    10 -0.046699  NA                         100 0.01s        1 Fri Dec 25 04:…
+    ## 2    20  0.021452  NA                         100 0.05s        2 Fri Dec 25 04:…
+    ## 3    30  0.0066749 NA                         100 0.01s        3 Fri Dec 25 04:…
+
+This is only appropriate if the fix does not change the results of the
+other conditions.
+
 ## What to do?
 
 When errors are raised the first step is to locate and potentially fix
@@ -284,7 +392,7 @@ The `error` flag is used to enter R’s debugger on the first instance of
 an error, while the `-4` indicates that only the 4th row of `design`
 should be evaluated. This is also one instance where changing warning
 messages into error messages (i.e.,
-`runSimulation(..., extra_options = list(warnings_as_errors=TRUE))`) is
+`runSimulation(..., control = list(warnings_as_errors=TRUE))`) is
 particularly useful so that the state that generated a warning can be
 inspected directly. Note that similar arguments can be made for
 explicitly debugging functions in the generate-analyse-summarise chain
@@ -389,3 +497,32 @@ debugger, or somehow the error is harder to find while walking through
 the debug mode). Hence, users must type `Q` to exit the debugger after
 they have better understood the nature of the error message first-hand,
 after which the `load_seed` input should be removed.
+
+### Extracting warning seeds
+
+The seeds of replications that raised a warning are not stored by
+default, as warnings can be very frequent. Request them with
+`store_warning_seeds`, after which they can be extracted with
+[`SimExtract()`](http://philchalmers.github.io/SimDesign/reference/SimExtract.md)
+and passed to `load_seed` in the same way as above.
+
+``` r
+
+result <- runSimulation(Design, replications = 100, 
+                        generate=Generate, analyse=Analyse, summarise=Summarise,
+                        control = list(store_warning_seeds = TRUE))
+wseeds <- SimExtract(result, what = 'warning_seeds')
+
+# column names contain the design row and the warning message
+names(wseeds)
+picked_seed <- wseeds[[1]]
+```
+
+## When are errors a concern for the results?
+
+Each error causes the data to be drawn again, so the results only
+describe data sets for which the analyses worked. This makes little
+difference when errors are rare, but can change the conclusions when
+they are not. The vignette *“Handling non-convergence”* shows an
+example, and describes alternatives to drawing new data. In either case
+report how often errors occurred in each condition.

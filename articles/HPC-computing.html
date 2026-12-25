@@ -650,6 +650,62 @@ instructions.</p>
 <p>Once complete you can now go get a beer, coffee, or whatever else
 tickles your fancy to celebrate as the hard part is over.</p>
 </div>
+<div class="section level3">
+<h3 id="test-the-array-jobs-before-submitting">Test the array jobs before submitting<a class="anchor" aria-label="anchor" href="#test-the-array-jobs-before-submitting"></a>
+</h3>
+<p>Mistakes in the array setup are easier to find on your own computer
+than in the output of 300 jobs. As <code>arrayID</code> is only a number
+the jobs can be imitated with a loop, using fewer rows and replications
+than in the actual study.</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">Design_test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/expandDesign.html">expandDesign</a></span><span class="op">(</span><span class="va">Design</span>, repeat_conditions <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">replications_test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/expandReplications.html">expandReplications</a></span><span class="op">(</span><span class="fl">20</span>, repeat_conditions <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">for</span><span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">Design_test</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/runArraySimulation.html">runArraySimulation</a></span><span class="op">(</span>design<span class="op">=</span><span class="va">Design_test</span>, replications<span class="op">=</span><span class="va">replications_test</span>,</span>
+<span>                       generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>,</span>
+<span>                       summarise<span class="op">=</span><span class="va">Summarise</span>, iseed<span class="op">=</span><span class="fl">1276149341</span>, arrayID<span class="op">=</span><span class="va">i</span>,</span>
+<span>                       dirname<span class="op">=</span><span class="st">'testfiles'</span>, filename<span class="op">=</span><span class="st">'mysim'</span>, verbose<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="st">'testfiles'</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] "mysim-1.rds" "mysim-2.rds" "mysim-3.rds" "mysim-4.rds" "mysim-5.rds"</span></span>
+<span><span class="co">## [6] "mysim-6.rds"</span></span></code></pre>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># all files are from the same computer, so package versions need not be compared</span></span>
+<span><span class="fu"><a href="../reference/SimCollect.html">SimCollect</a></span><span class="op">(</span><span class="st">'testfiles/'</span>, warn_mismatch<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
+<span><span class="co">##       N    mean median REPLICATIONS SIM_TIME COMPLETED               </span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 10.466  9.978<span style="text-decoration: underline;">1</span>           20 0.01s    Fri Dec 25 04:56:05 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  9.986<span style="text-decoration: underline;">7</span> 9.985<span style="text-decoration: underline;">4</span>           20 0.01s    Fri Dec 25 04:56:05 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30  9.980<span style="text-decoration: underline;">3</span> 9.946<span style="text-decoration: underline;">3</span>           20 0.01s    Fri Dec 25 04:56:05 2026</span></span></code></pre>
+<p>After this submit only a few of the jobs, for instance with
+<code>sbatch --array=1-3 simulation.slurm</code>, to verify that R, the
+packages, and the directories are available on the cluster as well. The
+files of these jobs are part of the study, so if everything went well
+continue with <code>sbatch --array=4-300 simulation.slurm</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="how-much-time-to-request">How much time to request?<a class="anchor" aria-label="anchor" href="#how-much-time-to-request"></a>
+</h3>
+<p>Jobs that request less time usually start earlier, though jobs that
+request too little are terminated. The time that a small run takes gives
+a first estimate. <code>SIM_TIME</code> contains the number of seconds
+for each condition, which <code><a href="../reference/timeFormater.html">timeFormater()</a></code> can translate to
+the format that Slurm uses.</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pilot</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications<span class="op">=</span><span class="fl">50</span>, verbose<span class="op">=</span><span class="cn">FALSE</span>, </span>
+<span>                       generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># time for 1 million replications in the slowest condition</span></span>
+<span><span class="va">seconds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">pilot</span><span class="op">$</span><span class="va">SIM_TIME</span><span class="op">)</span> <span class="op">/</span> <span class="fl">50</span> <span class="op">*</span> <span class="fl">1e6</span></span>
+<span><span class="fu"><a href="../reference/timeFormater.html">timeFormater</a></span><span class="op">(</span><span class="va">seconds</span>, input<span class="op">=</span><span class="st">'sec'</span>, output<span class="op">=</span><span class="st">'SBATCH'</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] "0:03:39"</span></span></code></pre>
+<p>Request clearly more than this estimate, for example twice as much,
+as the computers in the cluster may be slower than your own, and because
+the time varies between jobs. If you are unsure, the FAQ section
+describes how to avoid losing results when the time runs out.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="post-evaluation-combine-the-files">Post-evaluation: Combine the files<a class="anchor" aria-label="anchor" href="#post-evaluation-combine-the-files"></a>
@@ -663,7 +719,7 @@ resembles what would have been returned from the canonical
 with <code><a href="../reference/SimCollect.html">SimCollect()</a></code>. All you must do at this point is point
 to the working directory containing the simulation files and use
 <code><a href="../reference/SimCollect.html">SimCollect()</a></code>:</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://philchalmers.github.io/SimDesign/">SimDesign</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># automatically checks whether all saved files are present via SimCheck()</span></span>
@@ -681,7 +737,7 @@ results, and stored <code>results</code> information accordingly. No
 fuss, no mess. Of course, you’ll want to store this object for later use
 as this is the complete collection of the results from the 300 array
 jobs, organized into one neat little (object) package.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># save the aggregated simulation object for subsequent analyses</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">Final</span>, <span class="st">"../final_sim.rds"</span><span class="op">)</span></span></code></pre></div>
 <p>You should now consider moving this <code>"final_sim.rds"</code> off
@@ -715,7 +771,7 @@ module load r
 Rscript --vanilla mySimDesignScript.R</code></pre>
 <p>with the associated <code>.R</code> file containing, in this case,
 nine simulation conditions across the rows in <code>Design</code>.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://philchalmers.github.io/SimDesign/">SimDesign</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">Design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span><span class="op">)</span>,</span>
@@ -753,7 +809,7 @@ distribute more than one row of the <code>Design</code> object to each
 array (<code>multirow=TRUE</code> in the following), otherwise the more
 natural choice is to distribute each row in the <code>Design</code>
 object to each assigned array.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># get array ID</span></span>
 <span><span class="va">arrayID</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/getArrayID.html">getArrayID</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -808,6 +864,34 @@ scancel &lt;jobid&gt;         # cancel a specific job
 scancel -u &lt;username&gt;   # cancel all queued and running jobs for a specific user</code></pre>
 </div>
 <div class="section level3">
+<h3 id="my-design-has-more-rows-than-the-scheduler-allows">My design has more rows than the scheduler allows<a class="anchor" aria-label="anchor" href="#my-design-has-more-rows-than-the-scheduler-allows"></a>
+</h3>
+<p>Schedulers limit the largest number that can be used in
+<code>--array</code>. If the limit is 10,000 while the expanded design
+has 12,000 rows, then submit the first 10,000 as usual. For the
+remaining rows use a second script with
+<code>#SBATCH --array=1-2000</code>, and shift the ID by a constant.</p>
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># arrays 1-2000 evaluate rows 10001-12000</span></span>
+<span><span class="va">arrayID</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/getArrayID.html">getArrayID</a></span><span class="op">(</span>ID.shift <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span></span></code></pre></div>
+<p>As an alternative each job could evaluate more than one row by way of
+the <code>array2row</code> argument.</p>
+</div>
+<div class="section level3">
+<h3 id="my-cluster-does-not-use-slurm">My cluster does not use Slurm<a class="anchor" aria-label="anchor" href="#my-cluster-does-not-use-slurm"></a>
+</h3>
+<p>The function <code><a href="../reference/getArrayID.html">getArrayID()</a></code> reads the environment variable
+that is set by Slurm. For other schedulers pass the array ID to the
+script as an argument, and extract it by its position. For instance, the
+last line for a TORQUE scheduler could be
+<code>Rscript --vanilla mySimDesignScript.R $PBS_ARRAYID</code>, where
+the R script then contains</p>
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># first argument after the name of the script</span></span>
+<span><span class="va">arrayID</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/getArrayID.html">getArrayID</a></span><span class="op">(</span>type <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p>The remaining code does not change.</p>
+</div>
+<div class="section level3">
 <h3 id="my-hpc-cluster-excution-time-is-limited-and-terminates-before-the-simulation-is-complete">My HPC cluster excution time is limited and terminates before the
 simulation is complete<a class="anchor" aria-label="anchor" href="#my-hpc-cluster-excution-time-is-limited-and-terminates-before-the-simulation-is-complete"></a>
 </h3>
@@ -834,7 +918,7 @@ otherwise, you’ll run the risk that the job terminates before the
 successfully completed replications. Setting this to around 90-95% of
 the respective <code>#SBATCH --time=</code> input should, however, be
 sufficient in most cases.</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Return successful results up to the 11 hour mark</span></span>
 <span><span class="fu"><a href="../reference/runArraySimulation.html">runArraySimulation</a></span><span class="op">(</span>design<span class="op">=</span><span class="va">Design300</span>, replications<span class="op">=</span><span class="va">replications</span>,</span>
 <span>                   generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>,</span>
@@ -850,7 +934,7 @@ states).</p>
 <p>Alternatively, the progress of each job can be saved while it is
 running. With the following the results are stored after every 100
 replications, in temporary files that are named after the array ID.</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># save after every 100 replications</span></span>
 <span><span class="fu"><a href="../reference/runArraySimulation.html">runArraySimulation</a></span><span class="op">(</span>design<span class="op">=</span><span class="va">Design300</span>, replications<span class="op">=</span><span class="va">replications</span>,</span>
 <span>                   generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>,</span>
@@ -883,7 +967,7 @@ ultimately resulting in sub-optimal results.</p>
 <p>To start, locate the simulation conditions in the aggregated result
 that do not meet the target replication criteria. This could be obtained
 via inspection of the aggregated results</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Final</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimCollect.html">SimCollect</a></span><span class="op">(</span><span class="st">'mysimfiles/'</span><span class="op">)</span></span>
 <span><span class="va">Final</span></span></code></pre></div>
 <pre><code># A tibble: 3 × 8
@@ -894,7 +978,7 @@ via inspection of the aggregated results</p>
 3    30 10.003  10.007          8000   24.39s    Thu Apr  4 11:51:00 2024</code></pre>
 <p>or via the more informative (and less memory intensive)
 <code>SimCollect(..., check.only=TRUE)</code> flag.</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Missed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimCollect.html">SimCollect</a></span><span class="op">(</span>files<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="op">)</span>, check.only<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">Missed</span></span></code></pre></div>
 <pre><code># A tibble: 4 × 3
@@ -908,20 +992,20 @@ via inspection of the aggregated results</p>
 </h4>
 <p>Next, build a new simulation structure containing only the missing
 information components.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">subDesign</span> <span class="op">&lt;-</span> <span class="va">Design</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">3</span><span class="op">)</span>,<span class="op">]</span></span>
 <span><span class="va">replications_missed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">Missed</span>, select<span class="op">=</span><span class="va">MISSED_REPLICATIONS</span><span class="op">)</span></span></code></pre></div>
 <p>Notice that the <code>Design.ID</code> terms below are associated
 with the problematic conditions in the original <code>Design</code>
 object.</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">subDesign</span>, show.IDs <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
 <span><span class="co">##   Design.ID     N</span></span>
 <span><span class="co">##       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span>         1    10</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">2</span>         3    30</span></span></code></pre>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">replications_missed</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 1000 2000</span></span></code></pre>
 <p>At this point, you can return to the above logic of organizing the
@@ -941,7 +1025,7 @@ the original expanded version using <code><a href="https://rdrr.io/r/base/cbind.
 <code>keep.IDs = TRUE</code> (the default), though telling the scheduler
 to only evaluate these new rows in the <code>#SBATCH --array</code>
 specification.</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rc</span> <span class="op">&lt;-</span> <span class="fl">50</span></span>
 <span><span class="va">Design_left</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/expandDesign.html">expandDesign</a></span><span class="op">(</span><span class="va">subDesign</span>, <span class="va">rc</span><span class="op">)</span> <span class="co"># smaller number of reps per array</span></span>
 <span><span class="va">Design_left</span></span></code></pre></div>
@@ -959,18 +1043,18 @@ specification.</p>
 <span><span class="co">## <span style="color: #BCBCBC;"> 9</span>    10</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">10</span>    10</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 90 more rows</span></span></span></code></pre>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">replications_left</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">replications_missed</span><span class="op">/</span><span class="va">rc</span>, each<span class="op">=</span><span class="va">rc</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">replications_left</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## replications_left</span></span>
 <span><span class="co">## 20 40 </span></span>
 <span><span class="co">## 50 50</span></span></code></pre>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># new total design and replication objects</span></span>
 <span><span class="va">Design_total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">Design300</span>, <span class="va">Design_left</span>, keep.IDs<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">Design_total</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 400</span></span></code></pre>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">Design_total</span>, show.IDs <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 400 × 2</span></span></span>
 <span><span class="co">##    Design.ID     N</span></span>
@@ -986,13 +1070,13 @@ specification.</p>
 <span><span class="co">## <span style="color: #BCBCBC;"> 9</span>         1    10</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">10</span>         1    10</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 390 more rows</span></span></span></code></pre>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">replications_total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">replications</span>, <span class="va">replications_left</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">replications_total</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## replications_total</span></span>
 <span><span class="co">##  20  40 100 </span></span>
 <span><span class="co">##  50  50   1</span></span></code></pre>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># this *must* be the same as the original submission!</span></span>
 <span><span class="va">iseed</span> <span class="op">&lt;-</span> <span class="fl">1276149341</span></span></code></pre></div>
 <p>Again, this approach simply expands the original simulation with 300
@@ -1018,7 +1102,7 @@ new information stored as <code>mysim-301.rds</code> through
 <code>mysim-400.rds</code>. In this example, there will now be a total
 of 400 files that have been saved.</p>
 <p>Once complete, run</p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># See if any missing still</span></span>
 <span><span class="fu"><a href="../reference/SimCollect.html">SimCollect</a></span><span class="op">(</span><span class="st">'mysimfiles'</span>, check.only<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>

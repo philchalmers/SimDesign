@@ -245,9 +245,9 @@ defined objects contain a large amount of code or information.</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
 <span><span class="co">##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               </span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.043         <span style="text-decoration: underline;">1</span>000 0.18s     488<span style="text-decoration: underline;">349</span>520 Fri Dec 25 04:02:42 2026</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.046         <span style="text-decoration: underline;">1</span>000 0.21s     469<span style="text-decoration: underline;">344</span>150 Fri Dec 25 04:02:42 2026</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.053         <span style="text-decoration: underline;">1</span>000 0.18s    <span style="text-decoration: underline;">1</span>550<span style="text-decoration: underline;">099</span>436 Fri Dec 25 04:02:42 2026</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.043         <span style="text-decoration: underline;">1</span>000 0.18s     488<span style="text-decoration: underline;">349</span>520 Fri Dec 25 04:56:02 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.046         <span style="text-decoration: underline;">1</span>000 0.18s     469<span style="text-decoration: underline;">344</span>150 Fri Dec 25 04:56:02 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.053         <span style="text-decoration: underline;">1</span>000 0.13s    <span style="text-decoration: underline;">1</span>550<span style="text-decoration: underline;">099</span>436 Fri Dec 25 04:56:02 2026</span></span></code></pre>
 <p>By placing objects in a list and passing this to
 <code>fixed_objects</code>, the objects are safely exported to all
 relevant functions. Furthermore, running this code in parallel will also
@@ -259,6 +259,139 @@ exported to each core.</p>
 <span>                     parallel <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Again, remember that this is only required for <strong>R objects that
 are NOT user-defined functions or third-party functions</strong>!</p>
+<div class="section level3">
+<h3 id="finding-objects-that-were-not-exported">Finding objects that were not exported<a class="anchor" aria-label="anchor" href="#finding-objects-that-were-not-exported"></a>
+</h3>
+<p>Forgetting to include an object is easy, because the code may work on
+a single core and only fail when it is run in parallel. Passing
+<code>check.globals = TRUE</code> inspects the functions without running
+the simulation, and returns the names of everything that they use but do
+not define.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># SD is taken from the workspace rather than from fixed_objects</span></span>
+<span><span class="va">Generate_global</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">condition</span>, <span class="fu">my_gen_fun</span><span class="op">(</span><span class="va">N</span>, sd<span class="op">=</span><span class="va">SD</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, <span class="va">replications</span>, generate<span class="op">=</span><span class="va">Generate_global</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, </span>
+<span>              summarise<span class="op">=</span><span class="va">Summarise</span>, check.globals<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] "SD"</span></span></code></pre>
+<p>Functions in this list can be ignored as they are exported
+automatically. Everything else, here <code>SD</code>, should be moved to
+<code>fixed_objects</code> or be defined within the function itself.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="objects-that-depend-on-the-condition">Objects that depend on the condition<a class="anchor" aria-label="anchor" href="#objects-that-depend-on-the-condition"></a>
+</h2>
+<p>Sometimes an object is the same for all replications within a
+condition, but differs between the conditions. Creating it in
+<code><a href="../reference/Generate.html">Generate()</a></code> works, though repeats the same calculation in
+every replication. The <code>prepare</code> argument accepts a function
+that is evaluated only once per row in <code>Design</code>, before the
+replications start. It receives the current <code>condition</code> and
+the <code>fixed_objects</code>, and returns the modified
+<code>fixed_objects</code>.</p>
+<p>In the following each condition requires the Cholesky factor of a
+different correlation matrix.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">Design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>nvars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">50</span><span class="op">)</span>,</span>
+<span>                       rho <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2</span>, <span class="fl">.5</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">prepare</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="../reference/Attach.html">Attach</a></span><span class="op">(</span><span class="va">condition</span><span class="op">)</span></span>
+<span>    <span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">rho</span>, <span class="va">nvars</span>, <span class="va">nvars</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">R</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
+<span>    <span class="va">fixed_objects</span><span class="op">$</span><span class="va">cholR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="va">R</span><span class="op">)</span></span>
+<span>    <span class="va">fixed_objects</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">Generate</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="../reference/Attach.html">Attach</a></span><span class="op">(</span><span class="va">condition</span><span class="op">)</span></span>
+<span>    <span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">fixed_objects</span><span class="op">$</span><span class="va">N</span> <span class="op">*</span> <span class="va">nvars</span><span class="op">)</span>, <span class="va">fixed_objects</span><span class="op">$</span><span class="va">N</span><span class="op">)</span></span>
+<span>    <span class="va">dat</span> <span class="op">&lt;-</span> <span class="va">z</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">fixed_objects</span><span class="op">$</span><span class="va">cholR</span></span>
+<span>    <span class="va">dat</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">Analyse</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">dat</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean_r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">r</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/lower.tri.html" class="external-link">lower.tri</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">Summarise</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">results</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bias <span class="op">=</span> <span class="fu"><a href="../reference/bias.html">bias</a></span><span class="op">(</span><span class="va">results</span>, parameter<span class="op">=</span><span class="va">condition</span><span class="op">$</span><span class="va">rho</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications<span class="op">=</span><span class="fl">200</span>, prepare<span class="op">=</span><span class="va">prepare</span>, </span>
+<span>                     fixed_objects<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>N<span class="op">=</span><span class="fl">100</span><span class="op">)</span>, generate<span class="op">=</span><span class="va">Generate</span>, </span>
+<span>                     analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span>, verbose<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">res</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 4 × 7</span></span></span>
+<span><span class="co">##   nvars   rho bias.mean_r REPLICATIONS SIM_TIME       SEED COMPLETED            </span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>     5   0.2 -<span style="color: #BB0000;">0.001</span><span style="color: #BB0000; text-decoration: underline;">534</span><span style="color: #BB0000;">0</span>           200 0.04s    <span style="text-decoration: underline;">1</span>214<span style="text-decoration: underline;">377</span>063 Fri Dec 25 04:56:02 …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    50   0.2  0.000<span style="text-decoration: underline;">686</span>95          200 0.09s    <span style="text-decoration: underline;">1</span>255<span style="text-decoration: underline;">528</span>026 Fri Dec 25 04:56:02 …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>     5   0.5 -<span style="color: #BB0000;">0.002</span><span style="color: #BB0000; text-decoration: underline;">275</span><span style="color: #BB0000;">7</span>           200 0.03s    <span style="text-decoration: underline;">1</span>229<span style="text-decoration: underline;">276</span>239 Fri Dec 25 04:56:02 …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span>    50   0.5 -<span style="color: #BB0000;">0.005</span><span style="color: #BB0000; text-decoration: underline;">353</span><span style="color: #BB0000;">7</span>           200 0.09s     801<span style="text-decoration: underline;">979</span>252 Fri Dec 25 04:56:02 …</span></span></code></pre>
+<p>If the objects take long to create, or were generated randomly, then
+the better option is to create them beforehand, save one file per
+condition, and let <code>prepare()</code> only read the file. The
+objects can then be inspected before the simulation starts, and are the
+same each time that the simulation is run.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">prepare</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">condition</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">'prepared/nvars'</span>, <span class="va">nvars</span>, <span class="st">'_rho'</span>, <span class="va">rho</span>, <span class="st">'.rds'</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">fixed_objects</span><span class="op">$</span><span class="va">cholR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span></span>
+<span>    <span class="va">fixed_objects</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="which-one-to-use">Which one to use?<a class="anchor" aria-label="anchor" href="#which-one-to-use"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="47%">
+<col width="52%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">What is needed</th>
+<th align="left">Where it belongs</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Your own functions</td>
+<td align="left">Define or <code><a href="https://rdrr.io/r/base/source.html" class="external-link">source()</a></code> them before
+<code><a href="../reference/runSimulation.html">runSimulation()</a></code>; nothing else is required</td>
+</tr>
+<tr class="even">
+<td align="left">Functions from other packages</td>
+<td align="left">
+<code><a href="https://rdrr.io/r/base/library.html" class="external-link">library()</a></code>, the <code>packages</code>
+argument, or <code>::</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left">Objects that are the same in all conditions</td>
+<td align="left"><code>fixed_objects</code></td>
+</tr>
+<tr class="even">
+<td align="left">Objects that differ between conditions, but not between
+replications</td>
+<td align="left"><code>prepare</code></td>
+</tr>
+<tr class="odd">
+<td align="left">Single values that vary between conditions</td>
+<td align="left"><code><a href="../reference/createDesign.html">createDesign()</a></code></td>
+</tr>
+<tr class="even">
+<td align="left">Objects that differ in every replication</td>
+<td align="left"><code><a href="../reference/Generate.html">Generate()</a></code></td>
+</tr>
+</tbody>
+</table>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

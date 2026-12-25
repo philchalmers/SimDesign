@@ -108,9 +108,9 @@ computing architecture is not directly available, such as on high
 performance computing (HPC) super computers, or simply by picking
 independent computers and running batches of the simulation code on each
 computer (with the purpose of collapsing later via
-<code><a href="../reference/SimCollect.html">aggregate_simulations()</a></code>), see the vignette
-<em>“Distributing jobs for high-performance computing (HPC)”</em> as
-managing the random number generation will require additional care.</p>
+<code><a href="../reference/SimCollect.html">SimCollect()</a></code>), see the vignette <em>“Distributing jobs for
+high-performance computing (HPC)”</em> as managing the random number
+generation will require additional care.</p>
 <div class="section level3">
 <h3 id="local-parallel-computing">Local parallel computing<a class="anchor" aria-label="anchor" href="#local-parallel-computing"></a>
 </h3>
@@ -148,12 +148,51 @@ thereby expanding the number of available computing cores detected by
 the same <code>seed</code> leads to the same results on a single core,
 on any number of cores, with <code>parallel = "future"</code>, or as an
 array job via <code><a href="../reference/runArraySimulation.html">runArraySimulation()</a></code>.</p>
+<p>For example, the following compares one core with two.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://philchalmers.github.io/SimDesign/">SimDesign</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">Design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">Generate</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">condition</span><span class="op">$</span><span class="va">N</span><span class="op">)</span></span>
+<span>    <span class="va">dat</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">Analyse</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">dat</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span>, median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">Summarise</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">results</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>SD <span class="op">=</span> <span class="fu"><a href="../reference/colVars.html">colSDs</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">one_core</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, verbose<span class="op">=</span><span class="cn">FALSE</span>,</span>
+<span>                          generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span>
+<span><span class="va">two_cores</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, verbose<span class="op">=</span><span class="cn">FALSE</span>,</span>
+<span>                           generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span>,</span>
+<span>                           parallel <span class="op">=</span> <span class="cn">TRUE</span>, ncores <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="../reference/SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">one_core</span><span class="op">)</span>, <span class="fu"><a href="../reference/SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">two_cores</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] TRUE</span></span></code></pre>
+<p>The seeds only control random numbers that are generated by R.
+Software with its own random number generator, such as Stan, needs a
+seed as well. Generating this seed within <code><a href="../reference/Analyse.html">Analyse()</a></code> makes
+these results reproducible too.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">Analyse</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">dat</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">seed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rint.html">rint</a></span><span class="op">(</span><span class="fl">1</span>, min <span class="op">=</span> <span class="fl">1</span>, max <span class="op">=</span> <span class="fl">2147483647</span><span class="op">)</span></span>
+<span>    <span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu">external_software</span><span class="op">(</span><span class="va">dat</span>, seed <span class="op">=</span> <span class="va">seed</span><span class="op">)</span>   <span class="co"># placeholder for the actual function</span></span>
+<span>    <span class="va">...</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 <p>In <code>SimDesign</code> version 2.29 and earlier the streams
 belonged to the cores rather than to the replications, so the results
 for a given <code>seed</code> also depended on the number of cores and
 type of cluster. To reproduce results from these versions use the same
 setup as before and include</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">...</span>, seed <span class="op">=</span> <span class="va">seed</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>replication_streams <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
@@ -165,7 +204,7 @@ busy the replications are sent in small chunks, and a core that has
 finished its chunk receives the next one. As every replication has its
 own random numbers the results do not depend on which core evaluated it.
 Balancing is on by default for clusters, and can be turned off with</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">...</span>, parallel <span class="op">=</span> <span class="cn">TRUE</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>load_balance <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>With <code>parallel = "future"</code> it is off by default, as each
 chunk is a separate future, which is costly for some plans (e.g., when
@@ -175,6 +214,39 @@ computer. Clusters that were created by
 <code><a href="https://mirai.r-lib.org/reference/make_cluster.html" class="external-link">mirai::make_cluster()</a></code> and passed to <code>cl</code> cannot
 be balanced, because they hand out the work in turn, whether or not a
 core is still busy.</p>
+</div>
+<div class="section level4">
+<h4 id="when-is-it-worth-it">When is it worth it?<a class="anchor" aria-label="anchor" href="#when-is-it-worth-it"></a>
+</h4>
+<p>Starting the cores and sending the replications to them takes time,
+typically a few seconds in total. If a condition finishes within seconds
+on a single core then parallel computing will not help, and may even be
+slower. It is most useful when the individual replications are slow, for
+instance when models are estimated iteratively.</p>
+<p>A few settings can make a difference:</p>
+<ul>
+<li>
+<code>ncores</code> sets the number of cores. The default leaves one
+core free, but you may want to leave more if the computer is used for
+other work at the same time.</li>
+<li>
+<code>not_parallel</code> lists the rows in <code>design</code> that
+should be evaluated on a single core. For example,
+<code>runSimulation(..., parallel = TRUE, not_parallel = 1:3)</code>
+could be used when the first three conditions have small samples and are
+quick to evaluate.</li>
+<li>Every core has its own copy of the <code>fixed_objects</code> and of
+the data that is being analysed, so the memory that is required
+increases with the number of cores. If memory runs out use fewer
+cores.</li>
+<li>Some packages use several cores by themselves (e.g.,
+<code>data.table</code>, functions with an argument such as
+<code>cores</code>, and matrix computations when R is linked to a
+multi-threaded library). Combined with <code>parallel = TRUE</code> more
+processes will compete than there are cores, which slows down the
+simulation. Set these to a single core within
+<code><a href="../reference/Analyse.html">Analyse()</a></code>.</li>
+</ul>
 </div>
 </div>
 <div class="section level3">
@@ -209,7 +281,7 @@ additional 6 slave nodes. Information will be collected on the master
 node, which is also where the files and objects will be saved using the
 associated <code>save</code>/<code>filename</code> inputs in
 <code><a href="../reference/runSimulation.html">runSimulation()</a></code>.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">parallel</span><span class="op">)</span></span>
 <span><span class="va">primary</span> <span class="op">&lt;-</span> <span class="st">'192.168.2.1'</span></span>
 <span><span class="va">IPs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>host<span class="op">=</span><span class="va">primary</span>, user<span class="op">=</span><span class="st">'myname'</span>, ncore<span class="op">=</span><span class="fl">8</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>host<span class="op">=</span><span class="st">'192.168.2.2'</span>, user<span class="op">=</span><span class="st">'myname'</span>, ncore<span class="op">=</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
@@ -234,7 +306,7 @@ themselves and the master node in the same files (only 2 IP addresses
 required on each slave). Following this setup, and assuming the user
 name is the same across all nodes, the <code>cl</code> object could
 instead be defined with</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">parallel</span><span class="op">)</span></span>
 <span><span class="va">primary</span> <span class="op">&lt;-</span> <span class="st">'master'</span></span>
 <span><span class="va">IPs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>host<span class="op">=</span><span class="va">primary</span>, ncore<span class="op">=</span><span class="fl">8</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>host<span class="op">=</span><span class="st">'slave'</span>, ncore<span class="op">=</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
@@ -262,7 +334,7 @@ work, the computation plan must be pre-specified via
 <code><a href="https://future.futureverse.org/reference/plan.html" class="external-link">future::plan()</a></code>. For example, to initialize a local
 two-worker parallel processing computational plan one can use the
 follow:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://future.futureverse.org" class="external-link">future</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan</a></span><span class="op">(</span><span class="va">multisession</span>, workers <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span></span>
@@ -278,7 +350,7 @@ and is intended as a wrapper around <code><a href="../reference/runSimulation.ht
 Specifically, wrap the function <code><a href="https://progressr.futureverse.org/reference/with_progress.html" class="external-link">with_progress()</a></code> around
 <code><a href="../reference/runSimulation.html">runSimulation()</a></code> after having specified the type of
 <code>handler()</code> to use, such as via the following.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://progressr.futureverse.org" class="external-link">progressr</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Rstudio style handler (if using RStudio)</span></span>
@@ -295,7 +367,7 @@ Specifically, wrap the function <code><a href="https://progressr.futureverse.org
 <span>                     parallel <span class="op">=</span> <span class="st">'future'</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Finally, when the parallel computations are complete be sure to
 manually reset the computation plan to free any workers via</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan</a></span><span class="op">(</span><span class="va">sequential</span><span class="op">)</span> <span class="co"># release workers</span></span></code></pre></div>
 <p>The benefit of the future framework is that it provides a unified
 distribution framework for parallel (multisession, multicore, cluster)

@@ -172,6 +172,41 @@ tallied in the resulting <code><a href="../reference/runSimulation.html">runSimu
 the serious warnings will be tallied as disruptive errors instead of
 warnings that continued normally.</p>
 </div>
+<div class="section level4">
+<h4 id="ignoring-messages-that-are-known-to-be-harmless">Ignoring messages that are known to be harmless<a class="anchor" aria-label="anchor" href="#ignoring-messages-that-are-known-to-be-harmless"></a>
+</h4>
+<p>The opposite situation is also common: a function raises a warning
+that is known to be harmless in the simulation, and would only clutter
+the output. The <code>suppress</code> argument removes these specific
+warnings, while any other warning is still raised and recorded. For this
+reason it is safer than <code><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings()</a></code>, which would
+also hide problems that you do not know about yet.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/manageWarnings.html">manageWarnings</a></span><span class="op">(</span><span class="fu">myfun</span><span class="op">(</span><span class="op">)</span>, </span>
+<span>                      warning2error<span class="op">=</span><span class="st">'This warning is serious'</span>,</span>
+<span>                      suppress<span class="op">=</span><span class="st">'This warning is no big deal'</span><span class="op">)</span></span>
+<span><span class="va">out</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 1</span></span></code></pre>
+<p>Functions that print to the console can be silenced with
+<code><a href="../reference/quiet.html">quiet()</a></code>, which leaves warnings and errors untouched. If a
+function only reports a problem by printing a message, then
+<code><a href="../reference/manageMessages.html">manageMessages()</a></code> can turn this message into a warning or an
+error.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">chatty</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">'Iteration 1 ... 2 ... 3\n'</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">'Solution may not be optimal'</span><span class="op">)</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/quiet.html">quiet</a></span><span class="op">(</span><span class="fu">chatty</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 1</span></span></code></pre>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/manageMessages.html">manageMessages</a></span><span class="op">(</span><span class="fu">chatty</span><span class="op">(</span><span class="op">)</span>, message2error<span class="op">=</span><span class="st">'Solution may not be optimal'</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
+<span><span class="co">## <span style="color: #BBBB00;">!</span> Solution may not be optimal</span></span></code></pre>
+</div>
 <div class="section level2">
 <h2 id="error-managing-workflow">Error Managing Workflow<a class="anchor" aria-label="anchor" href="#error-managing-workflow"></a>
 </h2>
@@ -179,12 +214,12 @@ warnings that continued normally.</p>
 <h3 id="define-the-functions">Define the functions<a class="anchor" aria-label="anchor" href="#define-the-functions"></a>
 </h3>
 <p>As usual, define the functions of interest.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://philchalmers.github.io/SimDesign/">SimDesign</a></span><span class="op">)</span></span>
 <span><span class="co"># SimFunctions(comments=FALSE)</span></span>
 <span></span>
 <span><span class="va">Design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>,<span class="fl">20</span>,<span class="fl">30</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Generate</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">condition</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="va">ret</span></span>
@@ -223,16 +258,16 @@ iterations).</p>
 <div class="section level3">
 <h3 id="run-the-simulation">Run the simulation<a class="anchor" aria-label="anchor" href="#run-the-simulation"></a>
 </h3>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">100</span>, </span>
 <span>                       generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 8</span></span></span>
 <span><span class="co">##       N       bias REPLICATIONS SIM_TIME       SEED COMPLETED    ERRORS WARNINGS</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10  0.001<span style="text-decoration: underline;">907</span>5          100 0.04s    <span style="text-decoration: underline;">1</span>140<span style="text-decoration: underline;">350</span>788 Fri Dec 25 …     44       65</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  0.008<span style="text-decoration: underline;">168</span>8          100 0.03s     312<span style="text-decoration: underline;">928</span>385 Fri Dec 25 …     32       60</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10  0.001<span style="text-decoration: underline;">907</span>5          100 0.03s    <span style="text-decoration: underline;">1</span>140<span style="text-decoration: underline;">350</span>788 Fri Dec 25 …     44       65</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  0.008<span style="text-decoration: underline;">168</span>8          100 0.02s     312<span style="text-decoration: underline;">928</span>385 Fri Dec 25 …     32       60</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 -<span style="color: #BB0000;">0.014</span><span style="color: #BB0000; text-decoration: underline;">509</span>           100 0.03s     866<span style="text-decoration: underline;">248</span>189 Fri Dec 25 …     42       55</span></span></code></pre>
 <p>What you’ll immediately notice from this output object is that counts
 of the error and warning messages have been appended to the
@@ -244,7 +279,7 @@ occurred are also included for each design condition (here the
 occurred more often than the manually thrown error as well as the
 invalid-input error) after extracting and inspecting
 <code>SimErrors(result)</code> and <code>SimWarnings(result)</code>.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/SimErrors.html">SimErrors</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##    N ERROR:  Error in t.test.default("invalid") : not enough 'x' observations\n</span></span>
 <span><span class="co">## 1 10                                                                          4</span></span>
@@ -258,7 +293,7 @@ invalid-input error) after extracting and inspecting
 <span><span class="co">## 1                            13</span></span>
 <span><span class="co">## 2                             2</span></span>
 <span><span class="co">## 3                            11</span></span></code></pre>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/SimWarnings.html">SimWarnings</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##    N WARNING:  This warning happens much more often</span></span>
 <span><span class="co">## 1 10                                             57</span></span>
@@ -288,6 +323,54 @@ be manually halted so that these terminal errors can be attended to
 immediately (e.g., using <code>Ctrl + c</code>, or clicking the ‘Stop’
 icon in Rstudio).</p>
 </div>
+<div class="section level3">
+<h3 id="conditions-that-were-terminated">Conditions that were terminated<a class="anchor" aria-label="anchor" href="#conditions-that-were-terminated"></a>
+</h3>
+<p>The following shows what such a fatal condition looks like. Here the
+analysis can never work when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">N = 30</annotation></semantics></math>.</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">Analyse_fatal</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">dat</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw">if</span><span class="op">(</span><span class="va">condition</span><span class="op">$</span><span class="va">N</span> <span class="op">==</span> <span class="fl">30</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">'Model cannot be estimated'</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">fatal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, verbose<span class="op">=</span><span class="cn">FALSE</span>,</span>
+<span>                       generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse_fatal</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning: One or more design rows were fatally terminated. Please inspect/debug</span></span>
+<span><span class="co">## row(s): 3</span></span></code></pre>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fatal</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
+<span><span class="co">##       N      bias FATAL_TERMINATION        REPLICATIONS SIM_TIME  SEED COMPLETED</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 -<span style="color: #BB0000;">0.046</span><span style="color: #BB0000; text-decoration: underline;">699</span> <span style="color: #BB0000;">NA</span>                                100 0.01s        1 Fri Dec …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  0.021<span style="text-decoration: underline;">452</span> <span style="color: #BB0000;">NA</span>                                100 0.05s        2 Fri Dec …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 <span style="color: #BB0000;">NA</span>        Model cannot be estimat…           <span style="color: #BB0000;">NA</span> 0.01s        3 Fri Dec …</span></span></code></pre>
+<p>The column <code>FATAL_TERMINATION</code> contains the last error
+message, and only appears when at least one condition was terminated.
+Once the problem has been fixed there is no need to repeat the complete
+simulation. Evaluate the terminated conditions again, and combine these
+with the conditions that were fine.</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">Analyse_fixed</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">dat</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">fixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span><span class="op">[</span><span class="fl">3</span>, <span class="op">]</span>, replications <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">3</span>, verbose<span class="op">=</span><span class="cn">FALSE</span>,</span>
+<span>                       generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse_fixed</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">fatal</span>, <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">FATAL_TERMINATION</span><span class="op">)</span><span class="op">)</span>, <span class="va">fixed</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
+<span><span class="co">##       N       bias FATAL_TERMINATION REPLICATIONS SIM_TIME  SEED COMPLETED      </span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 -<span style="color: #BB0000;">0.046</span><span style="color: #BB0000; text-decoration: underline;">699</span>  <span style="color: #BB0000;">NA</span>                         100 0.01s        1 Fri Dec 25 04:…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  0.021<span style="text-decoration: underline;">452</span>  <span style="color: #BB0000;">NA</span>                         100 0.05s        2 Fri Dec 25 04:…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30  0.006<span style="text-decoration: underline;">674</span>9 <span style="color: #BB0000;">NA</span>                         100 0.01s        3 Fri Dec 25 04:…</span></span></code></pre>
+<p>This is only appropriate if the fix does not change the results of
+the other conditions.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="what-to-do">What to do?<a class="anchor" aria-label="anchor" href="#what-to-do"></a>
@@ -311,14 +394,14 @@ of iterations, etc). For instance, say that the fourth row of the
 be inspected further. One useful approach then would be to debug the 4th
 row on the instance that an error is raised, which can be achieved using
 the following:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">...</span>, debug <span class="op">=</span> <span class="st">'error-4'</span><span class="op">)</span></span></code></pre></div>
 <p>The <code>error</code> flag is used to enter R’s debugger on the
 first instance of an error, while the <code>-4</code> indicates that
 only the 4th row of <code>design</code> should be evaluated. This is
 also one instance where changing warning messages into error messages
 (i.e.,
-<code>runSimulation(..., extra_options = list(warnings_as_errors=TRUE))</code>)
+<code>runSimulation(..., control = list(warnings_as_errors=TRUE))</code>)
 is particularly useful so that the state that generated a warning can be
 inspected directly. Note that similar arguments can be made for
 explicitly debugging functions in the generate-analyse-summarise chain
@@ -354,7 +437,7 @@ seed stored column-wise and as <code>list</code> elements, where the
 associated error message is contained in the column name itself (and
 allowed to be coerced into a valid column name to make it easier to use
 the <code>$</code> operator). For example,</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eseeds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimErrors.html">SimErrors</a></span><span class="op">(</span><span class="va">result</span>, seeds <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">eseeds</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 2</span></span></span>
@@ -363,13 +446,13 @@ the <code>$</code> operator). For example,</p>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 <span style="color: #949494;">&lt;named list [3]&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 <span style="color: #949494;">&lt;named list [3]&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 <span style="color: #949494;">&lt;named list [3]&gt;</span></span></span></code></pre>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># list elements are named based on the error observed</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">eseeds</span><span class="op">$</span><span class="va">SEEDS</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "Manual error thrown "                                                 </span></span>
 <span><span class="co">## [2] "Error in t test default     argument  x  is missing  with no default "</span></span>
 <span><span class="co">## [3] "Error in t test default  invalid     not enough  x  observations "</span></span></code></pre>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># one of the seeds seed associated with a condition error (third unique error raised)</span></span>
 <span><span class="va">eseeds</span><span class="op">$</span><span class="va">SEEDS</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span><span class="op">[</span>,<span class="fl">1</span><span class="op">]</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 7 × 1</span></span></span>
@@ -393,7 +476,7 @@ via the <code>debug</code> inputs.</p>
 <p><strong>Note</strong>: It is important to manually select the correct
 <code>Design</code> row using this error extraction approach; otherwise,
 the seed will clearly not replicate the exact problem state.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">picked_seed</span> <span class="op">&lt;-</span> <span class="va">eseeds</span><span class="op">$</span><span class="va">SEEDS</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span><span class="op">[</span>,<span class="fl">1</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co"># debug analyse() for first row of Design object via debug='analyse-1'</span></span>
@@ -411,6 +494,34 @@ to find while walking through the debug mode). Hence, users must type
 the nature of the error message first-hand, after which the
 <code>load_seed</code> input should be removed.</p>
 </div>
+<div class="section level3">
+<h3 id="extracting-warning-seeds">Extracting warning seeds<a class="anchor" aria-label="anchor" href="#extracting-warning-seeds"></a>
+</h3>
+<p>The seeds of replications that raised a warning are not stored by
+default, as warnings can be very frequent. Request them with
+<code>store_warning_seeds</code>, after which they can be extracted with
+<code><a href="../reference/SimExtract.html">SimExtract()</a></code> and passed to <code>load_seed</code> in the
+same way as above.</p>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">100</span>, </span>
+<span>                        generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span>,</span>
+<span>                        control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>store_warning_seeds <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">wseeds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimExtract.html">SimExtract</a></span><span class="op">(</span><span class="va">result</span>, what <span class="op">=</span> <span class="st">'warning_seeds'</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># column names contain the design row and the warning message</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">wseeds</span><span class="op">)</span></span>
+<span><span class="va">picked_seed</span> <span class="op">&lt;-</span> <span class="va">wseeds</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="when-are-errors-a-concern-for-the-results">When are errors a concern for the results?<a class="anchor" aria-label="anchor" href="#when-are-errors-a-concern-for-the-results"></a>
+</h2>
+<p>Each error causes the data to be drawn again, so the results only
+describe data sets for which the analyses worked. This makes little
+difference when errors are rare, but can change the conclusions when
+they are not. The vignette <em>“Handling non-convergence”</em> shows an
+example, and describes alternatives to drawing new data. In either case
+report how often errors occurred in each condition.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

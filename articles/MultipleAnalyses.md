@@ -465,3 +465,100 @@ unbiased could have ramifications should the analysis functions throw
 errors at different rates (even when explicitly supplying a `seed`
 vector input to
 [`runSimulation()`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md)).
+
+## A small example to run
+
+The simulation above requires additional packages and some patience. The
+following is a smaller version of the same ideas, and shows what
+[`Summarise()`](http://philchalmers.github.io/SimDesign/reference/Summarise.md)
+receives. Two confidence intervals for a mean are compared, where the
+bootstrap interval is only used for the smaller sample size.
+
+``` r
+
+Design <- createDesign(N = c(20, 200))
+
+Generate <- function(condition, fixed_objects) {
+    dat <- rchisq(condition$N, df = 3)
+    dat
+}
+
+Analyse.t <- function(condition, dat, fixed_objects) {
+    CI <- t.test(dat)$conf.int
+    ret <- c(lower = CI[1], upper = CI[2])
+    ret
+}
+
+Analyse.boot <- function(condition, dat, fixed_objects) {
+    AnalyseIf(N == 20, condition)
+    means <- replicate(200, mean(sample(dat, replace=TRUE)))
+    CI <- unname(quantile(means, c(.025, .975)))
+    ret <- c(lower = CI[1], upper = CI[2])
+    ret
+}
+```
+
+Omitting
+[`Summarise()`](http://philchalmers.github.io/SimDesign/reference/Summarise.md)
+returns the results of the replications, which is a convenient way to
+find out how the columns are named before writing this function.
+
+``` r
+
+runSimulation(Design[1, ], replications = 3, generate=Generate, 
+              analyse=list(t=Analyse.t, boot=Analyse.boot), verbose=FALSE)
+```
+
+    ## # A tibble: 3 × 5
+    ##       N t.lower t.upper boot.lower boot.upper
+    ##   <dbl>   <dbl>   <dbl>      <dbl>      <dbl>
+    ## 1    20   2.36     5.60       2.55       5.50
+    ## 2    20   0.844    3.66       1.27       3.77
+    ## 3    20   1.63     3.22       1.65       3.15
+
+The names consist of the name in the `analyse` list, followed by the
+name of the element that was returned. With this information all columns
+of a given method can be selected. Note that the columns starting with
+`boot` do not exist in the condition where the function was skipped.
+
+``` r
+
+Summarise <- function(condition, results, fixed_objects) {
+    ret <- c(coverage.t = ECR(results[, c('t.lower', 't.upper')], parameter = 3))
+    if(condition$N == 20)
+        ret <- c(ret, coverage.boot = ECR(results[, c('boot.lower', 'boot.upper')], 
+                                          parameter = 3))
+    ret
+}
+
+runSimulation(Design, replications = 500, seed = 1:2, generate=Generate, 
+              analyse=list(t=Analyse.t, boot=Analyse.boot), 
+              summarise=Summarise, verbose=FALSE)
+```
+
+    ## # A tibble: 2 × 7
+    ##       N coverage.t coverage.boot REPLICATIONS SIM_TIME  SEED COMPLETED          
+    ##   <dbl>      <dbl>         <dbl>        <dbl> <chr>    <int> <chr>              
+    ## 1    20      0.916         0.894          500 0.88s        1 Fri Dec 25 04:56:1…
+    ## 2   200      0.948        NA              500 0.11s        2 Fri Dec 25 04:56:1…
+
+## Errors and debugging
+
+The analysis functions all receive the same data, and an error in any
+one of them causes new data to be generated for all. By default the
+remaining functions are still evaluated after an error, so that the
+errors of each function are recorded. If one of the functions is much
+slower than the others this can waste a lot of time. In this case list
+the fast functions first and use
+
+``` r
+
+runSimulation(..., analyse = list(fast=Analyse.fast, slow=Analyse.slow), 
+              control = list(try_all_analyse = FALSE))
+```
+
+which draws new data as soon as the first function fails.
+
+To debug one of the functions pass its name in the list to the `debug`
+argument, such as `debug = 'boot'` for the example above. As usual,
+`debug = 'boot-1'` only does so for the first row in `Design`.

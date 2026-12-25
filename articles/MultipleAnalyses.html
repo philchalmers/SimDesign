@@ -496,6 +496,88 @@ different rates (even when explicitly supplying a <code>seed</code>
 vector input to <code><a href="../reference/runSimulation.html">runSimulation()</a></code>).</p>
 </div>
 </div>
+<div class="section level2">
+<h2 id="a-small-example-to-run">A small example to run<a class="anchor" aria-label="anchor" href="#a-small-example-to-run"></a>
+</h2>
+<p>The simulation above requires additional packages and some patience.
+The following is a smaller version of the same ideas, and shows what
+<code><a href="../reference/Summarise.html">Summarise()</a></code> receives. Two confidence intervals for a mean
+are compared, where the bootstrap interval is only used for the smaller
+sample size.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">Design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">200</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">Generate</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Chisquare.html" class="external-link">rchisq</a></span><span class="op">(</span><span class="va">condition</span><span class="op">$</span><span class="va">N</span>, df <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span>    <span class="va">dat</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">Analyse.t</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">dat</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">CI</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/t.test.html" class="external-link">t.test</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">$</span><span class="va">conf.int</span></span>
+<span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lower <span class="op">=</span> <span class="va">CI</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, upper <span class="op">=</span> <span class="va">CI</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">Analyse.boot</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">dat</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="../reference/AnalyseIf.html">AnalyseIf</a></span><span class="op">(</span><span class="va">N</span> <span class="op">==</span> <span class="fl">20</span>, <span class="va">condition</span><span class="op">)</span></span>
+<span>    <span class="va">means</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">dat</span>, replace<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">CI</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">means</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.025</span>, <span class="fl">.975</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lower <span class="op">=</span> <span class="va">CI</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, upper <span class="op">=</span> <span class="va">CI</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Omitting <code><a href="../reference/Summarise.html">Summarise()</a></code> returns the results of the
+replications, which is a convenient way to find out how the columns are
+named before writing this function.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span>, replications <span class="op">=</span> <span class="fl">3</span>, generate<span class="op">=</span><span class="va">Generate</span>, </span>
+<span>              analyse<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>t<span class="op">=</span><span class="va">Analyse.t</span>, boot<span class="op">=</span><span class="va">Analyse.boot</span><span class="op">)</span>, verbose<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
+<span><span class="co">##       N t.lower t.upper boot.lower boot.upper</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    20   2.36     5.60       2.55       5.50</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20   0.844    3.66       1.27       3.77</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    20   1.63     3.22       1.65       3.15</span></span></code></pre>
+<p>The names consist of the name in the <code>analyse</code> list,
+followed by the name of the element that was returned. With this
+information all columns of a given method can be selected. Note that the
+columns starting with <code>boot</code> do not exist in the condition
+where the function was skipped.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">Summarise</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">results</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>coverage.t <span class="op">=</span> <span class="fu"><a href="../reference/ECR.html">ECR</a></span><span class="op">(</span><span class="va">results</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'t.lower'</span>, <span class="st">'t.upper'</span><span class="op">)</span><span class="op">]</span>, parameter <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span><span class="op">(</span><span class="va">condition</span><span class="op">$</span><span class="va">N</span> <span class="op">==</span> <span class="fl">20</span><span class="op">)</span></span>
+<span>        <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ret</span>, coverage.boot <span class="op">=</span> <span class="fu"><a href="../reference/ECR.html">ECR</a></span><span class="op">(</span><span class="va">results</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'boot.lower'</span>, <span class="st">'boot.upper'</span><span class="op">)</span><span class="op">]</span>, </span>
+<span>                                          parameter <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, generate<span class="op">=</span><span class="va">Generate</span>, </span>
+<span>              analyse<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>t<span class="op">=</span><span class="va">Analyse.t</span>, boot<span class="op">=</span><span class="va">Analyse.boot</span><span class="op">)</span>, </span>
+<span>              summarise<span class="op">=</span><span class="va">Summarise</span>, verbose<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 2 × 7</span></span></span>
+<span><span class="co">##       N coverage.t coverage.boot REPLICATIONS SIM_TIME  SEED COMPLETED          </span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    20      0.916         0.894          500 0.88s        1 Fri Dec 25 04:56:1…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>   200      0.948        <span style="color: #BB0000;">NA</span>              500 0.11s        2 Fri Dec 25 04:56:1…</span></span></code></pre>
+</div>
+<div class="section level2">
+<h2 id="errors-and-debugging">Errors and debugging<a class="anchor" aria-label="anchor" href="#errors-and-debugging"></a>
+</h2>
+<p>The analysis functions all receive the same data, and an error in any
+one of them causes new data to be generated for all. By default the
+remaining functions are still evaluated after an error, so that the
+errors of each function are recorded. If one of the functions is much
+slower than the others this can waste a lot of time. In this case list
+the fast functions first and use</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">...</span>, analyse <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fast<span class="op">=</span><span class="va">Analyse.fast</span>, slow<span class="op">=</span><span class="va">Analyse.slow</span><span class="op">)</span>, </span>
+<span>              control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>try_all_analyse <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>which draws new data as soon as the first function fails.</p>
+<p>To debug one of the functions pass its name in the list to the
+<code>debug</code> argument, such as <code>debug = 'boot'</code> for the
+example above. As usual, <code>debug = 'boot-1'</code> only does so for
+the first row in <code>Design</code>.</p>
+</div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>

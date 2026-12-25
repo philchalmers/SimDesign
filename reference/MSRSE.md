@@ -105,6 +105,6 @@ results
 #> # A tibble: 1 × 6
 #>   `SE.(Intercept)`    SE.X REPLICATIONS SIM_TIME      SEED COMPLETED            
 #>              <dbl>   <dbl>        <dbl> <chr>        <int> <chr>                
-#> 1          0.95256 0.93181          500 0.39s    402147477 Fri Dec 25 04:02:12 …
+#> 1          0.95256 0.93181          500 0.28s    402147477 Fri Dec 25 04:55:33 …
 
 ```

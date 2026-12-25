@@ -181,9 +181,9 @@ res
     ## # A tibble: 3 × 6
     ##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               
     ##   <dbl> <dbl>        <dbl> <chr>         <int> <chr>                   
-    ## 1    10 0.043         1000 0.18s     488349520 Fri Dec 25 04:02:42 2026
-    ## 2    20 0.046         1000 0.21s     469344150 Fri Dec 25 04:02:42 2026
-    ## 3    30 0.053         1000 0.18s    1550099436 Fri Dec 25 04:02:42 2026
+    ## 1    10 0.043         1000 0.18s     488349520 Fri Dec 25 04:56:02 2026
+    ## 2    20 0.046         1000 0.18s     469344150 Fri Dec 25 04:56:02 2026
+    ## 3    30 0.053         1000 0.13s    1550099436 Fri Dec 25 04:56:02 2026
 
 By placing objects in a list and passing this to `fixed_objects`, the
 objects are safely exported to all relevant functions. Furthermore,
@@ -199,3 +199,114 @@ res <- runSimulation(Design, replications, verbose=FALSE, fixed_objects=fixed_ob
 
 Again, remember that this is only required for **R objects that are NOT
 user-defined functions or third-party functions**!
+
+### Finding objects that were not exported
+
+Forgetting to include an object is easy, because the code may work on a
+single core and only fail when it is run in parallel. Passing
+`check.globals = TRUE` inspects the functions without running the
+simulation, and returns the names of everything that they use but do not
+define.
+
+``` r
+
+# SD is taken from the workspace rather than from fixed_objects
+Generate_global <- function(condition, fixed_objects) {
+    ret <- with(condition, my_gen_fun(N, sd=SD))
+    ret
+}
+
+runSimulation(Design, replications, generate=Generate_global, analyse=Analyse, 
+              summarise=Summarise, check.globals=TRUE)
+```
+
+    ## [1] "SD"
+
+Functions in this list can be ignored as they are exported
+automatically. Everything else, here `SD`, should be moved to
+`fixed_objects` or be defined within the function itself.
+
+## Objects that depend on the condition
+
+Sometimes an object is the same for all replications within a condition,
+but differs between the conditions. Creating it in
+[`Generate()`](http://philchalmers.github.io/SimDesign/reference/Generate.md)
+works, though repeats the same calculation in every replication. The
+`prepare` argument accepts a function that is evaluated only once per
+row in `Design`, before the replications start. It receives the current
+`condition` and the `fixed_objects`, and returns the modified
+`fixed_objects`.
+
+In the following each condition requires the Cholesky factor of a
+different correlation matrix.
+
+``` r
+
+Design <- createDesign(nvars = c(5, 50),
+                       rho = c(.2, .5))
+
+prepare <- function(condition, fixed_objects) {
+    Attach(condition)
+    R <- matrix(rho, nvars, nvars)
+    diag(R) <- 1
+    fixed_objects$cholR <- chol(R)
+    fixed_objects
+}
+
+Generate <- function(condition, fixed_objects) {
+    Attach(condition)
+    z <- matrix(rnorm(fixed_objects$N * nvars), fixed_objects$N)
+    dat <- z %*% fixed_objects$cholR
+    dat
+}
+
+Analyse <- function(condition, dat, fixed_objects) {
+    r <- cor(dat)
+    ret <- c(mean_r = mean(r[lower.tri(r)]))
+    ret
+}
+
+Summarise <- function(condition, results, fixed_objects) {
+    ret <- c(bias = bias(results, parameter=condition$rho))
+    ret
+}
+
+res <- runSimulation(Design, replications=200, prepare=prepare, 
+                     fixed_objects=list(N=100), generate=Generate, 
+                     analyse=Analyse, summarise=Summarise, verbose=FALSE)
+res
+```
+
+    ## # A tibble: 4 × 7
+    ##   nvars   rho bias.mean_r REPLICATIONS SIM_TIME       SEED COMPLETED            
+    ##   <dbl> <dbl>       <dbl>        <dbl> <chr>         <int> <chr>                
+    ## 1     5   0.2 -0.0015340           200 0.04s    1214377063 Fri Dec 25 04:56:02 …
+    ## 2    50   0.2  0.00068695          200 0.09s    1255528026 Fri Dec 25 04:56:02 …
+    ## 3     5   0.5 -0.0022757           200 0.03s    1229276239 Fri Dec 25 04:56:02 …
+    ## 4    50   0.5 -0.0053537           200 0.09s     801979252 Fri Dec 25 04:56:02 …
+
+If the objects take long to create, or were generated randomly, then the
+better option is to create them beforehand, save one file per condition,
+and let `prepare()` only read the file. The objects can then be
+inspected before the simulation starts, and are the same each time that
+the simulation is run.
+
+``` r
+
+prepare <- function(condition, fixed_objects) {
+    file <- with(condition, paste0('prepared/nvars', nvars, '_rho', rho, '.rds'))
+    fixed_objects$cholR <- readRDS(file)
+    fixed_objects
+}
+```
+
+## Which one to use?
+
+| What is needed | Where it belongs |
+|:---|:---|
+| Your own functions | Define or [`source()`](https://rdrr.io/r/base/source.html) them before [`runSimulation()`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md); nothing else is required |
+| Functions from other packages | [`library()`](https://rdrr.io/r/base/library.html), the `packages` argument, or `::` |
+| Objects that are the same in all conditions | `fixed_objects` |
+| Objects that differ between conditions, but not between replications | `prepare` |
+| Single values that vary between conditions | [`createDesign()`](http://philchalmers.github.io/SimDesign/reference/createDesign.md) |
+| Objects that differ in every replication | [`Generate()`](http://philchalmers.github.io/SimDesign/reference/Generate.md) |

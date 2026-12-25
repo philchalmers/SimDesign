@@ -169,6 +169,42 @@ simulation. In this case, the first condition to be studied comes from
 row 1, where $`N=30`$ and the distribution is from the Gaussian/normal
 family.
 
+The levels do not have to be completely crossed, nor do they have to be
+single values. Combinations that are not of interest can be removed with
+the `subset` argument, and levels that consist of more than one value
+can be supplied as a named list.
+
+``` r
+
+# all combinations except the large SD in the smallest sample
+createDesign(N = c(10, 20),
+             SD = c(1, 2),
+             subset = !(N == 10 & SD == 2))
+```
+
+    ## # A tibble: 3 × 2
+    ##       N    SD
+    ##   <dbl> <dbl>
+    ## 1    10     1
+    ## 2    20     1
+    ## 3    20     2
+
+``` r
+
+# each level of 'means' contains the population means of three groups
+createDesign(N = c(10, 20),
+             means = list(equal = c(0, 0, 0),
+                          one_differs = c(0, 0, 1)))
+```
+
+    ## # A tibble: 4 × 2
+    ##       N means       
+    ##   <dbl> <named list>
+    ## 1    10 <dbl [3]>   
+    ## 2    20 <dbl [3]>   
+    ## 3    10 <dbl [3]>   
+    ## 4    20 <dbl [3]>
+
 ### Define the functions
 
 We first start by defining the data generation functional component. The
@@ -264,6 +300,49 @@ Stopping for a moment and thinking carefully, we know that each
 Therefore, you might be thinking that the result returned from the
 simulation will be in a rectangular form, such as in a `matrix`,
 `data.frame`, or `tibble`. Well, you’d be right!
+
+### Try it out first
+
+Before starting a simulation that takes a long time it is worth checking
+that the code does what it should. A run with only a few replications
+shows whether all conditions can be evaluated and whether the output has
+the intended structure.
+
+``` r
+
+runSimulation(Design, replications = 5, generate=Generate, 
+              analyse=Analyse, summarise=Summarise, verbose=FALSE)
+```
+
+    ## # A tibble: 8 × 18
+    ##   sample_size distribution bias.mean_no_trim bias.mean_trim.1 bias.mean_trim.2
+    ##         <dbl> <chr>                    <dbl>            <dbl>            <dbl>
+    ## 1          30 norm                -0.15085         -0.13912         -0.14720  
+    ## 2          60 norm                -0.090547        -0.086032        -0.092611 
+    ## 3         120 norm                 0.012308         0.015283        -0.0015135
+    ## 4         240 norm                 0.0036512        0.0053351        0.0051247
+    ## 5          30 chi                 -0.047974        -0.35196         -0.44108  
+    ## 6          60 chi                 -0.044281        -0.34515         -0.47891  
+    ## 7         120 chi                  0.10757         -0.26415         -0.42035  
+    ## 8         240 chi                  0.13191         -0.27543         -0.41025  
+    ## # ℹ 13 more variables: bias.median <dbl>, RMSE.mean_no_trim <dbl>,
+    ## #   RMSE.mean_trim.1 <dbl>, RMSE.mean_trim.2 <dbl>, RMSE.median <dbl>,
+    ## #   RE.mean_no_trim <dbl>, RE.mean_trim.1 <dbl>, RE.mean_trim.2 <dbl>,
+    ## #   RE.median <dbl>, REPLICATIONS <dbl>, SIM_TIME <chr>, SEED <int>,
+    ## #   COMPLETED <chr>
+
+When something looks wrong the `debug` argument pauses the simulation
+inside one of the functions, where the objects can be inspected
+interactively. For example, `debug = 'analyse'` stops in
+[`Analyse()`](http://philchalmers.github.io/SimDesign/reference/Analyse.md),
+`debug = 'analyse-3'` does so only for the third row in `Design`, and
+`debug = 'error'` stops wherever the first error occurs.
+
+``` r
+
+runSimulation(Design, replications = 5, generate=Generate, 
+              analyse=Analyse, summarise=Summarise, debug = 'error')
+```
 
 ### Putting it all together
 
@@ -430,6 +509,29 @@ results |> group_by(sample_size, distribution) |>
     ## 8         240 norm         median    1000  3.00  3.00   2.99 0.0798 0.107
     ## # ℹ 4 more variables: skew <dbl>, kurt <dbl>, min <dbl>, max <dbl>
 
+The seeds make it possible to repeat the simulation exactly. They can be
+extracted from the object, or chosen beforehand by passing one number
+per row in `Design` to the `seed` argument.
+
+``` r
+
+seeds <- SimExtract(res, what = 'seeds')
+seeds
+```
+
+    ## [1]  488349520  469344150 1550099436   40778633  713327526  831490948 1214377063
+    ## [8] 1255528026
+
+``` r
+
+again <- runSimulation(Design, replications = 1000, seed = seeds, 
+                       generate=Generate, analyse=Analyse, summarise=Summarise, 
+                       verbose=FALSE)
+identical(SimResults(again), SimResults(res))
+```
+
+    ## [1] TRUE
+
 ### Interpreting the results
 
 In this case, visually inspecting the simulation table is enough to
@@ -474,6 +576,27 @@ data.frame(Design, REs)
     ## 6       4.6
     ## 7       9.2
     ## 8      17.3
+
+The same information can be presented in a figure, which becomes more
+useful as the number of conditions grows. This requires one row per
+condition and estimator, which
+[`pivot_longer()`](https://tidyr.tidyverse.org/reference/pivot_longer.html)
+from the `tidyr` package can create.
+
+``` r
+
+library(ggplot2)
+
+long <- tidyr::pivot_longer(res, cols = starts_with('RMSE.'), 
+                            names_to = 'estimator', names_prefix = 'RMSE.', 
+                            values_to = 'RMSE')
+
+ggplot(long, aes(sample_size, RMSE, colour = estimator)) +
+    geom_line() + geom_point() +
+    facet_wrap(~distribution)
+```
+
+![](SimDesign-intro_files/figure-html/unnamed-chunk-18-1.png)
 
 Finally, when the $`\chi^2`$ distribution was investigated only the
 un-adjusted mean accurately portrayed the population mean. This isn’t
@@ -609,6 +732,26 @@ is to understand the resulting output, not to become a master of all
 aspects of your select computing language pertaining to object storage,
 parallel processing, RAM storage, defensive coding, progress reporting,
 reproducibility, post-processing, …, ad nauseam.
+
+## Where to go next
+
+The other vignettes in the package describe specific topics in more
+detail.
+
+| Vignette | Topics |
+|:---|:---|
+| *From a plan to reported results* | Planning a study, choosing the number of replications, and reporting the results |
+| *Multiple analysis functions* | Organizing several analyses, and applying them only in some conditions |
+| *Exporting objects and functions from the workspace* | Using your own objects, functions, and other packages in the simulation |
+| *Managing warning and error messages* | Finding out what went wrong, and reproducing it |
+| *Handling non-convergence* | What to do with data sets for which an analysis fails |
+| *Saving simulation results and state* | Resuming after interruptions, and working with stored results |
+| *Parallel computing information* | Using several cores or computers |
+| *HPC cluster array jobs* | Submitting simulations to schedulers such as Slurm |
+
+If the aim is to find the value of a condition that leads to a given
+result, such as the sample size with a power of .80, see
+[`help(SimSolve)`](http://philchalmers.github.io/SimDesign/reference/SimSolve.md).
 
 To access further examples and instructions feel free to visit the
 [package wiki on Github](https://github.com/philchalmers/SimDesign/wiki)

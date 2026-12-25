@@ -245,6 +245,33 @@ studied in the simulation. In this case, the first condition to be
 studied comes from row 1, where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">N=30</annotation></semantics></math>
 and the distribution is from the Gaussian/normal family.</p>
+<p>The levels do not have to be completely crossed, nor do they have to
+be single values. Combinations that are not of interest can be removed
+with the <code>subset</code> argument, and levels that consist of more
+than one value can be supplied as a named list.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># all combinations except the large SD in the smallest sample</span></span>
+<span><span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span>,</span>
+<span>             SD <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>             subset <span class="op">=</span> <span class="op">!</span><span class="op">(</span><span class="va">N</span> <span class="op">==</span> <span class="fl">10</span> <span class="op">&amp;</span> <span class="va">SD</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 2</span></span></span>
+<span><span class="co">##       N    SD</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10     1</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20     1</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    20     2</span></span></code></pre>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># each level of 'means' contains the population means of three groups</span></span>
+<span><span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span>,</span>
+<span>             means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>equal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>                          one_differs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 4 × 2</span></span></span>
+<span><span class="co">##       N means       </span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;named list&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 <span style="color: #949494;">&lt;dbl [3]&gt;</span>   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 <span style="color: #949494;">&lt;dbl [3]&gt;</span>   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    10 <span style="color: #949494;">&lt;dbl [3]&gt;</span>   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span>    20 <span style="color: #949494;">&lt;dbl [3]&gt;</span></span></span></code></pre>
 </div>
 <div class="section level3">
 <h3 id="define-the-functions">Define the functions<a class="anchor" aria-label="anchor" href="#define-the-functions"></a>
@@ -257,7 +284,7 @@ in <code>Design</code>. It is also possible to pass a
 <code>fixed_objects</code> object to the function for including fixed
 sets of population parameters and other conditions, however for this
 simple simulation this input is not required.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Generate</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">N</span> <span class="op">&lt;-</span> <span class="va">condition</span><span class="op">$</span><span class="va">sample_size</span></span>
 <span>    <span class="va">dist</span> <span class="op">&lt;-</span> <span class="va">condition</span><span class="op">$</span><span class="va">distribution</span></span>
@@ -276,7 +303,7 @@ containing the data to be analysed, each with a population mean of 3
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
 distribution has a mean equal to its df). Next, we define the
 <code>analyse</code> component to analyse said data:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Analyse</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">dat</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">M0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
 <span>    <span class="va">M1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">dat</span>, trim <span class="op">=</span> <span class="fl">.1</span><span class="op">)</span></span>
@@ -304,7 +331,7 @@ statistics to describe their empirical properties. This is where
 computing meta-statistics such as bias, root mean-square error,
 detection rates, and so on are of primary importance. Unsurprisingly,
 then, this is the purpose of the <code>summarise</code> component:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Summarise</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">results</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">obs_bias</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bias.html">bias</a></span><span class="op">(</span><span class="va">results</span>, parameter <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span>    <span class="va">obs_RMSE</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/RMSE.html">RMSE</a></span><span class="op">(</span><span class="va">results</span>, parameter <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
@@ -333,6 +360,42 @@ as in a <code>matrix</code>, <code>data.frame</code>, or
 <code>tibble</code>. Well, you’d be right!</p>
 </div>
 <div class="section level3">
+<h3 id="try-it-out-first">Try it out first<a class="anchor" aria-label="anchor" href="#try-it-out-first"></a>
+</h3>
+<p>Before starting a simulation that takes a long time it is worth
+checking that the code does what it should. A run with only a few
+replications shows whether all conditions can be evaluated and whether
+the output has the intended structure.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">5</span>, generate<span class="op">=</span><span class="va">Generate</span>, </span>
+<span>              analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span>, verbose<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 8 × 18</span></span></span>
+<span><span class="co">##   sample_size distribution bias.mean_no_trim bias.mean_trim.1 bias.mean_trim.2</span></span>
+<span><span class="co">##         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>          30 norm                -<span style="color: #BB0000;">0.150</span><span style="color: #BB0000; text-decoration: underline;">85</span>         -<span style="color: #BB0000;">0.139</span><span style="color: #BB0000; text-decoration: underline;">12</span>         -<span style="color: #BB0000;">0.147</span><span style="color: #BB0000; text-decoration: underline;">20</span>  </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>          60 norm                -<span style="color: #BB0000;">0.090</span><span style="color: #BB0000; text-decoration: underline;">547</span>        -<span style="color: #BB0000;">0.086</span><span style="color: #BB0000; text-decoration: underline;">032</span>        -<span style="color: #BB0000;">0.092</span><span style="color: #BB0000; text-decoration: underline;">611</span> </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>         120 norm                 0.012<span style="text-decoration: underline;">308</span>         0.015<span style="text-decoration: underline;">283</span>        -<span style="color: #BB0000;">0.001</span><span style="color: #BB0000; text-decoration: underline;">513</span><span style="color: #BB0000;">5</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span>         240 norm                 0.003<span style="text-decoration: underline;">651</span>2        0.005<span style="text-decoration: underline;">335</span>1        0.005<span style="text-decoration: underline;">124</span>7</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span>          30 chi                 -<span style="color: #BB0000;">0.047</span><span style="color: #BB0000; text-decoration: underline;">974</span>        -<span style="color: #BB0000;">0.351</span><span style="color: #BB0000; text-decoration: underline;">96</span>         -<span style="color: #BB0000;">0.441</span><span style="color: #BB0000; text-decoration: underline;">08</span>  </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span>          60 chi                 -<span style="color: #BB0000;">0.044</span><span style="color: #BB0000; text-decoration: underline;">281</span>        -<span style="color: #BB0000;">0.345</span><span style="color: #BB0000; text-decoration: underline;">15</span>         -<span style="color: #BB0000;">0.478</span><span style="color: #BB0000; text-decoration: underline;">91</span>  </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">7</span>         120 chi                  0.107<span style="text-decoration: underline;">57</span>         -<span style="color: #BB0000;">0.264</span><span style="color: #BB0000; text-decoration: underline;">15</span>         -<span style="color: #BB0000;">0.420</span><span style="color: #BB0000; text-decoration: underline;">35</span>  </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">8</span>         240 chi                  0.131<span style="text-decoration: underline;">91</span>         -<span style="color: #BB0000;">0.275</span><span style="color: #BB0000; text-decoration: underline;">43</span>         -<span style="color: #BB0000;">0.410</span><span style="color: #BB0000; text-decoration: underline;">25</span>  </span></span>
+<span><span class="co">## <span style="color: #949494;"># ℹ 13 more variables: bias.median &lt;dbl&gt;, RMSE.mean_no_trim &lt;dbl&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   RMSE.mean_trim.1 &lt;dbl&gt;, RMSE.mean_trim.2 &lt;dbl&gt;, RMSE.median &lt;dbl&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   RE.mean_no_trim &lt;dbl&gt;, RE.mean_trim.1 &lt;dbl&gt;, RE.mean_trim.2 &lt;dbl&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   RE.median &lt;dbl&gt;, REPLICATIONS &lt;dbl&gt;, SIM_TIME &lt;chr&gt;, SEED &lt;int&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   COMPLETED &lt;chr&gt;</span></span></span></code></pre>
+<p>When something looks wrong the <code>debug</code> argument pauses the
+simulation inside one of the functions, where the objects can be
+inspected interactively. For example, <code>debug = 'analyse'</code>
+stops in <code><a href="../reference/Analyse.html">Analyse()</a></code>, <code>debug = 'analyse-3'</code> does
+so only for the third row in <code>Design</code>, and
+<code>debug = 'error'</code> stops wherever the first error occurs.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">5</span>, generate<span class="op">=</span><span class="va">Generate</span>, </span>
+<span>              analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span>, debug <span class="op">=</span> <span class="st">'error'</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
 <h3 id="putting-it-all-together">Putting it all together<a class="anchor" aria-label="anchor" href="#putting-it-all-together"></a>
 </h3>
 <p>The last stage of the <code>SimDesign</code> work-flow is to pass the
@@ -345,7 +408,7 @@ storing/resuming temporary results, debugging functions, and so on are
 available. Below we simply request that each condition be run 1000 times
 on a single processor, and finally store the results to an object called
 <code>res</code>.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">1000</span>, generate<span class="op">=</span><span class="va">Generate</span>, </span>
 <span>                         analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span>
 <span></span>
@@ -370,7 +433,7 @@ on a single processor, and finally store the results to an object called
 <p>If <code>runSimulation(..., store_results = TRUE)</code> were used,
 which is the current default in the package if RAM is not an issue, then
 the complete stored results can be viewed using</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Extract complete set of stored results</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="va">results</span></span></code></pre></div>
@@ -402,7 +465,7 @@ through the <code>res</code> object, while for the <code>results</code>
 object one can use functions like <code><a href="../reference/descript.html">descript()</a></code> and verbs from
 the <code>dplyr</code> package to get a better understanding of the
 distributions.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># summary statistics for complete results</span></span>
 <span><span class="fu"><a href="../reference/descript.html">descript</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 5 × 11</span></span></span>
@@ -413,7 +476,7 @@ distributions.</p>
 <span><span class="co">## <span style="color: #BCBCBC;">3</span> mean_tri…  <span style="text-decoration: underline;">8</span>000   2.84   2.85   2.89  0.283  0.381 -<span style="color: #BB0000;">0.420</span>  1.06    1.38   4.50</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">4</span> mean_tri…  <span style="text-decoration: underline;">8</span>000   2.76   2.78   2.85  0.332  0.512 -<span style="color: #BB0000;">0.462</span> -<span style="color: #BB0000;">0.011</span><span style="color: #BB0000; text-decoration: underline;">8</span>  1.32   4.41</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">5</span> median     <span style="text-decoration: underline;">8</span>000   2.69   2.72   2.81  0.403  0.642 -<span style="color: #BB0000;">0.445</span> -<span style="color: #BB0000;">0.399</span>   1.24   4.43</span></span></code></pre>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># conditional summary statistics using dplyr verbs</span></span>
 <span><span class="va">results</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sample_size</span>, <span class="va">distribution</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
 <span>    <span class="fu"><a href="../reference/descript.html">descript</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -474,6 +537,20 @@ distributions.</p>
 <span><span class="co">## <span style="color: #BCBCBC;">7</span>         240 chi          median    <span style="text-decoration: underline;">1</span>000  2.37  2.37   2.37 0.171  0.238</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">8</span>         240 norm         median    <span style="text-decoration: underline;">1</span>000  3.00  3.00   2.99 0.079<span style="text-decoration: underline;">8</span> 0.107</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 4 more variables: skew &lt;dbl&gt;, kurt &lt;dbl&gt;, min &lt;dbl&gt;, max &lt;dbl&gt;</span></span></span></code></pre>
+<p>The seeds make it possible to repeat the simulation exactly. They can
+be extracted from the object, or chosen beforehand by passing one number
+per row in <code>Design</code> to the <code>seed</code> argument.</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">seeds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimExtract.html">SimExtract</a></span><span class="op">(</span><span class="va">res</span>, what <span class="op">=</span> <span class="st">'seeds'</span><span class="op">)</span></span>
+<span><span class="va">seeds</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1]  488349520  469344150 1550099436   40778633  713327526  831490948 1214377063</span></span>
+<span><span class="co">## [8] 1255528026</span></span></code></pre>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">again</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">1000</span>, seed <span class="op">=</span> <span class="va">seeds</span>, </span>
+<span>                       generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span>, </span>
+<span>                       verbose<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="../reference/SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">again</span><span class="op">)</span>, <span class="fu"><a href="../reference/SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] TRUE</span></span></code></pre>
 </div>
 <div class="section level3">
 <h3 id="interpreting-the-results">Interpreting the results<a class="anchor" aria-label="anchor" href="#interpreting-the-results"></a>
@@ -494,7 +571,7 @@ of trimming results in even less efficiency, and using the median as a
 proxy to estimate the mean is the least effective method. This is
 witnessed rather clearly in the following table, which prints the
 relative efficiency of the estimators:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">REs</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">[</span>,<span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">'RE\\.'</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">Design</span>, <span class="va">REs</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   sample_size distribution RE.mean_no_trim RE.mean_trim.1 RE.mean_trim.2</span></span>
@@ -515,6 +592,21 @@ relative efficiency of the estimators:</p>
 <span><span class="co">## 6       4.6</span></span>
 <span><span class="co">## 7       9.2</span></span>
 <span><span class="co">## 8      17.3</span></span></code></pre>
+<p>The same information can be presented in a figure, which becomes more
+useful as the number of conditions grows. This requires one row per
+condition and estimator, which <code><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer()</a></code> from the
+<code>tidyr</code> package can create.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="va">res</span>, cols <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">'RMSE.'</span><span class="op">)</span>, </span>
+<span>                            names_to <span class="op">=</span> <span class="st">'estimator'</span>, names_prefix <span class="op">=</span> <span class="st">'RMSE.'</span>, </span>
+<span>                            values_to <span class="op">=</span> <span class="st">'RMSE'</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">long</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">sample_size</span>, <span class="va">RMSE</span>, colour <span class="op">=</span> <span class="va">estimator</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">distribution</span><span class="op">)</span></span></code></pre></div>
+<p><img src="SimDesign-intro_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="672"></p>
 <p>Finally, when the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
 distribution was investigated only the un-adjusted mean accurately
@@ -535,18 +627,18 @@ we demonstrate the results from the first condition (row 1 of
 <code>Design</code>) to show what each function returns.</p>
 <p>A single replication in a Monte Carlo simulation results in the
 following objects:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="op">(</span><span class="va">condition</span> <span class="op">&lt;-</span> <span class="va">Design</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 2</span></span></span>
 <span><span class="co">##   sample_size distribution</span></span>
 <span><span class="co">##         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span>          30 norm</span></span></code></pre>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/Generate.html">Generate</a></span><span class="op">(</span><span class="va">condition</span><span class="op">)</span></span>
 <span><span class="va">dat</span></span></code></pre></div>
 <pre><code><span><span class="co">##  [1] 2.37 3.18 2.16 4.60 3.33 2.18 3.49 3.74 3.58 2.69 4.51 3.39 2.38 0.79 4.12</span></span>
 <span><span class="co">## [16] 2.96 2.98 3.94 3.82 3.59 3.92 3.78 3.07 1.01 3.62 2.94 2.84 1.53 2.52 3.42</span></span></code></pre>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/Analyse.html">Analyse</a></span><span class="op">(</span><span class="va">condition</span>, <span class="va">dat</span><span class="op">)</span></span>
 <span><span class="va">res</span></span></code></pre></div>
 <pre><code><span><span class="co">## mean_no_trim  mean_trim.1  mean_trim.2       median </span></span>
@@ -558,7 +650,7 @@ using the generated data, and returns a named vector with the observed
 parameter estimates. Of course, this is only a single replication, and
 therefore is not really meaningful in the grand scheme of things; so, it
 must be repeated a number of times.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># repeat 1000x</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1000</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
@@ -575,7 +667,7 @@ must be repeated a number of times.</p>
 <span><span class="co">## [4,]          2.7         2.6         2.6    2.7</span></span>
 <span><span class="co">## [5,]          3.2         3.2         3.2    3.0</span></span>
 <span><span class="co">## [6,]          3.1         3.1         3.0    3.1</span></span></code></pre>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/descript.html">descript</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span> <span class="co"># common descriptive statistics</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 4 × 11</span></span></span>
 <span><span class="co">##   VARIABLE         n  mean  trim median    sd   IQR    skew  kurt   min   max</span></span>
@@ -589,7 +681,7 @@ estimates returned from each statistic. After this is obtained, we can
 move on to summarising the output through the <code><a href="../reference/Summarise.html">Summarise()</a></code>
 function to obtain average estimates, their associated sampling error,
 their efficiency, and so on.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/Summarise.html">Summarise</a></span><span class="op">(</span><span class="va">condition</span>, <span class="va">results</span><span class="op">)</span> </span></code></pre></div>
 <pre><code><span><span class="co">## bias.mean_no_trim  bias.mean_trim.1  bias.mean_trim.2       bias.median </span></span>
 <span><span class="co">##           -0.0011           -0.0031           -0.0035           -0.0037 </span></span>
@@ -617,6 +709,65 @@ experiment is to understand the resulting output, not to become a master
 of all aspects of your select computing language pertaining to object
 storage, parallel processing, RAM storage, defensive coding, progress
 reporting, reproducibility, post-processing, …, ad nauseam.</p>
+</div>
+<div class="section level2">
+<h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
+</h2>
+<p>The other vignettes in the package describe specific topics in more
+detail.</p>
+<table class="table">
+<colgroup>
+<col width="55%">
+<col width="44%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Vignette</th>
+<th align="left">Topics</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><em>From a plan to reported results</em></td>
+<td align="left">Planning a study, choosing the number of replications,
+and reporting the results</td>
+</tr>
+<tr class="even">
+<td align="left"><em>Multiple analysis functions</em></td>
+<td align="left">Organizing several analyses, and applying them only in
+some conditions</td>
+</tr>
+<tr class="odd">
+<td align="left"><em>Exporting objects and functions from the
+workspace</em></td>
+<td align="left">Using your own objects, functions, and other packages
+in the simulation</td>
+</tr>
+<tr class="even">
+<td align="left"><em>Managing warning and error messages</em></td>
+<td align="left">Finding out what went wrong, and reproducing it</td>
+</tr>
+<tr class="odd">
+<td align="left"><em>Handling non-convergence</em></td>
+<td align="left">What to do with data sets for which an analysis
+fails</td>
+</tr>
+<tr class="even">
+<td align="left"><em>Saving simulation results and state</em></td>
+<td align="left">Resuming after interruptions, and working with stored
+results</td>
+</tr>
+<tr class="odd">
+<td align="left"><em>Parallel computing information</em></td>
+<td align="left">Using several cores or computers</td>
+</tr>
+<tr class="even">
+<td align="left"><em>HPC cluster array jobs</em></td>
+<td align="left">Submitting simulations to schedulers such as Slurm</td>
+</tr>
+</tbody>
+</table>
+<p>If the aim is to find the value of a condition that leads to a given
+result, such as the sample size with a power of .80, see
+<code><a href="../reference/SimSolve.html">help(SimSolve)</a></code>.</p>
 <p>To access further examples and instructions feel free to visit the <a href="https://github.com/philchalmers/SimDesign/wiki" class="external-link">package wiki on
 Github</a></p>
 </div>

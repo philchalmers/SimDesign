@@ -206,6 +206,15 @@ stream the final results are identical to those of a simulation that was
 not interrupted, even if the number of cores is changed in between. The
 cores wait for each other at the end of every block, so blocks should
 contain many times more replications than there are cores.</p>
+<p>Two things are worth knowing about resuming, with or without
+checkpoints. First, only the unfinished part of the simulation is
+evaluated, so rows that were already completed are not affected by
+changes to the code. If the changes matter for these rows then the
+simulation has to start from the beginning, which requires removing the
+temporary files with <code><a href="../reference/SimClean.html">SimClean()</a></code> or using
+<code>runSimulation(..., resume = FALSE)</code>. Second, the temporary
+files are looked up in the working directory, so R must be started in
+the same location as before.</p>
 <p>On a cluster where the job may resume on another node also set
 <code>save_details = list(checkpoint=500, compname='some_name')</code>,
 because the names of the temporary files include the name of the
@@ -331,6 +340,131 @@ inspected:</p>
 unwanted files and directories.</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/SimClean.html">SimClean</a></span><span class="op">(</span>results <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="working-with-a-saved-simulation">Working with a saved simulation<a class="anchor" aria-label="anchor" href="#working-with-a-saved-simulation"></a>
+</h2>
+<div class="section level3">
+<h3 id="computing-other-summaries">Computing other summaries<a class="anchor" aria-label="anchor" href="#computing-other-summaries"></a>
+</h3>
+<p>As long as the results of the replications were stored, with either
+<code>store_results</code> or <code>save_results</code>, other summary
+statistics can be computed at any time without running the simulation
+again. In the following the simulation is read from a file, as one might
+do some months later, and summarised with a different
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+level.</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">1000</span>, filename<span class="op">=</span><span class="st">'my-simple-sim'</span>,</span>
+<span>                     generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># in a new R session</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://philchalmers.github.io/SimDesign/">SimDesign</a></span><span class="op">)</span></span>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">'my-simple-sim.rds'</span><span class="op">)</span></span>
+<span><span class="va">res</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
+<span><span class="co">##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               </span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.045         <span style="text-decoration: underline;">1</span>000 0.11s    <span style="text-decoration: underline;">1</span>147<span style="text-decoration: underline;">691</span>737 Fri Dec 25 04:56:36 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.044         <span style="text-decoration: underline;">1</span>000 0.09s      57<span style="text-decoration: underline;">500</span>133 Fri Dec 25 04:56:36 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.039         <span style="text-decoration: underline;">1</span>000 0.10s    <span style="text-decoration: underline;">1</span>587<span style="text-decoration: underline;">828</span>514 Fri Dec 25 04:56:36 2026</span></span></code></pre>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">Summarise_new</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">results</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha.01 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="../reference/EDR.html">EDR</a></span><span class="op">(</span><span class="va">results</span>, alpha <span class="op">=</span> <span class="fl">.01</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>             alpha.10 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="../reference/EDR.html">EDR</a></span><span class="op">(</span><span class="va">results</span>, alpha <span class="op">=</span> <span class="fl">.10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">ret</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/reSummarise.html">reSummarise</a></span><span class="op">(</span><span class="va">Summarise_new</span>, results <span class="op">=</span> <span class="va">res</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 3</span></span></span>
+<span><span class="co">##       N alpha.01 alpha.10</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10    0.008    0.099</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20    0.01     0.087</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30    0.011    0.089</span></span></code></pre>
+<p>If the results were written to a directory with
+<code>save_results = TRUE</code> then use
+<code>reSummarise(Summarise_new, dir = 'name-of-directory')</code>
+instead.</p>
+</div>
+<div class="section level3">
+<h3 id="adding-conditions">Adding conditions<a class="anchor" aria-label="anchor" href="#adding-conditions"></a>
+</h3>
+<p>It often becomes apparent only later on that another condition would
+have been useful. This condition can be evaluated by itself, and added
+to the previous simulation with <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code>.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">extra</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>, replications <span class="op">=</span> <span class="fl">1000</span>, </span>
+<span>                       generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">res</span>, <span class="va">extra</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 4 × 6</span></span></span>
+<span><span class="co">##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               </span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.045         <span style="text-decoration: underline;">1</span>000 0.11s    <span style="text-decoration: underline;">1</span>147<span style="text-decoration: underline;">691</span>737 Fri Dec 25 04:56:36 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.044         <span style="text-decoration: underline;">1</span>000 0.09s      57<span style="text-decoration: underline;">500</span>133 Fri Dec 25 04:56:36 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.039         <span style="text-decoration: underline;">1</span>000 0.10s    <span style="text-decoration: underline;">1</span>587<span style="text-decoration: underline;">828</span>514 Fri Dec 25 04:56:36 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span>   100 0.061         <span style="text-decoration: underline;">1</span>000 0.10s    <span style="text-decoration: underline;">2</span>070<span style="text-decoration: underline;">518</span>142 Fri Dec 25 04:56:36 2026</span></span></code></pre>
+</div>
+<div class="section level3">
+<h3 id="what-else-is-stored">What else is stored?<a class="anchor" aria-label="anchor" href="#what-else-is-stored"></a>
+</h3>
+<p>The final object contains more information than is printed. The
+following can be extracted with <code><a href="../reference/SimExtract.html">SimExtract()</a></code>, among
+others.</p>
+<table class="table">
+<colgroup>
+<col width="65%">
+<col width="34%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Input to <code>what</code>
+</th>
+<th align="left">Returns</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>'results'</code></td>
+<td align="left">Results of every replication (same as
+<code><a href="../reference/SimResults.html">SimResults()</a></code>)</td>
+</tr>
+<tr class="even">
+<td align="left"><code>'design'</code></td>
+<td align="left">The original design</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>'seeds'</code></td>
+<td align="left">Seeds for each condition, which can be passed to
+<code>runSimulation(..., seed)</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left">
+<code>'errors'</code>, <code>'warnings'</code>
+</td>
+<td align="left">Number of times that each message occurred</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>'error_seeds'</code></td>
+<td align="left">Random number states that led to the errors</td>
+</tr>
+<tr class="even">
+<td align="left"><code>'functions'</code></td>
+<td align="left">The functions that were used</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>'sessionInfo'</code></td>
+<td align="left">Versions of R and of the packages</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/SimExtract.html">SimExtract</a></span><span class="op">(</span><span class="va">res</span>, what <span class="op">=</span> <span class="st">'seeds'</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 1147691737   57500133 1587828514</span></span></code></pre>
+<p>This makes the file saved by <code>filename</code> a fairly complete
+record of the simulation, and a good candidate for sharing alongside a
+publication. The functions and seeds are included, though any files that
+were read by the functions are not.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="recommendations">Recommendations<a class="anchor" aria-label="anchor" href="#recommendations"></a>
