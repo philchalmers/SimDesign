@@ -181,9 +181,9 @@ res
     ## # A tibble: 3 × 6
     ##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               
     ##   <dbl> <dbl>        <dbl> <chr>         <int> <chr>                   
-    ## 1    10 0.043         1000 0.20s     488349520 Fri Dec 25 01:31:14 2026
-    ## 2    20 0.046         1000 0.24s     469344150 Fri Dec 25 01:31:15 2026
-    ## 3    30 0.053         1000 0.21s    1550099436 Fri Dec 25 01:31:15 2026
+    ## 1    10 0.043         1000 0.18s     488349520 Fri Dec 25 04:02:42 2026
+    ## 2    20 0.046         1000 0.21s     469344150 Fri Dec 25 04:02:42 2026
+    ## 3    30 0.053         1000 0.18s    1550099436 Fri Dec 25 04:02:42 2026
 
 By placing objects in a list and passing this to `fixed_objects`, the
 objects are safely exported to all relevant functions. Furthermore,

@@ -66,6 +66,11 @@ reSummarise(
   execution then the final SimDesign object may be passed, where the
   generate-analyse information will be extracted from the object instead
 
+  A single `tibble` with the results of several design conditions, as
+  returned by
+  [`runSimulation`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md)
+  without a `summarise` function, requires the `Design` input as well
+
 - Design:
 
   (optional) if `results` input used, and design condition information
@@ -210,9 +215,9 @@ res
 #> # A tibble: 3 × 7
 #>       N    mean  median REPLICATIONS SIM_TIME       SEED COMPLETED              
 #>   <dbl>   <dbl>   <dbl>        <dbl> <chr>         <int> <chr>                  
-#> 1    10  9.9321  9.8626           50 0.01s    1771457935 Fri Dec 25 01:31:00 20…
-#> 2    20  9.9184  9.8938           50 0.01s     590590962 Fri Dec 25 01:31:00 20…
-#> 3    30 10.152  10.153            50 0.01s     273992574 Fri Dec 25 01:31:00 20…
+#> 1    10  9.9321  9.8626           50 0.01s    1771457935 Fri Dec 25 04:02:27 20…
+#> 2    20  9.9184  9.8938           50 0.01s     590590962 Fri Dec 25 04:02:27 20…
+#> 3    30 10.152  10.153            50 0.01s     273992574 Fri Dec 25 04:02:27 20…
 
 # same summarise but with bootstrapping
 res2 <- reSummarise(Summarise, results = res, boot_method = 'basic')
