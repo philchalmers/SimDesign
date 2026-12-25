@@ -28,7 +28,6 @@
 #' @importFrom codetools findGlobals
 #' @importFrom parallelly availableCores
 #' @importFrom graphics abline
-#' @importFrom R.utils withTimeout
 #' @importFrom pbapply pblapply pboptions
 #' @importFrom dplyr as_tibble bind_rows select mutate
 #' @importFrom testthat capture_messages capture_output_lines

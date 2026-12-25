@@ -1310,8 +1310,10 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
             save <- save_results <- TRUE
         }
     } else save <- FALSE
-    generate <- compiler::cmpfun(generate)
-    analyse <- compiler::cmpfun(analyse)
+    if(is.null(.SIMDENV$FromSimSolve)){ # SimSolve() has compiled them already
+        generate <- compiler::cmpfun(generate)
+        analyse <- compiler::cmpfun(analyse)
+    }
     if(!verbose) progress <- FALSE
     files <- file_locations(save_details, filename=filename)
     filename <- files$filename

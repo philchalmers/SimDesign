@@ -523,6 +523,9 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
             replications <- rep(replications, maxiter)
         stopifnot(length(replications) == maxiter)
     }
+    # compiled once here, rather than in every runSimulation() call
+    if(is.function(analyse)) analyse <- compiler::cmpfun(analyse)
+    if(!missing(generate) && is.function(generate)) generate <- compiler::cmpfun(generate)
     ANALYSE_FUNCTIONS <- GENERATE_FUNCTIONS <- NULL
     .SIMDENV$ANALYSE_FUNCTIONS <- ANALYSE_FUNCTIONS <- analyse
     if(is.character(parallel)){

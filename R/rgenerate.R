@@ -106,8 +106,7 @@ rmgh <- function(n, g, h, mean = rep(0, length(g)), sigma = diag(length(mean))) 
     if(length(sigma) == 1L) sigma <- as.matrix(sigma)
     stopifnot(length(g) == length(h) && length(g) == length(mean))
     stopifnot(is.matrix(sigma))
-    if (!isSymmetric(sigma, tol = sqrt(.Machine$double.eps),
-                     check.attributes = FALSE)) {
+    if (!is_symmetric(sigma)) {
         stop("sigma must be a symmetric matrix")
     }
     qgh <- function(q, g, h, mean, csigma) {
@@ -181,8 +180,7 @@ rValeMaurelli <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mea
     stopifnot(!missing(n))
     if(length(sigma) == 1L) sigma <- as.matrix(sigma)
     stopifnot(is.matrix(sigma))
-    if (!isSymmetric(sigma, tol = sqrt(.Machine$double.eps),
-                     check.attributes = FALSE)) {
+    if (!is_symmetric(sigma)) {
         stop("sigma must be a symmetric matrix")
     }
     if (length(mean) != nrow(sigma))
@@ -855,15 +853,19 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
 rmvnorm <- function (n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)))
 {
     # code borrowed and modified from mvtnorm package, October 21, 2017
-    if (!isSymmetric(sigma, tol = sqrt(.Machine$double.eps),
-                     check.attributes = FALSE))
+    if (!is_symmetric(sigma))
         stop("sigma must be a symmetric matrix")
     if (length(mean) != nrow(sigma))
         stop("mean and sigma have non-conforming size")
-    ev <- eigen(sigma, symmetric = TRUE)
-    if (!all(ev$values >= -sqrt(.Machine$double.eps) * abs(ev$values[1])))
-        warning("sigma is numerically not positive semi-definite")
-    R <- t(ev$vectors %*% (t(ev$vectors) * sqrt(pmax(ev$values, 0))))
+    R <- gen_cache_get('rmvnorm', sigma)
+    if(is.null(R)){
+        ev <- eigen(sigma, symmetric = TRUE)
+        valid <- all(ev$values >= -sqrt(.Machine$double.eps) * abs(ev$values[1]))
+        if (!valid)
+            warning("sigma is numerically not positive semi-definite")
+        R <- t(ev$vectors %*% (t(ev$vectors) * sqrt(pmax(ev$values, 0))))
+        if(valid) gen_cache_set('rmvnorm', sigma, R, max_size = 5L)
+    }
     retval <- matrix(rnorm(n * ncol(sigma)), nrow = n) %*% R
     retval <- sweep(retval, 2, mean, "+")
     colnames(retval) <- names(mean)
@@ -985,3 +987,9 @@ rinvWishart <- function(n = 1, df, sigma){
     if(n == 1L) ret <- ret[[1L]]
     ret
 }
+
+# isSymmetric() takes about 0.2 ms, so look for exact symmetry first
+is_symmetric <- function(sigma)
+    (is.matrix(sigma) && is.numeric(sigma) && nrow(sigma) == ncol(sigma) &&
+         isTRUE(all(sigma == t(sigma)))) ||
+    isSymmetric(sigma, tol = sqrt(.Machine$double.eps), check.attributes = FALSE)

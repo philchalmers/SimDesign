@@ -503,7 +503,7 @@ combined_Analyses <- function(condition, dat, fixed_objects){
     for(i in nms){
         tried <- try(ANALYSE_FUNCTIONS[[i]](condition=condition, dat=dat,
                                             fixed_objects=fixed_objects), silent=TRUE)
-        if(is(tried, 'try-error')){
+        if(inherits(tried, 'try-error')){
             if(inherits(attr(tried, 'condition'), 'SimDesign_AnalyseIf'))
                 tried <- NULL
             else if(!TRY_ALL_ANALYSE) return(tried)
@@ -511,7 +511,7 @@ combined_Analyses <- function(condition, dat, fixed_objects){
         ret[[i]] <- tried
     }
     if(TRY_ALL_ANALYSE){
-        try_error <- sapply(ret, function(x) is(x, 'try-error'))
+        try_error <- sapply(ret, function(x) inherits(x, 'try-error'))
         if(any(try_error)){
             msg <- paste0(names(ANALYSE_FUNCTIONS)[try_error], ".ERROR:   ", as.character(ret[try_error]))
             if(length(msg) > 1L)
@@ -539,7 +539,7 @@ combined_Generate <- function(condition, fixed_objects){
     for(i in nms){
         tried <- try(GENERATE_FUNCTIONS[[i]](condition=condition,
                                             fixed_objects=fixed_objects), silent=TRUE)
-        if(is(tried, 'try-error')){
+        if(inherits(tried, 'try-error')){
             if(inherits(attr(tried, 'condition'), 'SimDesign_GenerateIf')) next
             stop(conditionMessage(attr(tried, 'condition')), call.=FALSE)
         }
@@ -802,7 +802,9 @@ checkForRemoteErrors.imp <- utils::getFromNamespace('checkForRemoteErrors',
                                                     'parallel')
 
 valid_results <- function(x)
-    is(x, 'numeric') || is(x, 'data.frame') || is(x, 'list') || is(x, 'logical') || is(x, 'try-error')
+    # plain vectors first, as is() is slow
+    (!is.object(x) && is.null(dim(x)) && (is.numeric(x) || is.logical(x) || is.list(x))) ||
+    is(x, 'numeric') || is(x, 'data.frame') || is(x, 'list') || is(x, 'logical') || inherits(x, 'try-error')
 
 #' Generate random seeds
 #'

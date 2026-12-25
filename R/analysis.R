@@ -100,7 +100,7 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
     attr(results, 'saved_time') <- NULL
     replication_index <- seq_along(results)
     if(is.finite(max_time)){
-        # replications interrupted part way by R.utils::withTimeout() return NULL
+        # replications interrupted part way by with_time_limit() return NULL
         not_timed_out <- vapply(results, \(x) !is.null(x) && !is(x, 'timed_out'),
                                 logical(1L))
         if(!all(not_timed_out)){

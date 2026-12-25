@@ -322,7 +322,7 @@ mainsim <- function(index, condition, condition.row, generate, analyse, fixed_ob
             else generate(condition=condition, fixed_objects=fixed_objects)
         } else NA
         if(!use_try){
-            if(is(simlist, 'try-error')){
+            if(inherits(simlist, 'try-error')){
                 .GlobalEnv$.Random.seed <- current_Random.seed
                 debug(generate)
                 on.exit(myundebug(generate), add = TRUE)
@@ -330,7 +330,7 @@ mainsim <- function(index, condition, condition.row, generate, analyse, fixed_ob
                 myundebug(generate)
             }
         }
-        if(is(simlist, 'try-error')){
+        if(inherits(simlist, 'try-error')){
             simlist[1L] <-
                 gsub('Error in generate\\(condition = condition, fixed_objects = fixed_objects) : \\n  ',
                      replacement = '', simlist[1L])
@@ -358,7 +358,7 @@ mainsim <- function(index, condition, condition.row, generate, analyse, fixed_ob
         end_time <- proc.time()[3L]
         analyse_time <- analyse_time + (end_time - start_time)
         if(!use_try){
-            if(is(res, 'try-error')){
+            if(inherits(res, 'try-error')){
                 debug(analyse)
                 on.exit(myundebug(analyse), add = TRUE)
                 .GlobalEnv$.Random.seed <- current_Random.seed
@@ -403,7 +403,7 @@ mainsim <- function(index, condition, condition.row, generate, analyse, fixed_ob
         }
 
         # if an error was detected in analyse(), try again
-        if(is(res, 'try-error')){
+        if(inherits(res, 'try-error')){
             res[1L] <-
                 gsub('Error in analyse\\(dat = simlist, condition = condition, fixed_objects = fixed_objects) : \\n  ',
                      replacement = '', res[1L])
@@ -454,8 +454,18 @@ mainsim_maxtime <- function(max_time, max_time.start, ...){
         class(out) <- 'timed_out'
         return(out)
     }
-    out <- R.utils::withTimeout(mainsim(...),
-                                timeout = time_left,
-                                onTimeout = 'warning')
-    out
+    with_time_limit(mainsim(...), time_left)
+}
+
+# Returns NULL, with a warning, when expr takes longer than timeout seconds. As
+# R.utils::withTimeout(), but without its set-up time of about 1 ms in every replication
+with_time_limit <- function(expr, timeout){
+    setTimeLimit(cpu=timeout, elapsed=timeout, transient=TRUE)
+    on.exit(setTimeLimit(cpu=Inf, elapsed=Inf, transient=FALSE))
+    tryCatch(expr, error=function(e){
+        limits <- gettext('reached elapsed time limit', 'reached CPU time limit', domain='R')
+        if(!grepl(paste(limits, collapse='|'), conditionMessage(e))) stop(e)
+        warning(conditionMessage(e), call.=FALSE)
+        NULL
+    })
 }

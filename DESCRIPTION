@@ -33,7 +33,6 @@ Imports:
     future,
     future.apply,
     progressr,
-    R.utils,
     codetools,
     clipr,
     e1071,

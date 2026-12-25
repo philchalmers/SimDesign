@@ -104,7 +104,9 @@ addMissing <- function(y, fun = function(y, rate = .1, ...) rep(rate, length(y))
     probs <- fun(y=y, ...)
     stopifnot(length(probs) == length(y))
     stopifnot(all(probs >= 0 & probs <= 1))
-    is_na <- sapply(probs, function(p) sample(c(FALSE, TRUE), 1L, prob = c(1-p, p)))
+    # the draws sample(c(FALSE, TRUE), 1L, prob = c(1-p, p)) would make for each element
+    u <- runif(length(probs))
+    is_na <- ifelse(probs >= .5, u <= probs, u > 1 - probs)
     y[is_na] <- NA
     y
 }
