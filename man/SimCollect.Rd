@@ -17,7 +17,8 @@ SimCollect(
   warning_details = TRUE,
   error_details = TRUE,
   warn_mismatch = TRUE,
-  gc = FALSE
+  gc = FALSE,
+  force = FALSE
 )
 
 aggregate_simulations(...)
@@ -72,6 +73,15 @@ R build session/information mismatched?}
 memory is severely constrained during the file read-ins. Otherwise, the \code{select}
 argument should be used to take more memory-friendly subsets}
 
+\item{force}{logical; collect files whose results come from different designs? Files belong
+together when the same design row (identified by its \code{Design.ID}, which by default is the
+row number) contains the same condition in every file. If this is not the
+case then the function stops, as this usually means that a file was included by accident.
+Set to \code{TRUE} when the additional simulation was included intentionally, in which
+case the rows are matched by the values of their conditions instead: replications of
+identical conditions are combined, and new conditions are added as further rows. All designs
+must contain the same variables. Default is \code{FALSE}}
+
 \item{...}{not used}
 }
 \value{
@@ -105,6 +115,12 @@ final
 # If filename not included, can be extracted from results
 # files <- c(SimExtract(ret1, 'filename'), SimExtract(ret2, 'filename'))
 # final <- SimCollect(files = files)
+
+
+# results from a different design are only included when this is intended
+# design2 <- createDesign(...)   # same variables, new conditions
+# ret3 <- runSimulation(design2, ..., filename='file3')
+# final <- SimCollect(files = c('file1.rds', 'file2.rds', 'file3.rds'), force=TRUE)
 
 
 #################################################

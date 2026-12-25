@@ -35,6 +35,11 @@
   more than one row each (e.g., several `runSimulation()` files of the same
   design) 
   
+- `SimCollect()` now stops when the files contain results from different designs,
+  which were previously combined according to their row numbers. Use
+  `force = TRUE` to include another simulation intentionally, in which case
+  new conditions are added as further rows
+
 - A resumed simulation for which no `seed` was given now uses the seeds of the
   original run for the remaining design rows, so that the stored seeds
   match the results

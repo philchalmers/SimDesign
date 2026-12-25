@@ -58,6 +58,15 @@
 #' @param warn_mismatch logical; print warning information if package versions or
 #'   R build session/information mismatched?
 #'
+#' @param force logical; collect files whose results come from different designs? Files belong
+#'   together when the same design row (identified by its \code{Design.ID}, which by default is the
+#'   row number) contains the same condition in every file. If this is not the
+#'   case then the function stops, as this usually means that a file was included by accident.
+#'   Set to \code{TRUE} when the additional simulation was included intentionally, in which
+#'   case the rows are matched by the values of their conditions instead: replications of
+#'   identical conditions are combined, and new conditions are added as further rows. All designs
+#'   must contain the same variables. Default is \code{FALSE}
+#'
 #' @return returns a \code{data.frame/tibble} with the (weighted) average/aggregate
 #'   of the simulation results
 #'
@@ -96,6 +105,12 @@
 #' # If filename not included, can be extracted from results
 #' # files <- c(SimExtract(ret1, 'filename'), SimExtract(ret2, 'filename'))
 #' # final <- SimCollect(files = files)
+#'
+#'
+#' # results from a different design are only included when this is intended
+#' # design2 <- createDesign(...)   # same variables, new conditions
+#' # ret3 <- runSimulation(design2, ..., filename='file3')
+#' # final <- SimCollect(files = c('file1.rds', 'file2.rds', 'file3.rds'), force=TRUE)
 #'
 #'
 #' #################################################
@@ -195,7 +210,7 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
                        select = NULL, summarise = NULL,
                        check.only = FALSE, target.reps = NULL,
                        warning_details = TRUE, error_details = TRUE,
-                       warn_mismatch = TRUE, gc = FALSE){
+                       warn_mismatch = TRUE, gc = FALSE, force = FALSE){
     if(!is.null(simobj)){
         has_stored_results <- !is.null(SimExtract(simobj, 'results'))
         design.id <- SimExtract(simobj, 'Design.ID')
@@ -287,6 +302,7 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
     if(!length(nmsw)) nmsw <- 'WARNINGS'
     readin <- lapply(readin, function(x) x[ ,!(
         grepl('ERROR', colnames(x)) | grepl('WARNINGS', colnames(x))), drop=FALSE])
+    check_design_names(readin, filenames)
     if(length(unique(sapply(readin, ncol))) > 1L){
         tab <- table(sapply(readin, ncol))
         pick <- filenames[as.integer(names(which.min(tab))) == sapply(readin, ncol)]
@@ -294,23 +310,9 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
                      'The following files had the fewest columns:\n%s'),
                      paste0(pick, collapse='\n')))
     }
-    # files that contain the same design rows form a set, which is labelled by its first row
-    Design.IDs <- lapply(readin, \(x){
-        id <- SimExtract(x, 'Design.ID')
-        if(length(id) == nrow(x)) as.integer(id) else seq_len(nrow(x))
-    })
-    set.index <- sapply(Design.IDs, \(id) id[1L])
-    sets <- unique(Design.IDs)
-    if(anyDuplicated(unlist(lapply(sets, unique))))
-        stop(c('Files contain overlapping but different rows of the design. ',
-               'Please collect the files with the same rows separately, and combine these with rbind()'),
-             call.=FALSE)
+    Design.IDs <- match_design_rows(readin, filenames, force=force)
     Design.ID <- unlist(Design.IDs)
-    unique.set.index <- unique(set.index)
-    full_out <- vector('list', length(unique.set.index))
     readin.old <- readin
-    errors.old <- errors
-    warnings.old <- warnings
     design_names <- attr(readin[[1L]], "design_names")$design
     if(warn_mismatch){
         SIs <- lapply(readin.old, \(x) SimExtract(x, what='sessionInfo'))
@@ -342,14 +344,31 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
     error_seeds <- warning_seeds <- NULL
     error_seeds <- if(error_details)
         dplyr::as_tibble(do.call(cbind,
-                            pad_seeds(lapply(readin.old, \(x) SimExtract(x, 'error_seeds')))), .name_repair = 'minimal')
+                            pad_seeds(collect_seeds_by_file(readin.old, 'error_seeds'))), .name_repair = 'minimal')
     warnings_info <- lapply(readin.old, \(x) SimExtract(x, 'warnings',
                                                         append=FALSE, fuzzy=FALSE))
     warning_seeds <- if(warning_details)
         dplyr::as_tibble(do.call(cbind,
-                                 pad_seeds(lapply(readin.old, \(x) SimExtract(x, 'warning_seeds')))), .name_repair = 'minimal')
+                                 pad_seeds(collect_seeds_by_file(readin.old, 'warning_seeds'))), .name_repair = 'minimal')
+    # Files that contain the same design rows form a set, which is labelled by its first row.
+    # If sets overlap only in part then every row is treated as a separate file
+    sets <- unique(Design.IDs)
+    if(anyDuplicated(unlist(lapply(sets, unique)))){
+        split_counts <- function(x) do.call(c, lapply(x, \(y)
+            lapply(seq_len(nrow(y)), \(i) y[i, , drop=FALSE])))
+        errors <- split_counts(errors)
+        warnings <- split_counts(warnings)
+        readin <- do.call(c, lapply(readin, split_design_rows))
+        Design.IDs <- as.list(Design.ID)
+    }
+    set.index <- sapply(Design.IDs, \(id) id[1L])
+    unique.set.index <- unique(set.index)
+    full_out <- vector('list', length(unique.set.index))
+    readin_sets <- readin
+    errors.old <- errors
+    warnings.old <- warnings
     for(j in unique.set.index){
-        readin <- readin.old[which(j == set.index)]
+        readin <- readin_sets[which(j == set.index)]
         errors <- errors.old[which(j == set.index)]
         warnings <- warnings.old[which(j == set.index)]
         try_errors <- as.data.frame(matrix(0L, nrow(readin[[1L]]), length(nms)))
@@ -363,7 +382,6 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
         pick <- pick & !(colnames(readin[[1L]]) %in% c('SIM_TIME', 'REPLICATIONS', 'SEED'))
         if(check.only)
             ret <- ret[,c(design_names, 'REPLICATIONS')]
-        stopifnot(all(sapply(readin, function(x) length(unique(x$REPLICATIONS)) == 1L)))
         has_stored_results <- !is.null(SimExtract(ret, 'results'))
         for(i in seq_len(length(readin))){
             ret$REPLICATIONS <- ret$REPLICATIONS + readin[[i]]$REPLICATIONS
@@ -477,6 +495,7 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
         warning("Simulation results do not contain the same number of REPLICATIONS")
     extra_info1$total_elapsed_time <- sum(out$SIM_TIME)
     extra_info1$number_of_conditions <- nrow(out)
+    extra_info1$Design.ID <- unlist(Design.IDs[match(sort(unique.set.index), set.index)])
     extra_info1$ncores <- ncores
     if(error_details){
         attr(out, 'ERROR_msg') <- errors_info
@@ -494,6 +513,73 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
         saveRDS(out, filename)
     }
     out
+}
+
+# Files without any errors/warnings have empty seed objects, which cannot be column-bound
+collect_seeds_by_file <- function(readin, what)
+    Filter(\(x) length(x) > 0L, lapply(readin, \(x) SimExtract(x, what)))
+
+# Files can only be collected when their designs have the same variables
+check_design_names <- function(readin, filenames){
+    nms <- lapply(readin, \(x) attr(x, 'design_names')$design)
+    same <- sapply(nms, \(x) setequal(x, nms[[1L]]))
+    if(!all(same))
+        stop(sprintf('Designs do not contain the same variables. The following files differ from \"%s\":\n%s',
+                     filenames[1L], paste0(filenames[!same], collapse='\n')), call.=FALSE)
+    invisible(TRUE)
+}
+
+# Design.ID of every row in each file. The same ID must refer to the same condition, which
+# is not the case when the files come from designs that were created separately. With force the rows
+# are then matched by the values of their conditions
+match_design_rows <- function(readin, filenames, force = FALSE){
+    conditions <- lapply(readin, \(x){
+        design <- as.data.frame(x)[ , attr(readin[[1L]], 'design_names')$design, drop=FALSE]
+        lapply(seq_len(nrow(design)), \(i) unname(as.list(design[i, , drop=FALSE])))
+    })
+    IDs <- lapply(readin, \(x){
+        id <- SimExtract(x, 'Design.ID')
+        if(length(id) == nrow(x)) as.integer(id) else seq_len(nrow(x))
+    })
+    same <- function(x, y) identical(x, y) || isTRUE(all.equal(x, y, check.attributes=FALSE))
+    file <- rep(seq_along(IDs), lengths(IDs))
+    id <- unlist(IDs)
+    condition <- do.call(c, conditions)
+    first <- match(id, id)
+    differs <- !mapply(same, condition, condition[first])
+    if(!any(differs)) return(IDs)
+    if(!force)
+        stop(c(sprintf('Files contain results from different designs. The following do not match \"%s\":\n%s',
+                       filenames[file[first[differs][1L]]],
+                       paste0(unique(filenames[file[differs]]), collapse='\n')),
+               '\nUse force = TRUE if these were included intentionally'), call.=FALSE)
+    known <- which(!differs & first == seq_along(id))
+    next_id <- max(id)
+    for(i in which(differs)){
+        match_known <- Position(\(k) same(condition[[i]], condition[[k]]), known)
+        if(is.na(match_known)){
+            id[i] <- next_id <- next_id + 1L
+            known <- c(known, i)
+        } else id[i] <- id[known[match_known]]
+    }
+    unname(split(id, file))
+}
+
+# One object per design row, where each contains only its own replications
+split_design_rows <- function(x){
+    n <- nrow(x)
+    if(n == 1L) return(list(x))
+    has_stored_results <- !is.null(SimExtract(x, 'results'))
+    results <- if(has_stored_results) results_by_row(x)
+    lapply(seq_len(n), \(i){
+        ret <- x[i, , drop=FALSE]
+        extra_info <- attr(x, 'extra_info')
+        if(has_stored_results)
+            extra_info$stored_results <- if(is.data.frame(results[[i]])) results[[i]] else results[i]
+        attr(ret, 'extra_info') <- extra_info
+        attr(ret, 'design_names') <- attr(x, 'design_names')
+        ret
+    })
 }
 
 # Split the stored replications into a list with one element per design row

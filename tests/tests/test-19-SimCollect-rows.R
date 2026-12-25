@@ -51,7 +51,13 @@ test_that('SimCollect pools replications by design row', {
     out <- SimCollect(files = c('b2.rds', 'b3.rds'))
     expect_equal(out$mean, (b2$mean + b3$mean) / 2)
     run(Design[2:3, ], 20, 'b4')
-    expect_error(SimCollect(files = c('b1.rds', 'b4.rds')), 'overlapping')
+    # partial overlap (mu = 100 is in both files)
+    b4 <- readRDS('b4.rds')
+    out <- suppressWarnings(SimCollect(files = c('b1.rds', 'b4.rds')))
+    expect_equal(out$row_mu, c(0, 100, 200))
+    expect_equal(out$REPLICATIONS, c(20, 40, 20))
+    expect_equal(out$mean, c(b1$mean[1], (b1$mean[2] + b4$mean[1]) / 2, b4$mean[2]))
+    expect_equal(out$mean, by_mu(out))
 
     # lists returned by Summarise() and Analyse()
     Summarise_list <- function(condition, results, fixed_objects)
@@ -101,4 +107,85 @@ test_that('SimCollect compares versions of the packages that files share', {
         expect_warning(SimCollect(files = c('f1.rds', 'f3.rds')), 'versions mismatched'))
     expect_true(any(grepl(changed$package[2], printed, fixed = TRUE)))
     expect_true(any(grepl('1 x 5|1 × 5', printed)))
+})
+
+test_that('SimCollect stops for different designs unless forced', {
+
+    library(SimDesign)
+    owd <- setwd(tempfile('collect') |> (\(d){ dir.create(d); d })())
+    on.exit(setwd(owd))
+
+    Generate <- function(condition, fixed_objects) rnorm(5, condition$mu)
+    Analyse <- function(condition, dat, fixed_objects) {
+        if(condition$mu == 100 && runif(1) < .3) stop('failed')
+        c(m = mean(dat))
+    }
+    Summarise <- function(condition, results, fixed_objects)
+        c(mean = mean(results$m), row_mu = condition$mu, n = nrow(results))
+    run <- function(design, filename, ...)
+        runSimulation(design, replications = 20, generate = Generate, analyse = Analyse,
+                      summarise = Summarise, filename = filename, verbose = FALSE,
+                      progress = FALSE, ...)
+    Design <- createDesign(mu = c(0, 100))
+    r1 <- run(Design, 'a1', seed = 1:2)
+    r2 <- run(Design, 'a2', seed = 3:4)
+    new <- run(createDesign(mu = 200), 'new', seed = 5)          # one new condition
+    part <- run(createDesign(mu = c(100, 300)), 'part', seed = 6:7)  # one old, one new
+
+    expect_error(SimCollect(files = c('a1.rds', 'new.rds')), 'different designs')
+    expect_error(SimCollect(files = c('a1.rds', 'a2.rds', 'part.rds')), 'part.rds')
+    expect_error(SimCollect(files = c('a1.rds', 'new.rds'), check.only = TRUE), 'different designs')
+
+    out <- SimCollect(files = c('a1.rds', 'new.rds'), force = TRUE)
+    expect_equal(out$mu, c(0, 100, 200))
+    expect_equal(out$row_mu, out$mu)
+    expect_equal(out$mean, c(r1$mean, new$mean))
+    expect_equal(nrow(SimResults(out)), 60L)
+
+    out <- suppressWarnings(SimCollect(files = c('a1.rds', 'a2.rds', 'part.rds', 'new.rds'),
+                                       force = TRUE))
+    expect_equal(out$mu, c(0, 100, 300, 200))
+    expect_equal(out$row_mu, out$mu)
+    expect_equal(out$REPLICATIONS, c(40, 60, 20, 20))
+    expect_equal(out$n, out$REPLICATIONS)
+    expect_equal(out$mean[2], mean(c(r1$mean[2], r2$mean[2], part$mean[1])))
+    expect_equal(out$ERRORS[2], r1$ERRORS[2] + r2$ERRORS[2] + part$ERRORS[1])
+    expect_equal(as.numeric(SimExtract(out, 'errors', append = FALSE)[[1]][2]), out$ERRORS[2])
+
+    # the collected object can be collected again
+    saveRDS(out, 'c.rds')
+    again <- suppressWarnings(SimCollect(files = c('c.rds', 'c.rds')))
+    expect_equal(again$mean, out$mean)
+    expect_equal(again$REPLICATIONS, 2 * out$REPLICATIONS)
+
+    # only some of the files contain errors, one row per file as in array jobs
+    e1 <- run(Design[1, ], 'e1', seed = 1)
+    e2 <- run(Design[2, ], 'e2', seed = 2)
+    expect_false('ERRORS' %in% colnames(e1))
+    out <- SimCollect(files = c('e1.rds', 'e2.rds'))
+    expect_equal(out$ERRORS, c(NA, e2$ERRORS))
+    expect_equal(ncol(SimExtract(out, 'error_seeds')), e2$ERRORS)
+
+    # force does not change the results when the designs are the same
+    expect_equal(SimCollect(files = c('a1.rds', 'a2.rds'), force = TRUE)$mean,
+                 SimCollect(files = c('a1.rds', 'a2.rds'))$mean)
+
+    # rows of the same design are not different designs
+    sub <- run(Design[2, ], 'sub', seed = 8)
+    out <- suppressWarnings(SimCollect(files = c('a1.rds', 'sub.rds')))
+    expect_equal(out$REPLICATIONS, c(20, 40))
+
+    # designs with other variables cannot be collected
+    run(createDesign(mu = 1, other = 1), 'other')
+    expect_error(SimCollect(files = c('a1.rds', 'other.rds'), force = TRUE), 'same variables')
+
+    # list columns in the design
+    D1 <- createDesign(mu = 1, x = list(a = 1:3, b = 4:5))
+    D2 <- createDesign(mu = 1, x = list(a = 1:3, b = 4:6))
+    for(i in 1:2) run(D1, paste0('l', i))
+    run(D2, 'l3')
+    expect_equal(SimCollect(files = c('l1.rds', 'l2.rds'))$REPLICATIONS, c(40, 40))
+    expect_error(SimCollect(files = c('l1.rds', 'l3.rds')), 'different designs')
+    expect_equal(suppressWarnings(SimCollect(files = c('l1.rds', 'l3.rds'), force = TRUE))$REPLICATIONS,
+                 c(40, 20, 20))
 })
