@@ -10,15 +10,6 @@
   simulation. Also works for array jobs via `runArraySimulation()`, where the
   temporary files are named after the array ID (suggested in #81)
 
-- A resumed simulation for which no `seed` was given now uses the seeds of the
-  original run for the remaining design rows, so that the stored seeds
-  match the results
-
-- With `control = list(include_replication_index = TRUE)` the `REPLICATION`
-  column in the stored results now contains the index of each replication
-  rather than 0, and `reSummarise()` no longer passes this column to the
-  `summarise` function
-
 - The same `seed` now gives the same results in `runSimulation()` and
   `runArraySimulation()` regardless of how the replications are run: serially,
   on any number of cores, with `parallel = 'future'`, or as array jobs.
@@ -27,12 +18,6 @@
   that existing seeds give different results than in earlier versions. Use
   `control = list(replication_streams = FALSE)` for the previous behaviour
   (suggested in #101)
-
-- `reSummarise()` now gives correct summaries for objects from `runSimulation()`
-  whose design rows have different numbers of replications (e.g.,
-  `replications = c(500, 1000)`). Previously the stored results were divided over the
-  design rows using the number of replications in the first row. Fatally
-  terminated rows are now returned with `NA`s
 
 - Replications evaluated on a cluster are now load balanced: they are sent to the
   cores in small chunks, and a core that finishes early receives more of them.
@@ -48,10 +33,25 @@
 
 - `SimCollect()` now pools the replications by design row when the files contain
   more than one row each (e.g., several `runSimulation()` files of the same
-  design). 
+  design) 
+  
+- A resumed simulation for which no `seed` was given now uses the seeds of the
+  original run for the remaining design rows, so that the stored seeds
+  match the results
 
 - `SimCollect()` no longer fails when files were saved with different sets of
   loaded packages, and only reports packages whose versions differ
+  
+- `reSummarise()` now gives correct summaries for objects from `runSimulation()`
+  whose design rows have different numbers of replications (e.g.,
+  `replications = c(500, 1000)`). Previously the stored results were divided over the
+  design rows using the number of replications in the first row. Fatally
+  terminated rows are now returned with `NA`s
+  
+- With `control = list(include_replication_index = TRUE)` the `REPLICATION`
+  column in the stored results now contains the index of each replication
+  rather than 0, and `reSummarise()` no longer passes this column to the
+  `summarise` function
 
 ## Changes in SimDesign 2.29
 
