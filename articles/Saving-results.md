@@ -135,6 +135,32 @@ though these are generally only useful under exceptional circumstances
 (e.g., when the generate-analyse results are unusual but did not throw a
 warning or error message, yet should be inspected interactively).
 
+### Saving progress within a condition
+
+By default the temporary file is updated whenever a row in the `design`
+has been completed, so an interruption loses the replications of the row
+that was being evaluated. When single conditions take hours the
+replications can be saved in smaller blocks as well. For instance, the
+following saves the results after every 500 replications
+
+``` r
+
+res <- runSimulation(design=Design, replications=10000, generate=Generate, 
+                     analyse=Analyse, summarise=Summarise,
+                     save_details=list(checkpoint=500))
+```
+
+Running the same code again after an interruption continues from the
+last block that was saved. As each replication has its own random number
+stream the final results are identical to those of a simulation that was
+not interrupted, even if the number of cores is changed in between. The
+cores wait for each other at the end of every block, so blocks should
+contain many times more replications than there are cores.
+
+On a cluster where the job may resume on another node also set
+`save_details = list(checkpoint=500, compname='some_name')`, because the
+names of the temporary files include the name of the computer.
+
 ## `store_results` (`TRUE` by default)
 
 Passing `store_results = TRUE` stores the `results` object information

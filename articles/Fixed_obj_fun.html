@@ -36,7 +36,9 @@
     <li><a class="dropdown-item" href="../articles/Fixed_obj_fun.html">Exporting objects and functions from the workspace</a></li>
     <li><a class="dropdown-item" href="../articles/HPC-computing.html">Distributing jobs for high-performance computing (HPC) clusters (e.g., via Slurm)</a></li>
     <li><a class="dropdown-item" href="../articles/MultipleAnalyses.html">Multiple analysis functions</a></li>
+    <li><a class="dropdown-item" href="../articles/Non-convergence.html">Handling non-convergence</a></li>
     <li><a class="dropdown-item" href="../articles/Parallel-computing.html">Parallel computing information</a></li>
+    <li><a class="dropdown-item" href="../articles/Planning-reporting.html">From a plan to reported results</a></li>
     <li><a class="dropdown-item" href="../articles/Saving-results.html">Saving simulation results and state</a></li>
     <li><a class="dropdown-item" href="../articles/SimDesign-intro.html">Introduction to the SimDesign package</a></li>
   </ul>
@@ -73,7 +75,7 @@
                         <h4 data-toc-skip class="author">Phil
 Chalmers</h4>
             
-            <h4 data-toc-skip class="date">2026-12-24</h4>
+            <h4 data-toc-skip class="date">2026-12-25</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/philchalmers/SimDesign/blob/main/vignettes/Fixed_obj_fun.Rmd" class="external-link"><code>vignettes/Fixed_obj_fun.Rmd</code></a></small>
       <div class="d-none name"><code>Fixed_obj_fun.Rmd</code></div>
@@ -243,9 +245,9 @@ defined objects contain a large amount of code or information.</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
 <span><span class="co">##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               </span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.043         <span style="text-decoration: underline;">1</span>000 0.20s     488<span style="text-decoration: underline;">349</span>520 Thu Dec 24 19:07:18 2026</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.046         <span style="text-decoration: underline;">1</span>000 0.24s     469<span style="text-decoration: underline;">344</span>150 Thu Dec 24 19:07:18 2026</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.053         <span style="text-decoration: underline;">1</span>000 0.20s    <span style="text-decoration: underline;">1</span>550<span style="text-decoration: underline;">099</span>436 Thu Dec 24 19:07:19 2026</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.043         <span style="text-decoration: underline;">1</span>000 0.20s     488<span style="text-decoration: underline;">349</span>520 Fri Dec 25 01:31:14 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.046         <span style="text-decoration: underline;">1</span>000 0.24s     469<span style="text-decoration: underline;">344</span>150 Fri Dec 25 01:31:15 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.053         <span style="text-decoration: underline;">1</span>000 0.21s    <span style="text-decoration: underline;">1</span>550<span style="text-decoration: underline;">099</span>436 Fri Dec 25 01:31:15 2026</span></span></code></pre>
 <p>By placing objects in a list and passing this to
 <code>fixed_objects</code>, the objects are safely exported to all
 relevant functions. Furthermore, running this code in parallel will also

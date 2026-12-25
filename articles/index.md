@@ -11,8 +11,12 @@
   Slurm)](http://philchalmers.github.io/SimDesign/articles/HPC-computing.md):
 - [Multiple analysis
   functions](http://philchalmers.github.io/SimDesign/articles/MultipleAnalyses.md):
+- [Handling
+  non-convergence](http://philchalmers.github.io/SimDesign/articles/Non-convergence.md):
 - [Parallel computing
   information](http://philchalmers.github.io/SimDesign/articles/Parallel-computing.md):
+- [From a plan to reported
+  results](http://philchalmers.github.io/SimDesign/articles/Planning-reporting.md):
 - [Saving simulation results and
   state](http://philchalmers.github.io/SimDesign/articles/Saving-results.md):
 - [Introduction to the SimDesign

@@ -838,6 +838,31 @@ Therefore, and as is covered in the next section, a new job must be
 submitted to the scheduler that is mindful of the initial simulation
 history (particularly, the `.Random.seed` states).
 
+Alternatively, the progress of each job can be saved while it is
+running. With the following the results are stored after every 100
+replications, in temporary files that are named after the array ID.
+
+``` r
+
+# save after every 100 replications
+runArraySimulation(design=Design300, replications=replications,
+                   generate=Generate, analyse=Analyse,
+                   summarise=Summarise, iseed=iseed, arrayID=arrayID, 
+                   dirname='mysimfiles', filename='mysim',
+                   save_details=list(checkpoint=100))   
+```
+
+If Slurm terminates a job then submit the same script again with the
+array IDs that did not finish, for instance
+`sbatch --array=14,57 mysim.slurm`, where `SimCheck('mysimfiles/')`
+lists the files that are missing. These jobs continue after the last
+replications that were saved, on whichever node they are assigned to,
+and return the same results as if they had not been terminated. This
+does require that the script, including `iseed`, was not changed, and
+that all submissions use the same working directory. Do not combine this
+with `max_time`, as a job that stopped at this limit is considered
+complete and will not be continued.
+
 ### Uploading array jobs related to previous array submissions
 
 Related to early termination issue above is what to do about the missing

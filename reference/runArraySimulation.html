@@ -40,7 +40,9 @@ vignette for a brief tutorial of this setup."></head><body>
     <li><a class="dropdown-item" href="../articles/Fixed_obj_fun.html">Exporting objects and functions from the workspace</a></li>
     <li><a class="dropdown-item" href="../articles/HPC-computing.html">Distributing jobs for high-performance computing (HPC) clusters (e.g., via Slurm)</a></li>
     <li><a class="dropdown-item" href="../articles/MultipleAnalyses.html">Multiple analysis functions</a></li>
+    <li><a class="dropdown-item" href="../articles/Non-convergence.html">Handling non-convergence</a></li>
     <li><a class="dropdown-item" href="../articles/Parallel-computing.html">Parallel computing information</a></li>
+    <li><a class="dropdown-item" href="../articles/Planning-reporting.html">From a plan to reported results</a></li>
     <li><a class="dropdown-item" href="../articles/Saving-results.html">Saving simulation results and state</a></li>
     <li><a class="dropdown-item" href="../articles/SimDesign-intro.html">Introduction to the SimDesign package</a></li>
   </ul></li>
@@ -184,7 +186,16 @@ file</p></dd>
 
 <dt id="arg-save-details">save_details<a class="anchor" aria-label="anchor" href="#arg-save-details"></a></dt>
 <dd><p>optional list of extra file saving details.
-See <code><a href="runSimulation.html">runSimulation</a></code></p></dd>
+  See <code><a href="runSimulation.html">runSimulation</a></code>.</p>
+<p>Specifically, <code>save_details = list(checkpoint = 500)</code> saves the progress of each job after
+  every 500 replications, so that a job that was terminated by the scheduler continues from there when
+  it is submitted again with the same <code>arrayID</code>, and returns the same results as a job that
+  was not terminated. The temporary files are stored in the working directory (or <code>out_rootdir</code>)
+  and are named after <code>filename</code>, the array ID, and the row in <code>design</code>, so jobs may run at
+  the same time and may continue on another node. They are removed when the job is complete.
+  Only submit jobs again whose final file is missing (see
+  <code><a href="SimCheck.html">SimCheck</a></code>), and note that a job which stopped because it reached
+  <code>max_time</code> is complete, and so will not continue</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>

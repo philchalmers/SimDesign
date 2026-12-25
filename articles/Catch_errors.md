@@ -187,9 +187,9 @@ print(result)
     ## # A tibble: 3 × 8
     ##       N       bias REPLICATIONS SIM_TIME       SEED COMPLETED    ERRORS WARNINGS
     ##   <dbl>      <dbl>        <dbl> <chr>         <int> <chr>         <int>    <int>
-    ## 1    10  0.0019075          100 0.04s    1140350788 Thu Dec 24 …     44       65
-    ## 2    20  0.0081688          100 0.03s     312928385 Thu Dec 24 …     32       60
-    ## 3    30 -0.014509           100 0.04s     866248189 Thu Dec 24 …     42       55
+    ## 1    10  0.0019075          100 0.04s    1140350788 Fri Dec 25 …     44       65
+    ## 2    20  0.0081688          100 0.04s     312928385 Fri Dec 25 …     32       60
+    ## 3    30 -0.014509           100 0.04s     866248189 Fri Dec 25 …     42       55
 
 What you’ll immediately notice from this output object is that counts of
 the error and warning messages have been appended to the `result`

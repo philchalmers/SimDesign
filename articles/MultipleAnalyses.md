@@ -243,6 +243,12 @@ Summarise <- function(condition, results, fixed_objects) {
 }
 ```
 
+Note that the [`stop()`](https://rdrr.io/r/base/stop.html) calls above
+cause new data to be drawn for *both* analyses whenever one of them does
+not converge. This is harmless here because failures are rare, but can
+affect the comparison when they are not. See the vignette *“Handling
+non-convergence”* for alternatives.
+
 ``` r
 
 res <- runSimulation(Design, replications=100, verbose=FALSE, parallel=TRUE,

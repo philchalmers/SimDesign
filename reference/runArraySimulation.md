@@ -126,7 +126,21 @@ runArraySimulation(
 - save_details:
 
   optional list of extra file saving details. See
-  [`runSimulation`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md)
+  [`runSimulation`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md).
+
+  Specifically, `save_details = list(checkpoint = 500)` saves the
+  progress of each job after every 500 replications, so that a job that
+  was terminated by the scheduler continues from there when it is
+  submitted again with the same `arrayID`, and returns the same results
+  as a job that was not terminated. The temporary files are stored in
+  the working directory (or `out_rootdir`) and are named after
+  `filename`, the array ID, and the row in `design`, so jobs may run at
+  the same time and may continue on another node. They are removed when
+  the job is complete. Only submit jobs again whose final file is
+  missing (see
+  [`SimCheck`](http://philchalmers.github.io/SimDesign/reference/SimCheck.md)),
+  and note that a job which stopped because it reached `max_time` is
+  complete, and so will not continue
 
 - control:
 

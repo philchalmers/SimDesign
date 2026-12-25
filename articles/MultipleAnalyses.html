@@ -36,7 +36,9 @@
     <li><a class="dropdown-item" href="../articles/Fixed_obj_fun.html">Exporting objects and functions from the workspace</a></li>
     <li><a class="dropdown-item" href="../articles/HPC-computing.html">Distributing jobs for high-performance computing (HPC) clusters (e.g., via Slurm)</a></li>
     <li><a class="dropdown-item" href="../articles/MultipleAnalyses.html">Multiple analysis functions</a></li>
+    <li><a class="dropdown-item" href="../articles/Non-convergence.html">Handling non-convergence</a></li>
     <li><a class="dropdown-item" href="../articles/Parallel-computing.html">Parallel computing information</a></li>
+    <li><a class="dropdown-item" href="../articles/Planning-reporting.html">From a plan to reported results</a></li>
     <li><a class="dropdown-item" href="../articles/Saving-results.html">Saving simulation results and state</a></li>
     <li><a class="dropdown-item" href="../articles/SimDesign-intro.html">Introduction to the SimDesign package</a></li>
   </ul>
@@ -73,7 +75,7 @@
                         <h4 data-toc-skip class="author">Phil
 Chalmers</h4>
             
-            <h4 data-toc-skip class="date">2026-12-24</h4>
+            <h4 data-toc-skip class="date">2026-12-25</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/philchalmers/SimDesign/blob/main/vignettes/MultipleAnalyses.Rmd" class="external-link"><code>vignettes/MultipleAnalyses.Rmd</code></a></small>
       <div class="d-none name"><code>MultipleAnalyses.Rmd</code></div>
@@ -303,6 +305,11 @@ obtained from that source.</p>
 <span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bias<span class="op">=</span><span class="va">obt_bias</span>, RMSE<span class="op">=</span><span class="va">obt_RMSE</span><span class="op">)</span></span>
 <span>    <span class="va">ret</span></span>
 <span><span class="op">}</span></span></code></pre></div>
+<p>Note that the <code><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop()</a></code> calls above cause new data to be
+drawn for <em>both</em> analyses whenever one of them does not converge.
+This is harmless here because failures are rare, but can affect the
+comparison when they are not. See the vignette <em>“Handling
+non-convergence”</em> for alternatives.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications<span class="op">=</span><span class="fl">100</span>, verbose<span class="op">=</span><span class="cn">FALSE</span>, parallel<span class="op">=</span><span class="cn">TRUE</span>,</span>
 <span>                     generate<span class="op">=</span><span class="va">Generate</span>, </span>

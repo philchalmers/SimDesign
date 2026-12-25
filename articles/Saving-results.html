@@ -36,7 +36,9 @@
     <li><a class="dropdown-item" href="../articles/Fixed_obj_fun.html">Exporting objects and functions from the workspace</a></li>
     <li><a class="dropdown-item" href="../articles/HPC-computing.html">Distributing jobs for high-performance computing (HPC) clusters (e.g., via Slurm)</a></li>
     <li><a class="dropdown-item" href="../articles/MultipleAnalyses.html">Multiple analysis functions</a></li>
+    <li><a class="dropdown-item" href="../articles/Non-convergence.html">Handling non-convergence</a></li>
     <li><a class="dropdown-item" href="../articles/Parallel-computing.html">Parallel computing information</a></li>
+    <li><a class="dropdown-item" href="../articles/Planning-reporting.html">From a plan to reported results</a></li>
     <li><a class="dropdown-item" href="../articles/Saving-results.html">Saving simulation results and state</a></li>
     <li><a class="dropdown-item" href="../articles/SimDesign-intro.html">Introduction to the SimDesign package</a></li>
   </ul>
@@ -73,7 +75,7 @@
                         <h4 data-toc-skip class="author">Phil
 Chalmers</h4>
             
-            <h4 data-toc-skip class="date">2026-12-24</h4>
+            <h4 data-toc-skip class="date">2026-12-25</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/philchalmers/SimDesign/blob/main/vignettes/Saving-results.Rmd" class="external-link"><code>vignettes/Saving-results.Rmd</code></a></small>
       <div class="d-none name"><code>Saving-results.Rmd</code></div>
@@ -185,6 +187,30 @@ replication can be saved by passing
 under exceptional circumstances (e.g., when the generate-analyse results
 are unusual but did not throw a warning or error message, yet should be
 inspected interactively).</p>
+<div class="section level3">
+<h3 id="saving-progress-within-a-condition">Saving progress within a condition<a class="anchor" aria-label="anchor" href="#saving-progress-within-a-condition"></a>
+</h3>
+<p>By default the temporary file is updated whenever a row in the
+<code>design</code> has been completed, so an interruption loses the
+replications of the row that was being evaluated. When single conditions
+take hours the replications can be saved in smaller blocks as well. For
+instance, the following saves the results after every 500
+replications</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span>design<span class="op">=</span><span class="va">Design</span>, replications<span class="op">=</span><span class="fl">10000</span>, generate<span class="op">=</span><span class="va">Generate</span>, </span>
+<span>                     analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span>,</span>
+<span>                     save_details<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>checkpoint<span class="op">=</span><span class="fl">500</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Running the same code again after an interruption continues from the
+last block that was saved. As each replication has its own random number
+stream the final results are identical to those of a simulation that was
+not interrupted, even if the number of cores is changed in between. The
+cores wait for each other at the end of every block, so blocks should
+contain many times more replications than there are cores.</p>
+<p>On a cluster where the job may resume on another node also set
+<code>save_details = list(checkpoint=500, compname='some_name')</code>,
+because the names of the temporary files include the name of the
+computer.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="store_results-true-by-default">
@@ -199,7 +225,7 @@ simulation at a later time. After the simulation is complete, these
 results can be extracted using <code>SimResults(res)</code> (or more
 generally with <code>SimExtract(res, what = 'results')</code>). For
 example,</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># store_results=TRUE by default</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">3</span>, </span>
 <span>              generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span>
@@ -238,7 +264,7 @@ hard-drive and released from memory. Note that when using
 <code>save_results</code> the <code>save</code> flag is automatically
 set to <code>TRUE</code> to ensure that the simulation state is
 correctly tracked.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">1000</span>, save_results<span class="op">=</span><span class="cn">TRUE</span>,</span>
 <span>                     generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span>
 <span><span class="va">dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -250,7 +276,7 @@ the computer node name and a prefixed <code>'SimDesign-results'</code>
 character string. Each file contains the respective simulation results
 (including errors and warnings), which can be read in directly with
 <code><a href="../reference/SimRead.html">SimRead()</a></code>:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">row1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimRead.html">SimRead</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">directory</span>, <span class="st">'/results-row-1'</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">row1</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## List of 6</span></span>
@@ -266,13 +292,13 @@ character string. Each file contains the respective simulation results
 <span><span class="co">##   ..- attr(*, "dimnames")=List of 1</span></span>
 <span><span class="co">##   .. ..$ warnings: NULL</span></span>
 <span><span class="co">##  $ warning_seeds: NULL</span></span></code></pre>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">row1</span><span class="op">$</span><span class="va">condition</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 1</span></span></span>
 <span><span class="co">##       N</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span>    10</span></span></code></pre>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">row1</span><span class="op">$</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##        p</span></span>
 <span><span class="co">## 1 0.0133</span></span>
@@ -282,7 +308,7 @@ character string. Each file contains the respective simulation results
 <span><span class="co">## 5 0.6666</span></span>
 <span><span class="co">## 6 0.3495</span></span></code></pre>
 <p>or, equivalently, with the <code><a href="../reference/SimResults.html">SimResults()</a></code> function</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># first row</span></span>
 <span><span class="va">row1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">res</span>, which <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">row1</span><span class="op">)</span></span></code></pre></div>
@@ -294,7 +320,7 @@ can read-in all simulation results at once (only recommended if RAM can
 hold all the information), or simply hand pick which ones should be
 inspected. For example, here is how all the saved results can be
 inspected:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">input</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">input</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## tibble [3,000 × 2] (S3: tbl_df/tbl/data.frame)</span></span>
@@ -303,7 +329,7 @@ inspected:</p>
 <p>Should the need arise to remove the results directory then the
 <code><a href="../reference/SimClean.html">SimClean()</a></code> function is the easiest way to remove all
 unwanted files and directories.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/SimClean.html">SimClean</a></span><span class="op">(</span>results <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

@@ -634,6 +634,26 @@ print(x, list2char = TRUE, ...)
       information to using the `qs2` format. If not specified the
       following will be used: `paste0('SIMDESIGN-TEMPFILE_', compname)`
 
+  `checkpoint`
+
+  :   number of replications after which to save the progress *within* a
+      `design` row (e.g., `save_details = list(checkpoint = 500)`). If
+      the simulation is interrupted then running the same code again
+      continues after the last replication that was saved, and returns
+      the same results as a simulation that was not interrupted, also
+      when the number of cores has changed. By default progress is only
+      saved after each complete row.
+
+      The cores wait for each other before every save, so for efficiency
+      choose a number that is many times the number of cores, and that
+      takes minutes rather than seconds to evaluate. Requires
+      `save = TRUE` and a `summarise` function. When jobs may be resumed
+      on another computer (e.g., another node of an HPC cluster) set
+      `compname` as well, as the temporary files are otherwise named
+      after the computer. Also supported by
+      [`runArraySimulation`](http://philchalmers.github.io/SimDesign/reference/runArraySimulation.md),
+      which names these files after the array ID
+
 - control:
 
   a list for extra information flags for controlling less commonly used
@@ -738,15 +758,31 @@ print(x, list2char = TRUE, ...)
       however be aware that too many warnings messages raised during the
       simulation implementation could cause RAM related issues.
 
+  `load_balance`
+
+  :   logical; send the replications to the cores in small chunks, where
+      a core receives its next chunk whenever it has finished one? This
+      keeps all cores busy when some replications take longer than
+      others, and does not affect the results, as each replication has
+      its own random number stream (see `replication_streams`, without
+      which the replications are not balanced).
+
+      Default is `TRUE` when using a cluster and `FALSE` when
+      `parallel = 'future'`, because some `future` plans have a high
+      cost per chunk (e.g., submitting a job to a scheduler). Has no
+      effect when `cl` was created by
+      [`mirai::make_cluster()`](https://mirai.r-lib.org/reference/make_cluster.html),
+      which hands out its work in turn; use `parallel = TRUE` without
+      `cl` instead
+
   `replication_streams`
 
   :   logical (default is `TRUE`); give every replication its own
       L'Ecuyer-CMRG random number stream, derived from the `seed` of the
       respective `design` row? When `TRUE` the same `seed` gives the
       same results whether the replications are evaluated on a single
-      core, on any number of cores (including when load balancing via
-      `pbapply::pboptions(use_lb = TRUE)`), with `parallel = 'future'`,
-      or by
+      core, on any number of cores (including with `load_balance`), with
+      `parallel = 'future'`, or by
       [`runArraySimulation`](http://philchalmers.github.io/SimDesign/reference/runArraySimulation.md)
       with `seed = genSeeds(design, iseed = iseed)`. The random numbers
       used in the `prepare` and `summarise` functions, and in the
@@ -1198,9 +1234,9 @@ Final
 #> # A tibble: 3 × 7
 #>       N      mu      SE REPLICATIONS SIM_TIME       SEED COMPLETED              
 #>   <dbl>   <dbl>   <dbl>        <dbl> <chr>         <int> <chr>                  
-#> 1    10 12.250  0.30579            2 0.00s     533810122 Thu Dec 24 19:07:06 20…
-#> 2    20  9.8396 0.56258            2 0.00s    1340659367 Thu Dec 24 19:07:06 20…
-#> 3    30  9.9581 0.30828            2 0.00s     881068069 Thu Dec 24 19:07:06 20…
+#> 1    10 12.250  0.30579            2 0.00s     533810122 Fri Dec 25 01:31:03 20…
+#> 2    20  9.8396 0.56258            2 0.00s    1340659367 Fri Dec 25 01:31:03 20…
+#> 3    30  9.9581 0.30828            2 0.00s     881068069 Fri Dec 25 01:31:03 20…
 (results <- SimResults(Final))
 #> # A tibble: 6 × 2
 #>       N  mean
@@ -1226,9 +1262,9 @@ Final_rep
 #> # A tibble: 3 × 7
 #>       N      mu      SE REPLICATIONS SIM_TIME       SEED COMPLETED              
 #>   <dbl>   <dbl>   <dbl>        <dbl> <chr>         <int> <chr>                  
-#> 1    10 12.250  0.30579            2 0.00s     533810122 Thu Dec 24 19:07:07 20…
-#> 2    20  9.8396 0.56258            2 0.00s    1340659367 Thu Dec 24 19:07:07 20…
-#> 3    30  9.9581 0.30828            2 0.00s     881068069 Thu Dec 24 19:07:07 20…
+#> 1    10 12.250  0.30579            2 0.00s     533810122 Fri Dec 25 01:31:03 20…
+#> 2    20  9.8396 0.56258            2 0.00s    1340659367 Fri Dec 25 01:31:03 20…
+#> 3    30  9.9581 0.30828            2 0.00s     881068069 Fri Dec 25 01:31:03 20…
 (results <- SimResults(Final_rep))
 #> # A tibble: 6 × 2
 #>       N  mean

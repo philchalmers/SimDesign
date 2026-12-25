@@ -82,6 +82,29 @@ results from these versions use the same setup as before and include
 runSimulation(..., seed = seed, control = list(replication_streams = FALSE))
 ```
 
+#### Load balancing
+
+Replications can differ in how long they take, for instance when an
+estimator needs more iterations in some data sets. To keep all cores
+busy the replications are sent in small chunks, and a core that has
+finished its chunk receives the next one. As every replication has its
+own random numbers the results do not depend on which core evaluated it.
+Balancing is on by default for clusters, and can be turned off with
+
+``` r
+
+runSimulation(..., parallel = TRUE, control = list(load_balance = FALSE))
+```
+
+With `parallel = "future"` it is off by default, as each chunk is a
+separate future, which is costly for some plans (e.g., when it is
+submitted as a job to a scheduler). Use
+`control = list(load_balance = TRUE)` for plans on a single computer.
+Clusters that were created by
+[`mirai::make_cluster()`](https://mirai.r-lib.org/reference/make_cluster.html)
+and passed to `cl` cannot be balanced, because they hand out the work in
+turn, whether or not a core is still busy.
+
 ### Network computing
 
 If you access have to a set of computers which can be linked via
