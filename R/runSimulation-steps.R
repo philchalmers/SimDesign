@@ -474,7 +474,7 @@ as_result_row <- function(result, design_row, store_results)
         attr(ret, 'full_results') <- attr(result, 'full_results')
     attr(ret, 'Random.seeds') <- attr(result, 'stored_Random.seeds')
     for(name in c('error_seeds', 'warning_seeds', 'summarise_list', 'prepare_Random.seed',
-                  'prepare_error_seed', 'generate_analyse_times'))
+                  'prepare_error_seed', 'generate_analyse_times', 'replication_index'))
         attr(ret, name) <- attr(result, name)
     ret
 }
@@ -572,6 +572,9 @@ assemble_stored_results <- function(Result_list, design)
         for(i in seq_len(length(ret))){
             if(is.null(ret[[i]])) next
             ret[[i]] <- cbind(design[i,], ret[[i]], row.names=NULL)
+            # the design only holds a placeholder for the index of the replication
+            index <- attr(Result_list[[i]], 'replication_index')
+            if(!is.null(index)) ret[[i]]$REPLICATION <- index
         }
         ret <- dplyr::bind_rows(ret)
         ret$ID <- NULL

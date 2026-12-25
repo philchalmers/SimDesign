@@ -98,6 +98,7 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
                    silent=TRUE)
     saved_time <- attr(results, 'saved_time')
     attr(results, 'saved_time') <- NULL
+    replication_index <- seq_along(results)
     if(is.finite(max_time)){
         # replications interrupted part way by R.utils::withTimeout() return NULL
         not_timed_out <- vapply(results, \(x) !is.null(x) && !is(x, 'timed_out'),
@@ -107,6 +108,7 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
                             length(not_timed_out) - sum(not_timed_out), condition.row),
                     call.=FALSE )
             results <- results[not_timed_out]
+            replication_index <- which(not_timed_out)
             if(!length(results))
                 return(structure(NA, class='SimDesign_row_timed_out'))
         }
@@ -205,8 +207,11 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
     attr(ret, 'warning_seeds') <- warning_message_seeds
     attr(ret, 'summarise_list') <- summarise_list
 
-    if(store_results)
+    if(store_results){
         attr(ret, 'full_results') <- tabled_results
+        if(include_replication_index)
+            attr(ret, 'replication_index') <- replication_index
+    }
     if(store_Random.seeds){
         attr(ret, 'stored_Random.seeds') <- stored_Random.seeds
         # Store prepare seed information

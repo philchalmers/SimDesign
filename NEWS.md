@@ -14,6 +14,11 @@
   original run for the remaining design rows, so that the stored seeds
   match the results
 
+- With `control = list(include_replication_index = TRUE)` the `REPLICATION`
+  column in the stored results now contains the index of each replication
+  rather than 0, and `reSummarise()` no longer passes this column to the
+  `summarise` function
+
 - The same `seed` now gives the same results in `runSimulation()` and
   `runArraySimulation()` regardless of how the replications are run: serially,
   on any number of cores, with `parallel = 'future'`, or as array jobs.

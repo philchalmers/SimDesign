@@ -178,7 +178,7 @@ reSummarise <- function(summarise, dir = NULL, files = NULL, results = NULL, Des
             else design_row <- find_design_row(results, Design)
         }
         if(is(results, 'tbl')){
-            results <- results[,!(colnames(results) %in% colnames(Design))]
+            results <- results[,!(colnames(results) %in% c(colnames(Design), 'REPLICATION'))]
             tmp <- vector('list', nrow(Design))
             for(i in 1L:length(tmp))
                 tmp[[i]] <- results[design_row == i, ]
