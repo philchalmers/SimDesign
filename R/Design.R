@@ -312,27 +312,28 @@ print.Design <- function(x, list2char = TRUE, pillar.sigfig = 5, show.IDs = FALS
         class(x) <- cls
     }
     classes <- lapply(x, class)
-    if(list2char && any(sapply(classes, is.list)) && is(x, 'tbl_df'))
+    if(list2char && any(sapply(x, is.list)))
         x <- list2char(x)
     classes2 <- lapply(x, class)
     class(x) <- class(x)[!(class(x) %in% 'Design')]
     old <- options(pillar.sigfig=pillar.sigfig)
     pick <- sapply(1:length(classes), \(i) all(classes[[i]] != classes2[[i]]))
-    printDesign(x, whichlist=  which(pick), ...)
+    if(is(x, 'tbl_df')) printDesign(x, whichlist=  which(pick), ...)
+    else print(x, ...)
     options(old)
     invisible(NULL)
 }
 
 list2char <- function(x){
-    classes <- sapply(x, class)
-    pick <- x[ , classes == 'list']
-    nms <- names(pick)
-    for(nm in nms){
-        tmp <- try(as.vector(apply(pick[,nm], 2L, as.character)), TRUE)
-        if(is(tmp, 'try-error')) next
+    # only vectors are readable as characters (not, e.g., functions or data.frames)
+    pick <- vapply(x, function(col)
+        is.list(col) && all(vapply(col, function(y) is.atomic(y) && is.null(dim(y)), logical(1L))),
+        logical(1L))
+    for(nm in names(x)[pick]){
+        tmp <- as.character(x[[nm]])
         tmp <- sub("c(", "[", tmp, fixed=TRUE)
         tmp <- sub(")", "]", tmp, fixed=TRUE)
-        x[ , nm] <- tmp
+        x[[nm]] <- tmp
     }
     x
 }

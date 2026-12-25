@@ -84,15 +84,14 @@ rbind.SimDesign <- function(...){
     ret <- as.data.frame(dots[[1L]])
     extra_info <- attr(dots[[1L]], 'extra_info')
     design_names <- attr(dots[[1L]], 'design_names')
-    for(i in 2L:length(dots)){
+    for(i in seq_along(dots)[-1L]){
         ret <- dplyr::bind_rows(ret, as.data.frame(dots[[i]]))
         tmp_design_names <- attr(dots[[i]], 'design_names')
         tmp_extra_info <- attr(dots[[i]], 'extra_info')
-        design_names$errors <- unique(design_names$errors, tmp_design_names$errors)
-        design_names$warnings <- unique(design_names$warnings, tmp_design_names$warnings)
+        design_names$errors <- union(design_names$errors, tmp_design_names$errors)
+        design_names$warnings <- union(design_names$warnings, tmp_design_names$warnings)
         extra_info$number_of_conditions <- extra_info$number_of_conditions + tmp_extra_info$number_of_conditions
         extra_info$total_elapsed_time <- extra_info$total_elapsed_time + tmp_extra_info$total_elapsed_time
-        extra_info$error_seeds <- c(extra_info$error_seeds, tmp_extra_info$error_seeds)
 
         # throw warning if package versions differ
         lapply(extra_info$sessionInfo$otherPkgs, function(x, tmp){
@@ -102,9 +101,58 @@ rbind.SimDesign <- function(...){
         }, tmp=tmp_extra_info)
     }
 
+    # information that is stored for each design row
+    if(length(dots) > 1L){
+        nrows <- sapply(dots, nrow)
+        infos <- lapply(dots, attr, which='extra_info')
+        for(what in c('seeds', 'stored_Random.seeds_list', 'prepare_seeds', 'prepare_error_seeds', 'log_times'))
+            extra_info[[what]] <- do.call(c, lapply(infos, `[[`, what))
+        for(what in c('error_seeds', 'warning_seeds'))
+            extra_info[[what]] <- rbind_seeds(lapply(infos, `[[`, what), nrows=nrows)
+        IDs <- unlist(lapply(infos, `[[`, 'Design.ID'))
+        extra_info$Design.ID <- if(length(IDs) == sum(nrows) && !anyDuplicated(IDs)) IDs
+            else seq_len(sum(nrows))
+        extra_info['stored_results'] <- list(rbind_stored_results(lapply(infos, `[[`, 'stored_results')))
+    }
+
     ret <- dplyr::as_tibble(ret)
     attr(ret, 'extra_info') <- extra_info
     attr(ret, 'design_names') <- design_names
+    for(what in c('ERROR_msg', 'WARNING_msg'))
+        attr(ret, what) <- dplyr::bind_rows(lapply(dots, function(x){
+            msg <- attr(x, what)
+            if(is.null(msg)) dplyr::tibble(.rows=nrow(x)) else msg
+        }))
     class(ret) <- c('SimDesign', class(ret))
+    ret
+}
+
+# Seeds are labelled by the position of their design row, which changes for all but the first object
+rbind_seeds <- function(seeds, nrows){
+    offset <- cumsum(c(0L, nrows))
+    seeds <- lapply(seq_along(seeds), function(i){
+        x <- seeds[[i]]
+        if(!length(x)) return(NULL)
+        row <- as.integer(sub('^Design_row_([0-9]+).*', '\\1', colnames(x)))
+        colnames(x) <- paste0('Design_row_', row + offset[i], sub('^Design_row_[0-9]+', '', colnames(x)))
+        x
+    })
+    seeds <- Filter(Negate(is.null), seeds)
+    if(!length(seeds)) return(dplyr::tibble())
+    dplyr::as_tibble(do.call(cbind, pad_seeds(seeds)), .name_repair = 'minimal')
+}
+
+rbind_stored_results <- function(results){
+    missing <- sapply(results, is.null)
+    if(all(missing)) return(NULL)
+    is_tibble <- sapply(results, is.data.frame)
+    if(any(missing) || length(unique(is_tibble)) > 1L){
+        warning('Stored results were dropped as they are not available in the same form in every object',
+                call.=FALSE)
+        return(NULL)
+    }
+    if(is_tibble[1L]) return(dplyr::bind_rows(results))
+    ret <- do.call(c, results)
+    names(ret) <- seq_along(ret)
     ret
 }

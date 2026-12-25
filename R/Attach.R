@@ -117,7 +117,7 @@ Attach <- function(..., omit = NULL, check = TRUE, attach_listone = TRUE,
     dots <- list(...)
     if(!is.null(omit))
         for(i in length(dots):1L)
-            if(omit %in% names(dots[[i]]))
+            if(any(omit %in% names(dots[[i]])))
                 dots[[i]][names(dots[[i]]) %in% omit] <- NULL
     if(RStudio_flags){
         collect_names <- c()

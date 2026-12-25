@@ -172,6 +172,8 @@ myundebug <- function(fun) if(isdebugged(fun)) undebug(fun)
 #'
 #' @param keep logical; return a character vector of the messages/concatenate
 #'   and print strings as an attribute to the resulting object from \code{expr(...)}?
+#'   If the expression returns \code{NULL} then an empty list with this attribute is returned
+#'   instead, as \code{NULL} cannot have attributes
 #'
 #' @param attr.name attribute name to use when \code{keep = TRUE}
 #'
@@ -222,15 +224,24 @@ myundebug <- function(fun) if(isdebugged(fun)) undebug(fun)
 #'    manageWarnings(suppress='It may even throw warnings!')
 #'
 quiet <- function(..., cat=TRUE, keep=FALSE, attr.name='quiet.messages'){
+    out <- capture_quietly(..., cat=cat)
+    ret <- out$ret
+    if(keep){
+        if(is.null(ret)) ret <- list() # NULL cannot have attributes
+        attr(ret, attr.name) <- out$messages
+    }
+    ret
+}
+
+# evaluates the expression, and returns the result and its suppressed output
+capture_quietly <- function(..., cat=TRUE){
     fun <- function(x) eval(x)
     capts <- NULL
     mess <- if(cat)
         testthat::capture_messages(
             testthat::capture_output_lines(ret <- fun(...)) -> capts)
     else testthat::capture_messages(ret <- fun(...))
-    if(keep)
-        attr(ret, attr.name) <- c(message.=mess, cat.=capts)
-    ret
+    list(ret=ret, messages=c(message.=mess, cat.=capts))
 }
 
 #' Auto-named Concatenation of Vector or List

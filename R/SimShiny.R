@@ -123,7 +123,7 @@ SimShiny <- function(filename = NULL, dir = getwd(), design, ...){
     for(i in seq_len(3L)){
         if(!is.null(Functions[[i]])){
             output <- capture.output(print(Functions[[i]]))
-            if(grepl('<bytecode: ', output[length(output)]))
+            while(grepl('^<(bytecode|environment): ', output[length(output)]))
                 output <- output[-length(output)]
             output <- paste0(output, '\n', collapse='')
             cat(sprintf('%s <- %s\n', names(Functions[i]), output))
@@ -142,7 +142,7 @@ SimShiny <- function(filename = NULL, dir = getwd(), design, ...){
     cat('    sidebarPanel(\n')
     cat('      numericInput("reps", "Number of replications:", 0),\n\n')
     for(i in seq_len(ncol(design)))
-        UI_CONDITION(design[,i], name=nms[i])
+        UI_CONDITION(design[[i]], name=nms[i])
     cat('      submitButton("Run Simulation")\n')
     cat('    ),\n\n')
     cat('    mainPanel(\n')

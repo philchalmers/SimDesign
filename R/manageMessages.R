@@ -112,12 +112,14 @@
 #'
 manageMessages <- function(expr, allow = NULL,
                            message2warning = NULL, message2error = NULL, ...){
-    ret <- quiet(expr, keep = TRUE)
-    msgs <- attr(ret, "quiet.messages")
-    attr(ret, "quiet.messages") <- NULL
+    out <- capture_quietly(expr)
+    ret <- out$ret
+    msgs <- out$messages
+    # messages that match at least one of the patterns
+    match_msgs <- function(patterns)
+        msgs[Reduce(`|`, lapply(patterns, \(x) grepl(x, msgs, ...)))]
     if(!is.null(allow)){
-        pick <- lapply(allow, \(x) which(grepl(x, msgs, ...)))
-        whc <- msgs[do.call(c,pick)]
+        whc <- match_msgs(allow)
         if(length(whc)){
             nms <- names(whc)
             whc.cat <- grepl('cat.', nms)
@@ -129,12 +131,12 @@ manageMessages <- function(expr, allow = NULL,
         }
     }
     if(!is.null(message2warning)){
-        whc <- msgs[lapply(message2warning, \(x) grepl(x, msgs, ...)) |> sapply(which)]
+        whc <- match_msgs(message2warning)
         if(length(whc))
             sapply(whc, \(x) warning(x, call.=FALSE))
     }
     if(!is.null(message2error)){
-        whc <- msgs[lapply(message2error, \(x) grepl(x, msgs, ...)) |> sapply(which)]
+        whc <- match_msgs(message2error)
         if(length(whc))
             stop(whc[1L], call.=FALSE)
     }

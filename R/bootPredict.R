@@ -106,8 +106,13 @@
 bootPredict <- function(condition, generate, analyse, summarise, fixed_objects=NULL, ...,
                         Rstar = seq(100, 500, by=100), boot_draws = 1000){
     replications <- max(Rstar)
-    results <- runSimulation(design=condition, generate=generate, analyse=analyse,
-                             replications=replications, fixed_objects=fixed_objects, ...)
+    # collect the results in the form that summarise() receives in runSimulation()
+    results <- NULL
+    runSimulation(design=condition, generate=generate, analyse=analyse,
+                  summarise=function(condition, results, fixed_objects){
+                      results <<- results
+                      c(collected=1)
+                  }, replications=replications, fixed_objects=fixed_objects, ...)
     #if(!is.null(dots$cl)) parallel::parSapply()
     nms <- names(summarise(results=results, condition=condition, fixed_objects=fixed_objects))
     tmp_SEs <- vector("list", length(Rstar))
@@ -115,8 +120,7 @@ bootPredict <- function(condition, generate, analyse, summarise, fixed_objects=N
         boots <- sapply(1L:boot_draws,
                         function(ind, r, results, replications, boot_draws, summarise, condition){
             pick <- rint(n = r, min = 1L, max = replications)
-            # results could be a list? TODO
-            tmp <- results[pick, , drop=FALSE]
+            tmp <- if(is.null(dim(results))) results[pick] else results[pick, , drop=FALSE]
             summarise(results=tmp, condition=condition, fixed_objects=fixed_objects)
         }, r=Rstar[r], results=results, replications=replications, boot_draws=boot_draws,
         summarise=summarise, condition=condition)

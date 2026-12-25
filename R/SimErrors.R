@@ -105,8 +105,8 @@ SimErrors <- function(obj, seeds=FALSE, subset=TRUE, fuzzy=TRUE){
         out <- vector('list', nrow(design))
         for(i in seq_along(pick)){
             p <- pick[i]
-            ecol <- eseeds[,grepl(paste0('Design_row_', p, '.'), colnames(eseeds))]
-            nms <- gsub(paste0('Design_row_', p, '..'), '', colnames(ecol))
+            ecol <- eseeds[,grepl(paste0('^Design_row_', p, '\\.'), colnames(eseeds))]
+            nms <- sub(paste0('^Design_row_', p, '\\.'), '', colnames(ecol))
             nms <- gsub("^[0-9]+", '', nms)
             nms <- gsub("\\.",' ', nms)
             nms <- gsub("^\\s+", "", nms)

@@ -790,6 +790,7 @@ plot.SimSolve <- function(x, y, ...)
     dots <- list(...)
     if(!is.null(dots$type) && dots$type %in% c('density', 'iterations')){
         so <- summary(x, ...)
+        if(length(attr(x, 'roots')) == 1L) so <- list(so) # returned without a list
         tab <- so[[y]]$tab
         if(is.null(tab)) {
             tab <- attr(roots, 'stored_tab')
