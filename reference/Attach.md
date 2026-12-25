@@ -65,6 +65,12 @@ Attach(
   clipboard using `clipr`? Makes it easier to paste into existing code.
   Only clipped in interactive mode
 
+## Value
+
+invisibly returns `NULL`. Called to create the objects in the
+environment from which the function was called or, when
+`RStudio_flags = TRUE`, to print the RStudio flags
+
 ## Details
 
 Note that if you are using RStudio with the *"Warn if variable used has

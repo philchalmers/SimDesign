@@ -73,6 +73,12 @@ ECR(
   logical; apply [`unname`](https://rdrr.io/r/base/unname.html) to the
   results to remove any variable names?
 
+## Value
+
+a vector of empirical coverage rates, one per pair of columns in `CIs`
+(two per pair when `tails = TRUE`). If `CI_width = TRUE` these are the
+average widths of the intervals instead
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

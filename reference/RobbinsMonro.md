@@ -98,6 +98,13 @@ plot(x, par = 1, main = NULL, Polyak_Juditsky = FALSE, ...)
 
   plot title
 
+## Value
+
+an object of class `'RM'`, which is a list containing the estimated
+`root`, the number of iterations (`iter`), whether the search terminated
+before `maxiter` (`terminated_early`), and the `history` of the
+estimates
+
 ## References
 
 Polyak, B. T. and Juditsky, A. B. (1992). Acceleration of Stochastic

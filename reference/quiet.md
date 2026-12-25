@@ -31,11 +31,17 @@ quiet(..., cat = TRUE, keep = FALSE, attr.name = "quiet.messages")
 
   logical; return a character vector of the messages/concatenate and
   print strings as an attribute to the resulting object from
-  `expr(...)`?
+  `expr(...)`? If the expression returns `NULL` then an empty list with
+  this attribute is returned instead, as `NULL` cannot have attributes
 
 - attr.name:
 
   attribute name to use when `keep = TRUE`
+
+## Value
+
+the result of the evaluated expression. If `keep = TRUE` this includes
+an attribute with the suppressed output
 
 ## References
 

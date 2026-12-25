@@ -39,6 +39,10 @@ rValeMaurelli(
 
   a vector of k elements for the kurtosis of the variables
 
+## Value
+
+a numeric matrix with `n` rows and one column per variable
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

@@ -84,9 +84,9 @@ become aware of these newly implemented warnings.
 
 On the other extreme, where all warning messages are turned into errors
 using `options(warn=2)`, innocuous warning messages can and will be
-(unwantingly) raised to an error. This negatively affects the logical
-workflow of the developer's functions, where more error messages must
-now be manually managed (e.g., via
+(unintentionally) raised to an error. This negatively affects the
+logical workflow of the developer's functions, where more error messages
+must now be manually managed (e.g., via
 [`tryCatch`](https://rdrr.io/r/base/conditions.html)), including the
 known to be innocuous warning messages as these will now considered as
 errors.

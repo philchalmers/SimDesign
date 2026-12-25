@@ -77,6 +77,15 @@ print(x, ...)
 
   an object of class `SFA`
 
+## Value
+
+if `b` is not supplied, the fitted
+[`glm`](https://rdrr.io/r/stats/glm.html) object. Otherwise, an object
+of class `'SFA'`, which is a list containing the solved `root`, the
+confidence interval of the prediction at the root (`CI`), the fitted
+model (`mod`), the output from
+[`uniroot`](https://rdrr.io/r/stats/uniroot.html), and the target `b`
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

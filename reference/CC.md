@@ -26,6 +26,11 @@ CC(x, y = NULL, unname = FALSE)
   logical; apply [`unname`](https://rdrr.io/r/base/unname.html) to the
   results to remove any variable names?
 
+## Value
+
+a single congruence coefficient or, if more than two variables are
+supplied, a symmetric matrix containing the coefficients of all pairs
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

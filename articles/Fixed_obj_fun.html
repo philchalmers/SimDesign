@@ -86,8 +86,8 @@ Chalmers</h4>
 <div class="section level2">
 <h2 id="including-fixed-objects">Including fixed objects<a class="anchor" aria-label="anchor" href="#including-fixed-objects"></a>
 </h2>
-<p>R is fun language for computer programming and statistics, but it’s
-not without it’s quirks. For instance, R generally has a recursive
+<p>R is a fun language for computer programming and statistics, but it’s
+not without its quirks. For instance, R generally has a recursive
 strategy when attempting to find objects within functions. If an object
 can’t be found, R will start to look outside the function’s environment
 to see if the object can be located there, and if not, look within even
@@ -245,9 +245,9 @@ defined objects contain a large amount of code or information.</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
 <span><span class="co">##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               </span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.043         <span style="text-decoration: underline;">1</span>000 0.11s     488<span style="text-decoration: underline;">349</span>520 Fri Dec 25 19:41:58 2026</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.046         <span style="text-decoration: underline;">1</span>000 0.10s     469<span style="text-decoration: underline;">344</span>150 Fri Dec 25 19:41:58 2026</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.053         <span style="text-decoration: underline;">1</span>000 0.15s    <span style="text-decoration: underline;">1</span>550<span style="text-decoration: underline;">099</span>436 Fri Dec 25 19:41:58 2026</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.043         <span style="text-decoration: underline;">1</span>000 0.11s     488<span style="text-decoration: underline;">349</span>520 Fri Dec 25 20:46:37 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.046         <span style="text-decoration: underline;">1</span>000 0.11s     469<span style="text-decoration: underline;">344</span>150 Fri Dec 25 20:46:37 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.053         <span style="text-decoration: underline;">1</span>000 0.14s    <span style="text-decoration: underline;">1</span>550<span style="text-decoration: underline;">099</span>436 Fri Dec 25 20:46:37 2026</span></span></code></pre>
 <p>By placing objects in a list and passing this to
 <code>fixed_objects</code>, the objects are safely exported to all
 relevant functions. Furthermore, running this code in parallel will also
@@ -332,10 +332,10 @@ different correlation matrix.</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 4 × 7</span></span></span>
 <span><span class="co">##   nvars   rho bias.mean_r REPLICATIONS SIM_TIME       SEED COMPLETED            </span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>     5   0.2 -<span style="color: #BB0000;">0.001</span><span style="color: #BB0000; text-decoration: underline;">534</span><span style="color: #BB0000;">0</span>           200 0.03s    <span style="text-decoration: underline;">1</span>214<span style="text-decoration: underline;">377</span>063 Fri Dec 25 19:41:58 …</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    50   0.2  0.000<span style="text-decoration: underline;">686</span>95          200 0.09s    <span style="text-decoration: underline;">1</span>255<span style="text-decoration: underline;">528</span>026 Fri Dec 25 19:41:58 …</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>     5   0.5 -<span style="color: #BB0000;">0.002</span><span style="color: #BB0000; text-decoration: underline;">275</span><span style="color: #BB0000;">7</span>           200 0.03s    <span style="text-decoration: underline;">1</span>229<span style="text-decoration: underline;">276</span>239 Fri Dec 25 19:41:58 …</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span>    50   0.5 -<span style="color: #BB0000;">0.005</span><span style="color: #BB0000; text-decoration: underline;">353</span><span style="color: #BB0000;">7</span>           200 0.09s     801<span style="text-decoration: underline;">979</span>252 Fri Dec 25 19:41:59 …</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>     5   0.2 -<span style="color: #BB0000;">0.001</span><span style="color: #BB0000; text-decoration: underline;">534</span><span style="color: #BB0000;">0</span>           200 0.02s    <span style="text-decoration: underline;">1</span>214<span style="text-decoration: underline;">377</span>063 Fri Dec 25 20:46:37 …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    50   0.2  0.000<span style="text-decoration: underline;">686</span>95          200 0.10s    <span style="text-decoration: underline;">1</span>255<span style="text-decoration: underline;">528</span>026 Fri Dec 25 20:46:38 …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>     5   0.5 -<span style="color: #BB0000;">0.002</span><span style="color: #BB0000; text-decoration: underline;">275</span><span style="color: #BB0000;">7</span>           200 0.02s    <span style="text-decoration: underline;">1</span>229<span style="text-decoration: underline;">276</span>239 Fri Dec 25 20:46:38 …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span>    50   0.5 -<span style="color: #BB0000;">0.005</span><span style="color: #BB0000; text-decoration: underline;">353</span><span style="color: #BB0000;">7</span>           200 0.09s     801<span style="text-decoration: underline;">979</span>252 Fri Dec 25 20:46:38 …</span></span></code></pre>
 <p>If the objects take long to create, or were generated randomly, then
 the better option is to create them beforehand, save one file per
 condition, and let <code>prepare()</code> only read the file. The

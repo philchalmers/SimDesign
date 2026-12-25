@@ -236,6 +236,12 @@ can be tracked in locally stored files (e.g., in SLURM, the <code>.out</code> fi
 
 </dl></div>
     <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>invisibly returns the object from <code><a href="runSimulation.html">runSimulation</a></code>, or <code>NULL</code> if several
+  design rows were evaluated within the array job. In both cases the results are saved to the
+  hard-drive, to be collected later with <code><a href="SimCollect.html">SimCollect</a></code></p>
+    </div>
+    <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Due to the nature of how the replication are split it is important that
 the L'Ecuyer-CMRG (2002) method of random seeds is used across all

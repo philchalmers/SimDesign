@@ -34,6 +34,10 @@ rmgh(n, g, h, mean = rep(0, length(g)), sigma = diag(length(mean)))
 
   desired k x k covariance matrix between bivariate non-normal variables
 
+## Value
+
+a numeric matrix with `n` rows and one column per variable
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

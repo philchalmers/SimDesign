@@ -2,7 +2,7 @@
 
 Provides a stochastic root-finding approach to solve specific quantities
 in simulation experiments (e.g., solving for a specific sample size to
-meet a target power rate) using the Probablistic Bisection Algorithm
+meet a target power rate) using the Probabilistic Bisection Algorithm
 with Bolstering and Interpolations (ProBABLI; Chalmers, 2024). The
 structure follows the three functional steps outlined in
 [`runSimulation`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md),

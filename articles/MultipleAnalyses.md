@@ -143,7 +143,7 @@ step.
 Finally, note that all the rules about objects and object naming from
 the typical single Analyse function still apply and are properly checked
 internally for suitable names and consistency. The independently defined
-Analyse functions are also *interchangable* and
+Analyse functions are also *interchangeable* and
 *removable*/*replaceable*, which makes the structure of the
 Generate-Analyse-Summarise setup more modular with respect to the
 analysis components.
@@ -539,8 +539,8 @@ runSimulation(Design, replications = 500, seed = 1:2, generate=Generate,
     ## # A tibble: 2 × 7
     ##       N coverage.t coverage.boot REPLICATIONS SIM_TIME  SEED COMPLETED          
     ##   <dbl>      <dbl>         <dbl>        <dbl> <chr>    <int> <chr>              
-    ## 1    20      0.916         0.894          500 0.97s        1 Fri Dec 25 19:42:0…
-    ## 2   200      0.948        NA              500 0.08s        2 Fri Dec 25 19:42:0…
+    ## 1    20      0.916         0.894          500 0.88s        1 Fri Dec 25 20:46:4…
+    ## 2   200      0.948        NA              500 0.08s        2 Fri Dec 25 20:46:4…
 
 ## Errors and debugging
 

@@ -30,6 +30,11 @@ SimWarnings(obj, subset = TRUE, fuzzy = TRUE)
   [`SimExtract`](http://philchalmers.github.io/SimDesign/reference/SimExtract.md).
   Set to `FALSE` to report every distinct message
 
+## Value
+
+a `data.frame` with the design conditions and the frequency of each
+warning message. If there were no warnings an empty `tibble` is returned
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

@@ -28,6 +28,11 @@ AnalyseIf(x, condition = NULL)
   use `Attach(condition)` prior to using `AnalyseIf`, or use
   `with(condition, AnalyseIf(someLogicalTest))`)
 
+## Value
+
+invisibly returns `NULL` when the statement is `TRUE`. Otherwise the
+analysis function is skipped for the current condition
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

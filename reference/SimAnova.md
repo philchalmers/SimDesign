@@ -46,6 +46,12 @@ SimAnova(formula, dat, subset = NULL, rates = TRUE)
   the proportion-based summary statistics when computing the parameters
   and effect sizes
 
+## Value
+
+a `data.frame` containing the ANOVA table and effect sizes, or a named
+list of these (one per dependent variable) if the left side of `formula`
+was omitted
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

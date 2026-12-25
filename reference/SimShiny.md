@@ -36,6 +36,11 @@ SimShiny(filename = NULL, dir = getwd(), design, ...)
   Note that the `design` object is not used directly, and instead
   provides options to be selected in the GUI
 
+## Value
+
+invisibly returns `NULL`. Called to print the code for the application
+to the console, or to write it to `filename`
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

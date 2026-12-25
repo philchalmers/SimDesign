@@ -90,7 +90,7 @@ See <code><a href="EDR.html">EDR</a></code> and <code><a href="ECR.html">ECR</a>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
-<dd><p>Type I error rate to evaluated (default is .05)</p></dd>
+<dd><p>Type I error rate to evaluate (default is .05)</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
@@ -120,6 +120,12 @@ labels according to the desired robustness interval</p></dd>
 names?</p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>if <code>rate</code> is missing, a named vector with the lower and upper bounds of the
+  interval. Otherwise, a vector with one element per <code>rate</code>, containing the matching
+  <code>out.labels</code> or, when <code>out.logical = TRUE</code>, logical values</p>
+    </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Bradley, J. V. (1978). Robustness? <em>British Journal of Mathematical and

@@ -23,3 +23,7 @@ notify(notifier, event, event_data)
 - event_data:
 
   List containing context information for the notification
+
+## Value
+
+depends on the method. Called to send the notification

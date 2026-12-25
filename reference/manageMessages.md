@@ -29,9 +29,9 @@ manageMessages(
 
   expression to be evaluated (e.g., ret \<- `myfun(args)`). Function
   should either be used as a wrapper, such as
-  `manageMassages(ret <- myfun(args), ...)` or
-  `ret <- manageMassages(myfun(args), ...)`, or more readably as a pipe,
-  `ret <- myfun(args) |> manageMassages(...)`
+  `manageMessages(ret <- myfun(args), ...)` or
+  `ret <- manageMessages(myfun(args), ...)`, or more readably as a pipe,
+  `ret <- myfun(args) |> manageMessages(...)`
 
 - allow:
 

@@ -183,6 +183,15 @@ runArraySimulation(
   [`runSimulation`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md)
   this is set to `FALSE` by default
 
+## Value
+
+invisibly returns the object from
+[`runSimulation`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md),
+or `NULL` if several design rows were evaluated within the array job. In
+both cases the results are saved to the hard-drive, to be collected
+later with
+[`SimCollect`](http://philchalmers.github.io/SimDesign/reference/SimCollect.md)
+
 ## Details
 
 Due to the nature of how the replication are split it is important that

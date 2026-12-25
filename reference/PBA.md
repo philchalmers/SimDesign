@@ -136,6 +136,14 @@ plot(x, type = "posterior", main = "Probabilistic Bisection Posterior", ...)
 
   plot title
 
+## Value
+
+an object of class `'PBA'`, which is a list containing the estimated
+`root`, the number of iterations (`iter`), whether the search terminated
+before `maxiter` (`terminated_early`), and the history of the estimates.
+If `check.interval.only = TRUE` a single logical value is returned
+instead
+
 ## References
 
 Horstein, M. (1963). Sequential transmission using noiseless feedback.
@@ -193,7 +201,7 @@ retpba
 #> [1] TRUE
 #> 
 #> $time
-#> [1] 0.10s
+#> [1] 0.22s
 #> 
 #> $iterations
 #> [1] 164
@@ -231,7 +239,7 @@ retpba.noise
 #> [1] TRUE
 #> 
 #> $time
-#> [1] 0.08s
+#> [1] 0.06s
 #> 
 #> $iterations
 #> [1] 138

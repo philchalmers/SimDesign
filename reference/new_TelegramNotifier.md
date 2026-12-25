@@ -33,8 +33,8 @@ An S3 object of class `"TelegramNotifier"`.
 ## Details
 
 To use send notifications over Telegram with `httr` in `SimDesign`,
-install `httr`, set set up a Telegram bot, and obtain a bot token and
-chat ID. For more information, see the [Telegram Bots
+install `httr`, set up a Telegram bot, and obtain a bot token and chat
+ID. For more information, see the [Telegram Bots
 API](https://core.telegram.org/bots). Then use the
 `new_TelegramNotifier()` function to create a `TelegramNotifier` object
 and pass it to the `notifier` argument in

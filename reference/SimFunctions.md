@@ -113,6 +113,11 @@ SimFunctions(
   [`SimSolve`](http://philchalmers.github.io/SimDesign/reference/SimSolve.md)
   implementation? Default is `FALSE`
 
+## Value
+
+invisibly returns `NULL`. Called to print the template to the console,
+or to write it to the files or clipboard
+
 ## Details
 
 The recommended approach to organizing Monte Carlo simulation files is

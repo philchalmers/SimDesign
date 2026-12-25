@@ -102,7 +102,8 @@ names?</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>returns a <code>vector</code> or <code>matrix</code> depending on the inputs and whether
-  <code>as.vector</code> was used</p>
+  <code>as.vector</code> was used. If <code>est</code> is a list then a list of the same length is returned,
+  where each element is compared to <code>pop</code></p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -145,6 +146,17 @@ Carlo simulation. <code>Journal of Statistics Education, 24</code>(3), 136-156.
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">rds</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -0.431478 -0.204229 -0.072672  0.003484  0.123955  0.629872 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># list of matrices</span></span></span>
+<span class="r-in"><span><span class="fu">RD</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">est2</span>, <span class="va">est2</span> <span class="op">+</span> <span class="fl">.1</span><span class="op">)</span>, <span class="va">pop</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -0.09783211 -0.32422225  0.04717509  0.62987208  0.36078763 -0.20422939</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [7] -0.43147808 -0.07267172  0.12395488</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -0.19783211 -0.42422225 -0.05282491  0.72987208  0.46078763 -0.10422939</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [7] -0.43147808 -0.07267172  0.12395488</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

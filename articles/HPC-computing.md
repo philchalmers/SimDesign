@@ -653,9 +653,9 @@ SimCollect('testfiles/', warn_mismatch=FALSE)
     ## # A tibble: 3 × 6
     ##       N    mean median REPLICATIONS SIM_TIME COMPLETED               
     ##   <dbl>   <dbl>  <dbl>        <dbl> <chr>    <chr>                   
-    ## 1    10 10.466  9.9781           20 0.01s    Fri Dec 25 19:42:01 2026
-    ## 2    20  9.9867 9.9854           20 0.00s    Fri Dec 25 19:42:01 2026
-    ## 3    30  9.9803 9.9463           20 0.01s    Fri Dec 25 19:42:01 2026
+    ## 1    10 10.466  9.9781           20 0.01s    Fri Dec 25 20:46:40 2026
+    ## 2    20  9.9867 9.9854           20 0.00s    Fri Dec 25 20:46:40 2026
+    ## 3    30  9.9803 9.9463           20 0.00s    Fri Dec 25 20:46:40 2026
 
 After this submit only a few of the jobs, for instance with
 `sbatch --array=1-3 simulation.slurm`, to verify that R, the packages,
@@ -682,7 +682,7 @@ seconds <- max(pilot$SIM_TIME) / 50 * 1e6
 timeFormater(seconds, input='sec', output='SBATCH')
 ```
 
-    ## [1] "0:03:20"
+    ## [1] "0:02:59"
 
 Request clearly more than this estimate, for example twice as much, as
 the computers in the cluster may be slower than your own, and because
@@ -898,7 +898,7 @@ arrayID <- getArrayID(type = 1)
 
 The remaining code does not change.
 
-### My HPC cluster excution time is limited and terminates before the simulation is complete
+### My HPC cluster execution time is limited and terminates before the simulation is complete
 
 This issue is important whenever the HPC cluster has mandatory time/RAM
 limits for the job submissions, where the array job may not complete

@@ -134,6 +134,14 @@ get_descriptFuns()
   logical; if no missing values in the dataset should the element
   `'miss'` be removed from the `fun` list?
 
+## Value
+
+a `tibble` with one row per variable (and group) and one column per
+summary function. When several variables are summarised by group, or
+when `discrete = TRUE`, a list-like object with one table per variable
+is returned instead, unless `collapse = TRUE`. `get_descriptFuns()`
+returns the default list of summary functions
+
 ## Details
 
 The purpose of this function is to provide a more pipe-friendly API for

@@ -50,6 +50,10 @@ SimClean(
   (see the corresponding list in
   [`runSimulation`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md))
 
+## Value
+
+invisibly returns `NULL`. Called to remove files
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

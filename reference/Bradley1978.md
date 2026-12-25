@@ -38,7 +38,7 @@ Bradley1978(
 
 - alpha:
 
-  Type I error rate to evaluated (default is .05)
+  Type I error rate to evaluate (default is .05)
 
 - type:
 
@@ -67,6 +67,13 @@ Bradley1978(
 
   logical; apply [`unname`](https://rdrr.io/r/base/unname.html) to the
   results to remove any variable names?
+
+## Value
+
+if `rate` is missing, a named vector with the lower and upper bounds of
+the interval. Otherwise, a vector with one element per `rate`,
+containing the matching `out.labels` or, when `out.logical = TRUE`,
+logical values
 
 ## References
 

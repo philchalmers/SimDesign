@@ -198,12 +198,12 @@ createDesign(N = c(10, 20),
 ```
 
     ## # A tibble: 4 × 2
-    ##       N means       
-    ##   <dbl> <named list>
-    ## 1    10 <dbl [3]>   
-    ## 2    20 <dbl [3]>   
-    ## 3    10 <dbl [3]>   
-    ## 4    20 <dbl [3]>
+    ##       N means    
+    ##   <dbl> <lst>
+    ## 1    10 [0, 0, 0]
+    ## 2    20 [0, 0, 0]
+    ## 3    10 [0, 0, 1]
+    ## 4    20 [0, 0, 1]
 
 ### Define the functions
 

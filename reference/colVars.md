@@ -27,6 +27,11 @@ colSDs(x, na.rm = FALSE, unname = FALSE)
   logical; apply [`unname`](https://rdrr.io/r/base/unname.html) to the
   results to remove any variable names?
 
+## Value
+
+a vector with one element per column in `x`, containing the variances
+(`colVars()`) or standard deviations (`colSDs()`)
+
 ## See also
 
 [`colMeans`](https://rdrr.io/r/base/colSums.html)

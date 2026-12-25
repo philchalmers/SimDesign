@@ -87,7 +87,8 @@ nodes/computing cores (e.g., see <code><a href="runArraySimulation.html">runArra
 <span>  warning_details <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  error_details <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  warn_mismatch <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  gc <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  gc <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  force <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">aggregate_simulations</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -170,6 +171,17 @@ memory is severely constrained during the file read-ins. Otherwise, the <code>se
 argument should be used to take more memory-friendly subsets</p></dd>
 
 
+<dt id="arg-force">force<a class="anchor" aria-label="anchor" href="#arg-force"></a></dt>
+<dd><p>logical; collect files whose results come from different designs? Files belong
+together when the same design row (identified by its <code>Design.ID</code>, which by default is the
+row number) contains the same condition in every file. If this is not the
+case then the function stops, as this usually means that a file was included by accident.
+Set to <code>TRUE</code> when the additional simulation was included intentionally, in which
+case the rows are matched by the values of their conditions instead: replications of
+identical conditions are combined, and new conditions are added as further rows. All designs
+must contain the same variables. Default is <code>FALSE</code></p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>not used</p></dd>
 
@@ -217,6 +229,12 @@ Carlo simulation. <code>Journal of Statistics Education, 24</code>(3), 136-156.
 <span class="r-in"><span><span class="co"># If filename not included, can be extracted from results</span></span></span>
 <span class="r-in"><span><span class="co"># files &lt;- c(SimExtract(ret1, 'filename'), SimExtract(ret2, 'filename'))</span></span></span>
 <span class="r-in"><span><span class="co"># final &lt;- SimCollect(files = files)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># results from a different design are only included when this is intended</span></span></span>
+<span class="r-in"><span><span class="co"># design2 &lt;- createDesign(...)   # same variables, new conditions</span></span></span>
+<span class="r-in"><span><span class="co"># ret3 &lt;- runSimulation(design2, ..., filename='file3')</span></span></span>
+<span class="r-in"><span><span class="co"># final &lt;- SimCollect(files = c('file1.rds', 'file2.rds', 'file3.rds'), force=TRUE)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#################################################</span></span></span>

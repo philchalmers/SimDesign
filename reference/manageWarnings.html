@@ -159,7 +159,7 @@ Moreover, this can become a long-term sustainability issue when third-party func
 that the developer's code depends upon throw new warnings in the future as the
 code developer will be less likely to become aware of these newly implemented warnings.</p>
 <p>On the other extreme, where all warning messages are turned into errors
-using <code>options(warn=2)</code>, innocuous warning messages can and will be (unwantingly)
+using <code>options(warn=2)</code>, innocuous warning messages can and will be (unintentionally)
 raised to an error. This negatively affects the logical workflow of the
 developer's functions, where more error messages must now be manually managed
 (e.g., via <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></code>), including the known to be innocuous

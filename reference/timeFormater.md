@@ -39,6 +39,11 @@ timeFormater(time, output = "sec", input = "min", sround = floor)
 
   function used to round last seconds computation
 
+## Value
+
+a single numeric value in the unit given by `output`, or a character
+string if `output = 'SBATCH'`
+
 ## Details
 
 For example, `time = "60"` indicates a maximum time of 60 minutes,

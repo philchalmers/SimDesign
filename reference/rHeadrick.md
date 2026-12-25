@@ -68,6 +68,12 @@ rHeadrick(
 
   a list of control parameters when locating the polynomial coefficients
 
+## Value
+
+a numeric matrix with `n` rows and one column per variable. If
+`return_coefs = TRUE` a `data.frame` is returned instead, containing the
+coefficients for each variable
+
 ## Details
 
 This function is primarily a wrapper for the code written by Oscar L.

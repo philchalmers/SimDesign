@@ -21,8 +21,8 @@ rtruncate(n, rfun, range, ..., redraws = 100L)
 - rfun:
 
   a function to generate random values. Function can return a
-  numeric/integer vector or matrix, and additional arguments requred for
-  this function are passed through the argument `...`
+  numeric/integer vector or matrix, and additional arguments required
+  for this function are passed through the argument `...`
 
 - range:
 
@@ -62,7 +62,7 @@ within the specified bound are obtained. In situations where it is
 unlikely for the bounds to be located (e.g., sampling from a standard
 normal distribution where all values are within \[-10,-6\]) then the
 sampling scheme will throw an error if too many re-sampling executions
-are required (default will stop if more that 100 calls to `rfun` are
+are required (default will stop if more than 100 calls to `rfun` are
 required).
 
 ## References

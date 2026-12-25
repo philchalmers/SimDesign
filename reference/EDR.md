@@ -30,6 +30,10 @@ ERR(p, alpha = 0.05, unname = FALSE)
   logical; apply [`unname`](https://rdrr.io/r/base/unname.html) to the
   results to remove any variable names?
 
+## Value
+
+a vector of empirical detection rates, one per column in `p`
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

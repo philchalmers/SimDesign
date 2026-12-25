@@ -104,6 +104,12 @@ SimExtract(object, what, fuzzy = TRUE, append = TRUE)
   logical; append the design conditions when extracting error/warning
   messages?
 
+## Value
+
+the requested information, where the type of object depends on `what`
+(e.g., a `tibble` for `'design'`). `NULL` is returned if the information
+was not stored
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

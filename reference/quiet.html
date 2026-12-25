@@ -90,13 +90,20 @@ For similar behaviour for suppressing warning messages, see
 
 <dt id="arg-keep">keep<a class="anchor" aria-label="anchor" href="#arg-keep"></a></dt>
 <dd><p>logical; return a character vector of the messages/concatenate
-and print strings as an attribute to the resulting object from <code>expr(...)</code>?</p></dd>
+and print strings as an attribute to the resulting object from <code>expr(...)</code>?
+If the expression returns <code>NULL</code> then an empty list with this attribute is returned
+instead, as <code>NULL</code> cannot have attributes</p></dd>
 
 
 <dt id="arg-attr-name">attr.name<a class="anchor" aria-label="anchor" href="#arg-attr-name"></a></dt>
 <dd><p>attribute name to use when <code>keep = TRUE</code></p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>the result of the evaluated expression. If <code>keep = TRUE</code> this includes an attribute
+  with the suppressed output</p>
+    </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Chalmers, R. P., &amp; Adkins, M. C.  (2020). Writing Effective and Reliable Monte Carlo Simulations

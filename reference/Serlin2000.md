@@ -41,6 +41,12 @@ Serlin2000(p, alpha, delta, R, CI = 0.95)
   confidence interval for `alpha` as a proportion. Default of 0.95
   indicates a 95% interval
 
+## Value
+
+returns a `data.frame` with the critical values `CV1` and `CV2`. If `p`
+is supplied there is one row per element, which also contains the test
+statistic, its p-value, and whether the rate is considered robust
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

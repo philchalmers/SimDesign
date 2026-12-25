@@ -37,6 +37,10 @@ rint(n, min, max, replace = TRUE, prob = NULL)
   a vector of probability weights for obtaining the elements of the
   vector being sampled
 
+## Value
+
+an integer vector of length `n`
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

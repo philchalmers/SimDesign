@@ -56,6 +56,12 @@ gen_seeds(...)
 
   does nothing
 
+## Value
+
+if `iseed` is not supplied, an integer vector with one seed per row in
+`design`. Otherwise, a list of L'Ecuyer-CMRG `.Random.seed` states with
+one element per row, or a list of length one if `arrayID` is supplied
+
 ## Author
 
 Phil Chalmers <rphilip.chalmers@gmail.com>

@@ -28,6 +28,10 @@ nc(..., use.names = FALSE, error.on.duplicate = TRUE)
   logical; if the same object name appears in the returning object
   should an error be thrown? Default is `TRUE`
 
+## Value
+
+a named vector or list, as in [`c`](https://rdrr.io/r/base/c.html)
+
 ## References
 
 Chalmers, R. P., & Adkins, M. C. (2020). Writing Effective and Reliable

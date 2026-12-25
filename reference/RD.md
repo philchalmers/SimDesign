@@ -39,7 +39,8 @@ RD(est, pop, as.vector = TRUE, unname = FALSE)
 ## Value
 
 returns a `vector` or `matrix` depending on the inputs and whether
-`as.vector` was used
+`as.vector` was used. If `est` is a list then a list of the same length
+is returned, where each element is compared to `pop`
 
 ## References
 
@@ -85,5 +86,16 @@ RD(est2, pop, as.vector = FALSE)
 summary(rds)
 #>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
 #> -0.431478 -0.204229 -0.072672  0.003484  0.123955  0.629872 
+
+# list of matrices
+RD(list(est2, est2 + .1), pop)
+#> [[1]]
+#> [1] -0.09783211 -0.32422225  0.04717509  0.62987208  0.36078763 -0.20422939
+#> [7] -0.43147808 -0.07267172  0.12395488
+#> 
+#> [[2]]
+#> [1] -0.19783211 -0.42422225 -0.05282491  0.72987208  0.46078763 -0.10422939
+#> [7] -0.43147808 -0.07267172  0.12395488
+#> 
 
 ```
