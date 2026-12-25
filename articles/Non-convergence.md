@@ -109,9 +109,9 @@ redraw
     ## # A tibble: 3 × 10
     ##       N slope bias.ML bias.prior REPLICATIONS SIM_TIME  SEED COMPLETED    ERRORS
     ##   <dbl> <dbl>   <dbl>      <dbl>        <dbl> <chr>    <int> <chr>         <int>
-    ## 1    15     2 1.2686   -0.060425         1000 0.61s        1 Fri Dec 25 …     93
-    ## 2    25     2 0.59639   0.043946         1000 0.61s        2 Fri Dec 25 …      8
-    ## 3    50     2 0.20374   0.032670         1000 0.67s        3 Fri Dec 25 …      0
+    ## 1    15     2 1.2686   -0.060425         1000 0.98s        1 Fri Dec 25 …     93
+    ## 2    25     2 0.59639   0.043946         1000 0.91s        2 Fri Dec 25 …      8
+    ## 3    50     2 0.20374   0.032670         1000 0.99s        3 Fri Dec 25 …      0
     ## # ℹ 1 more variable: WARNINGS <int>
 
 The `ERRORS` column shows how often this happened (the `WARNINGS` are
@@ -159,9 +159,9 @@ keep
     ## # A tibble: 3 × 10
     ##       N slope bias.ML bias.prior failed.ML REPLICATIONS SIM_TIME  SEED COMPLETED
     ##   <dbl> <dbl>   <dbl>      <dbl>     <dbl>        <dbl> <chr>    <int> <chr>    
-    ## 1    15     2 1.2567    0.094444     0.085         1000 0.63s        1 Fri Dec …
-    ## 2    25     2 0.60151   0.070418     0.008         1000 0.54s        2 Fri Dec …
-    ## 3    50     2 0.20374   0.032670     0             1000 0.61s        3 Fri Dec …
+    ## 1    15     2 1.2567    0.094444     0.085         1000 0.86s        1 Fri Dec …
+    ## 2    25     2 0.60151   0.070418     0.008         1000 0.79s        2 Fri Dec …
+    ## 3    50     2 0.20374   0.032670     0             1000 0.88s        3 Fri Dec …
     ## # ℹ 1 more variable: WARNINGS <int>
 
 The two simulations use the same seeds, so they only differ in the
@@ -232,12 +232,12 @@ separate
     ## # A tibble: 6 × 11
     ##       N estimator slope bias.ML.slope bias.prior.slope REPLICATIONS SIM_TIME
     ##   <dbl> <chr>     <dbl>         <dbl>            <dbl>        <dbl> <chr>   
-    ## 1    15 ML            2       1.2686         NA                1000 0.54s   
-    ## 2    25 ML            2       0.59639        NA                1000 0.51s   
-    ## 3    50 ML            2       0.20374        NA                1000 0.60s   
-    ## 4    15 prior         2      NA               0.094444         1000 0.51s   
-    ## 5    25 prior         2      NA               0.070418         1000 0.52s   
-    ## 6    50 prior         2      NA               0.032670         1000 0.55s   
+    ## 1    15 ML            2       1.2686         NA                1000 0.79s   
+    ## 2    25 ML            2       0.59639        NA                1000 0.72s   
+    ## 3    50 ML            2       0.20374        NA                1000 0.78s   
+    ## 4    15 prior         2      NA               0.094444         1000 0.72s   
+    ## 5    25 prior         2      NA               0.070418         1000 0.71s   
+    ## 6    50 prior         2      NA               0.032670         1000 0.75s   
     ## # ℹ 4 more variables: SEED <int>, COMPLETED <chr>, ERRORS <int>, WARNINGS <int>
 
 The rows for `prior` now describe all data sets, as in the previous

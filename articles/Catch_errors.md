@@ -235,9 +235,9 @@ print(result)
     ## # A tibble: 3 × 8
     ##       N       bias REPLICATIONS SIM_TIME       SEED COMPLETED    ERRORS WARNINGS
     ##   <dbl>      <dbl>        <dbl> <chr>         <int> <chr>         <int>    <int>
-    ## 1    10  0.0019075          100 0.03s    1140350788 Fri Dec 25 …     44       65
-    ## 2    20  0.0081688          100 0.02s     312928385 Fri Dec 25 …     32       60
-    ## 3    30 -0.014509           100 0.03s     866248189 Fri Dec 25 …     42       55
+    ## 1    10  0.0019075          100 0.04s    1140350788 Fri Dec 25 …     44       65
+    ## 2    20  0.0081688          100 0.04s     312928385 Fri Dec 25 …     32       60
+    ## 3    30 -0.014509           100 0.04s     866248189 Fri Dec 25 …     42       55
 
 What you’ll immediately notice from this output object is that counts of
 the error and warning messages have been appended to the `result`
@@ -330,7 +330,7 @@ fatal
     ##       N      bias FATAL_TERMINATION        REPLICATIONS SIM_TIME  SEED COMPLETED
     ##   <dbl>     <dbl> <chr>                           <dbl> <chr>    <int> <chr>    
     ## 1    10 -0.046699 NA                                100 0.01s        1 Fri Dec …
-    ## 2    20  0.021452 NA                                100 0.05s        2 Fri Dec …
+    ## 2    20  0.021452 NA                                100 0.06s        2 Fri Dec …
     ## 3    30 NA        Model cannot be estimat…           NA 0.01s        3 Fri Dec …
 
 The column `FATAL_TERMINATION` contains the last error message, and only
@@ -354,9 +354,9 @@ rbind(subset(fatal, is.na(FATAL_TERMINATION)), fixed)
     ## # A tibble: 3 × 7
     ##       N       bias FATAL_TERMINATION REPLICATIONS SIM_TIME  SEED COMPLETED      
     ##   <dbl>      <dbl> <chr>                    <dbl> <chr>    <dbl> <chr>          
-    ## 1    10 -0.046699  NA                         100 0.01s        1 Fri Dec 25 04:…
-    ## 2    20  0.021452  NA                         100 0.05s        2 Fri Dec 25 04:…
-    ## 3    30  0.0066749 NA                         100 0.01s        3 Fri Dec 25 04:…
+    ## 1    10 -0.046699  NA                         100 0.01s        1 Fri Dec 25 13:…
+    ## 2    20  0.021452  NA                         100 0.06s        2 Fri Dec 25 13:…
+    ## 3    30  0.0066749 NA                         100 0.02s        3 Fri Dec 25 13:…
 
 This is only appropriate if the fix does not change the results of the
 other conditions.
