@@ -181,9 +181,9 @@ res
     ## # A tibble: 3 × 6
     ##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               
     ##   <dbl> <dbl>        <dbl> <chr>         <int> <chr>                   
-    ## 1    10 0.043         1000 0.11s     488349520 Fri Dec 25 20:46:37 2026
-    ## 2    20 0.046         1000 0.11s     469344150 Fri Dec 25 20:46:37 2026
-    ## 3    30 0.053         1000 0.14s    1550099436 Fri Dec 25 20:46:37 2026
+    ## 1    10 0.043         1000 0.10s     488349520 Fri Dec 25 21:00:13 2026
+    ## 2    20 0.046         1000 0.09s     469344150 Fri Dec 25 21:00:13 2026
+    ## 3    30 0.053         1000 0.12s    1550099436 Fri Dec 25 21:00:13 2026
 
 By placing objects in a list and passing this to `fixed_objects`, the
 objects are safely exported to all relevant functions. Furthermore,
@@ -280,10 +280,10 @@ res
     ## # A tibble: 4 × 7
     ##   nvars   rho bias.mean_r REPLICATIONS SIM_TIME       SEED COMPLETED            
     ##   <dbl> <dbl>       <dbl>        <dbl> <chr>         <int> <chr>                
-    ## 1     5   0.2 -0.0015340           200 0.02s    1214377063 Fri Dec 25 20:46:37 …
-    ## 2    50   0.2  0.00068695          200 0.10s    1255528026 Fri Dec 25 20:46:38 …
-    ## 3     5   0.5 -0.0022757           200 0.02s    1229276239 Fri Dec 25 20:46:38 …
-    ## 4    50   0.5 -0.0053537           200 0.09s     801979252 Fri Dec 25 20:46:38 …
+    ## 1     5   0.2 -0.0015340           200 0.02s    1214377063 Fri Dec 25 21:00:14 …
+    ## 2    50   0.2  0.00068695          200 0.09s    1255528026 Fri Dec 25 21:00:14 …
+    ## 3     5   0.5 -0.0022757           200 0.02s    1229276239 Fri Dec 25 21:00:14 …
+    ## 4    50   0.5 -0.0053537           200 0.08s     801979252 Fri Dec 25 21:00:14 …
 
 If the objects take long to create, or were generated randomly, then the
 better option is to create them beforehand, save one file per condition,
