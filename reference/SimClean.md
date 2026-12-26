@@ -34,6 +34,8 @@ SimClean(
 - temp:
 
   logical; remove the temporary file saved when passing `save = TRUE`?
+  If this file was given another name then include the same
+  `tmpfilename` in `save_details`
 
 - results:
 

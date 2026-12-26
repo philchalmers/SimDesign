@@ -93,9 +93,7 @@ refer to Koehler, Brown, and Haneuse (2009).</p>
 <span>  <span class="va">...</span>,</span>
 <span>  Rstar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">500</span>, by <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
 <span>  boot_draws <span class="op">=</span> <span class="fl">1000</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">boot_predict</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -184,7 +182,7 @@ Carlo simulation. <code>Journal of Statistics Education, 24</code>(3), 136-156.
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="co"># boot_predict supports only one condition at a time</span></span></span>
+<span class="r-in"><span><span class="co"># bootPredict supports only one condition at a time</span></span></span>
 <span class="r-in"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">bootPredict</span><span class="op">(</span>condition<span class="op">=</span><span class="va">Design</span><span class="op">[</span><span class="fl">1L</span>, , drop<span class="op">=</span><span class="cn">FALSE</span><span class="op">]</span>,</span></span>
 <span class="r-in"><span>    generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">out</span> <span class="co"># list of fitted linear model(s)</span></span></span>

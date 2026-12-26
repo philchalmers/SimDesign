@@ -101,7 +101,6 @@
   : Removes/cleans files and folders that have been saved
 
 - [`SimCollect()`](http://philchalmers.github.io/SimDesign/reference/SimCollect.md)
-  [`aggregate_simulations()`](http://philchalmers.github.io/SimDesign/reference/SimCollect.md)
   : Collapse separate simulation files into a single result
 
 - [`SimDesign`](http://philchalmers.github.io/SimDesign/reference/SimDesign.md)
@@ -140,14 +139,12 @@
   statistics
 
 - [`addMissing()`](http://philchalmers.github.io/SimDesign/reference/addMissing.md)
-  [`add_missing()`](http://philchalmers.github.io/SimDesign/reference/addMissing.md)
   : Add missing values to a vector given a MCAR, MAR, or MNAR scheme
 
 - [`bias()`](http://philchalmers.github.io/SimDesign/reference/bias.md)
   : Compute (relative/standardized) bias summary statistic
 
 - [`bootPredict()`](http://philchalmers.github.io/SimDesign/reference/bootPredict.md)
-  [`boot_predict()`](http://philchalmers.github.io/SimDesign/reference/bootPredict.md)
   : Compute prediction estimates for the replication size using
   bootstrap MSE estimates
 
@@ -178,7 +175,6 @@
   Expand the replications to match `expandDesign`
 
 - [`genSeeds()`](http://philchalmers.github.io/SimDesign/reference/genSeeds.md)
-  [`gen_seeds()`](http://philchalmers.github.io/SimDesign/reference/genSeeds.md)
   : Generate random seeds
 
 - [`getArrayID()`](http://philchalmers.github.io/SimDesign/reference/getArrayID.md)

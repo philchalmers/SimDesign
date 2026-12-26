@@ -201,7 +201,7 @@ retpba
 #> [1] TRUE
 #> 
 #> $time
-#> [1] 0.19s
+#> [1] 0.25s
 #> 
 #> $iterations
 #> [1] 164
@@ -239,7 +239,7 @@ retpba.noise
 #> [1] TRUE
 #> 
 #> $time
-#> [1] 0.05s
+#> [1] 0.07s
 #> 
 #> $iterations
 #> [1] 138

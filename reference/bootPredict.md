@@ -27,8 +27,6 @@ bootPredict(
   Rstar = seq(100, 500, by = 100),
   boot_draws = 1000
 )
-
-boot_predict(...)
 ```
 
 ## Arguments
@@ -128,7 +126,7 @@ Summarise <- function(condition, results, fixed_objects) {
 }
 
 if (FALSE) { # \dontrun{
-# boot_predict supports only one condition at a time
+# bootPredict supports only one condition at a time
 out <- bootPredict(condition=Design[1L, , drop=FALSE],
     generate=Generate, analyse=Analyse, summarise=Summarise)
 out # list of fitted linear model(s)

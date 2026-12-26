@@ -29,8 +29,6 @@ SimCollect(
   gc = FALSE,
   force = FALSE
 )
-
-aggregate_simulations(...)
 ```
 
 ## Arguments
@@ -134,10 +132,6 @@ aggregate_simulations(...)
   instead: replications of identical conditions are combined, and new
   conditions are added as further rows. All designs must contain the
   same variables. Default is `FALSE`
-
-- ...:
-
-  not used
 
 ## Value
 

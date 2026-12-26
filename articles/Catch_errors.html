@@ -75,7 +75,7 @@
                         <h4 data-toc-skip class="author">Phil
 Chalmers</h4>
             
-            <h4 data-toc-skip class="date">2026-12-25</h4>
+            <h4 data-toc-skip class="date">2026-12-26</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/philchalmers/SimDesign/blob/main/vignettes/Catch_errors.Rmd" class="external-link"><code>vignettes/Catch_errors.Rmd</code></a></small>
       <div class="d-none name"><code>Catch_errors.Rmd</code></div>
@@ -266,9 +266,9 @@ iterations).</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 8</span></span></span>
 <span><span class="co">##       N       bias REPLICATIONS SIM_TIME       SEED COMPLETED    ERRORS WARNINGS</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10  0.001<span style="text-decoration: underline;">907</span>5          100 0.03s    <span style="text-decoration: underline;">1</span>140<span style="text-decoration: underline;">350</span>788 Fri Dec 25 …     44       65</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  0.008<span style="text-decoration: underline;">168</span>8          100 0.03s     312<span style="text-decoration: underline;">928</span>385 Fri Dec 25 …     32       60</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 -<span style="color: #BB0000;">0.014</span><span style="color: #BB0000; text-decoration: underline;">509</span>           100 0.03s     866<span style="text-decoration: underline;">248</span>189 Fri Dec 25 …     42       55</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10  0.001<span style="text-decoration: underline;">907</span>5          100 0.03s    <span style="text-decoration: underline;">1</span>140<span style="text-decoration: underline;">350</span>788 Sat Dec 26 …     44       65</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  0.008<span style="text-decoration: underline;">168</span>8          100 0.03s     312<span style="text-decoration: underline;">928</span>385 Sat Dec 26 …     32       60</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 -<span style="color: #BB0000;">0.014</span><span style="color: #BB0000; text-decoration: underline;">509</span>           100 0.03s     866<span style="text-decoration: underline;">248</span>189 Sat Dec 26 …     42       55</span></span></code></pre>
 <p>What you’ll immediately notice from this output object is that counts
 of the error and warning messages have been appended to the
 <code>result</code> object. This is useful to determine just how
@@ -345,9 +345,9 @@ analysis can never work when
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
 <span><span class="co">##       N      bias FATAL_TERMINATION        REPLICATIONS SIM_TIME  SEED COMPLETED</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 -<span style="color: #BB0000;">0.046</span><span style="color: #BB0000; text-decoration: underline;">699</span> <span style="color: #BB0000;">NA</span>                                100 0.01s        1 Fri Dec …</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  0.021<span style="text-decoration: underline;">452</span> <span style="color: #BB0000;">NA</span>                                100 0.01s        2 Fri Dec …</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 <span style="color: #BB0000;">NA</span>        Model cannot be estimat…           <span style="color: #BB0000;">NA</span> 0.01s        3 Fri Dec …</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 -<span style="color: #BB0000;">0.046</span><span style="color: #BB0000; text-decoration: underline;">699</span> <span style="color: #BB0000;">NA</span>                                100 0.01s        1 Sat Dec …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  0.021<span style="text-decoration: underline;">452</span> <span style="color: #BB0000;">NA</span>                                100 0.01s        2 Sat Dec …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 <span style="color: #BB0000;">NA</span>        Model cannot be estimat…           <span style="color: #BB0000;">NA</span> 0.01s        3 Sat Dec …</span></span></code></pre>
 <p>The column <code>FATAL_TERMINATION</code> contains the last error
 message, and only appears when at least one condition was terminated.
 Once the problem has been fixed there is no need to repeat the complete
@@ -365,9 +365,9 @@ with the conditions that were fine.</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
 <span><span class="co">##       N       bias FATAL_TERMINATION REPLICATIONS SIM_TIME  SEED COMPLETED      </span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 -<span style="color: #BB0000;">0.046</span><span style="color: #BB0000; text-decoration: underline;">699</span>  <span style="color: #BB0000;">NA</span>                         100 0.01s        1 Fri Dec 25 21:…</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  0.021<span style="text-decoration: underline;">452</span>  <span style="color: #BB0000;">NA</span>                         100 0.01s        2 Fri Dec 25 21:…</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30  0.006<span style="text-decoration: underline;">674</span>9 <span style="color: #BB0000;">NA</span>                         100 0.01s        3 Fri Dec 25 21:…</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 -<span style="color: #BB0000;">0.046</span><span style="color: #BB0000; text-decoration: underline;">699</span>  <span style="color: #BB0000;">NA</span>                         100 0.01s        1 Sat Dec 26 03:…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20  0.021<span style="text-decoration: underline;">452</span>  <span style="color: #BB0000;">NA</span>                         100 0.01s        2 Sat Dec 26 03:…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30  0.006<span style="text-decoration: underline;">674</span>9 <span style="color: #BB0000;">NA</span>                         100 0.01s        3 Sat Dec 26 03:…</span></span></code></pre>
 <p>This is only appropriate if the fix does not change the results of
 the other conditions.</p>
 </div>

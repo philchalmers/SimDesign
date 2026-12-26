@@ -9,8 +9,6 @@ specific row value from this list if `arrayID` is included).
 
 ``` r
 genSeeds(design = 1L, iseed = NULL, arrayID = NULL, old.seeds = NULL)
-
-gen_seeds(...)
 ```
 
 ## Arguments
@@ -51,10 +49,6 @@ gen_seeds(...)
   for simulations with 100 \* 2 = 200 replications this is more likely
   to be sub-optimal). Length must be equal to the number of rows in
   `design`
-
-- ...:
-
-  does nothing
 
 ## Value
 
