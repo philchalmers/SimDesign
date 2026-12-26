@@ -2,7 +2,6 @@
 % Please edit documentation in R/bootPredict.R
 \name{bootPredict}
 \alias{bootPredict}
-\alias{boot_predict}
 \title{Compute prediction estimates for the replication size using bootstrap MSE estimates}
 \usage{
 bootPredict(
@@ -15,8 +14,6 @@ bootPredict(
   Rstar = seq(100, 500, by = 100),
   boot_draws = 1000
 )
-
-boot_predict(...)
 }
 \arguments{
 \item{condition}{a \code{data.frame} consisting of one row from the original \code{design}
@@ -79,7 +76,7 @@ Summarise <- function(condition, results, fixed_objects) {
 }
 
 \dontrun{
-# boot_predict supports only one condition at a time
+# bootPredict supports only one condition at a time
 out <- bootPredict(condition=Design[1L, , drop=FALSE],
     generate=Generate, analyse=Analyse, summarise=Summarise)
 out # list of fitted linear model(s)

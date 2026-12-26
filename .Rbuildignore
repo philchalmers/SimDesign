@@ -3,7 +3,6 @@
 ^SimDesign-logo\.png$
 .Rprofile
 Makefile
-^\.travis\.yml$
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$

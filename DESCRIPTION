@@ -46,7 +46,6 @@ Suggests:
     shiny,
     copula,
     extraDistr,
-    renv,
     cli,
     job,
     future.batchtools,

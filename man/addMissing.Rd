@@ -2,12 +2,9 @@
 % Please edit documentation in R/addMissing.R
 \name{addMissing}
 \alias{addMissing}
-\alias{add_missing}
 \title{Add missing values to a vector given a MCAR, MAR, or MNAR scheme}
 \usage{
 addMissing(y, fun = function(y, rate = 0.1, ...) rep(rate, length(y)), ...)
-
-add_missing(...)
 }
 \arguments{
 \item{y}{an input vector that should contain missing data in the form of \code{NA}'s}

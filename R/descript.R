@@ -279,7 +279,6 @@ descript <- function(df, funs=get_descriptFuns(), margin = NULL,
         return(out)
     }
 
-    dfnms <- colnames(df)
     pick <- !sapply(df, \(x) is(x, 'factor') || is(x, 'character'))
     if(discrete){
         if(all(pick))

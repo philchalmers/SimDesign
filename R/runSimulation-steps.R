@@ -66,7 +66,6 @@ control_flags <- function(control)
          stop_on_fatal = value('stop_on_fatal', FALSE),
          max_time = sbatch_time2sec(value('max_time', Inf)),
          max_RAM = sbatch_RAM2bytes(value('max_RAM', Inf)),
-         MPI = value('MPI', FALSE),
          type = if(is.null(control$type))
              ifelse(.Platform$OS.type == 'windows', 'PSOCK', 'FORK') else control$type,
          include_replication_index = value('include_replication_index', FALSE))
@@ -364,7 +363,7 @@ setup_seeds_dir <- function(files, resuming, verbose)
 
 #### loop over the design rows
 
-# Evaluate the rows of the design in turn. analyse_row(i, condition, max_RAM) evaluates row
+# Evaluate the rows of the design in turn. analyse_row(i, condition) evaluates row
 # i. Returns Result_list with these rows filled in and, when max_time or max_RAM ended the
 # loop early, which rows to keep. A row from SimSolve() is returned as the SimSolve element
 run_rows <- function(analyse_row, design, rows, Result_list, replications, summarise,
@@ -396,7 +395,7 @@ run_rows <- function(analyse_row, design, rows, Result_list, replications, summa
             dir.create(file.path(files$out_rootdir,
                                  paste0(files$save_seeds_dirname, '/design-row-', i)),
                        showWarnings = FALSE)
-        result <- analyse_row(i, condition=condition, max_RAM=max_RAM)
+        result <- analyse_row(i, condition=condition)
         if(is(result, 'SimDesign_row_timed_out')){
             terminated_early <- row_timed_out <- TRUE
             break

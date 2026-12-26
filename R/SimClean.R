@@ -55,7 +55,6 @@
 #' }
 SimClean <- function(..., dirs = NULL, temp = TRUE, results = FALSE,
                      seeds = FALSE, save_details = list()){
-    generate_data <- FALSE
     compname <- save_details$compname; tmpfilename <- save_details$tmpfilename
     out_rootdir <- save_details$out_rootdir
     if(!is.null(out_rootdir)){
@@ -65,18 +64,14 @@ SimClean <- function(..., dirs = NULL, temp = TRUE, results = FALSE,
     }
     save_results_dirname <- save_details$save_results_dirname
     save_seeds_dirname <- save_details$save_seeds_dirname
-    save_generate_data_dirname <- save_details$save_generate_data_dirname
     if(is.null(compname)) compname <- Sys.info()['nodename']
     if(is.null(save_results_dirname))
         save_results_dirname <- paste0('SimDesign-results_', compname)
-    if(is.null(save_generate_data_dirname))
-        save_generate_data_dirname <- paste0('SimDesign-generate-data_', compname)
     files <- list(...)
     if(length(files)) file.remove(...)
     if(!is.null(dirs))
         for(d in dirs) unlink(d, recursive = TRUE, force = TRUE)
     if(is.null(save_seeds_dirname)) save_seeds_dirname <- paste0('SimDesign-seeds_', compname)
-    if(generate_data) unlink(save_generate_data_dirname, recursive = TRUE, force = TRUE)
     if(results) unlink(save_results_dirname, recursive = TRUE, force = TRUE)
     if(seeds) unlink(save_seeds_dirname, recursive = TRUE, force = TRUE)
     if(temp){

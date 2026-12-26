@@ -2,6 +2,9 @@
 
 ## Changes in SimDesign 2.30
 
+- Removed the deprecated functions `aggregate_simulations()`, `add_missing()`, and
+  `boot_predict()`. Use `SimCollect()`, `addMissing()`, and `bootPredict()` instead
+
 - `runSimulation()` can save its progress within a design row, for simulations
   with long-running conditions. For example, with
   `save_details = list(checkpoint = 500)` the results are saved after every 500

@@ -37,7 +37,6 @@
 #' @return the input vector \code{y} with the sampled \code{NA} values
 #'   (according to the \code{FUN} scheme)
 #'
-#' @aliases add_missing
 #' @references
 #'
 #' Chalmers, R. P., & Adkins, M. C.  (2020). Writing Effective and Reliable Monte Carlo Simulations
@@ -109,11 +108,4 @@ addMissing <- function(y, fun = function(y, rate = .1, ...) rep(rate, length(y))
     is_na <- ifelse(probs >= .5, u <= probs, u > 1 - probs)
     y[is_na] <- NA
     y
-}
-
-#' @export
-#' @rdname addMissing
-add_missing <- function(...){
-    .Deprecated('addMissing')
-    addMissing(...)
 }

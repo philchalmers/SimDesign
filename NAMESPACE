@@ -53,12 +53,9 @@ export(SimShiny)
 export(SimSolve)
 export(SimWarnings)
 export(addMissing)
-export(add_missing)
-export(aggregate_simulations)
 export(arrange)
 export(bias)
 export(bootPredict)
-export(boot_predict)
 export(clusterSetRNGSubStream)
 export(colSDs)
 export(colVars)
@@ -130,11 +127,8 @@ importFrom(testthat,
 importFrom(utils,
   capture.output,
   flush.console,
-  head,
   methods,
   object.size,
   packageVersion,
-  recover,
-  sessionInfo,
-  tail
+  sessionInfo
 )

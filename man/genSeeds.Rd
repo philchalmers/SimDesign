@@ -2,12 +2,9 @@
 % Please edit documentation in R/util.R
 \name{genSeeds}
 \alias{genSeeds}
-\alias{gen_seeds}
 \title{Generate random seeds}
 \usage{
 genSeeds(design = 1L, iseed = NULL, arrayID = NULL, old.seeds = NULL)
-
-gen_seeds(...)
 }
 \arguments{
 \item{design}{design matrix that requires a unique seed per condition, or
@@ -37,8 +34,6 @@ number behaviour (e.g., if performing a simulation on two runs to achieve
 but for simulations with 100 * 2 = 200 replications this is more
 likely to be sub-optimal).
 Length must be equal to the number of rows in \code{design}}
-
-\item{...}{does nothing}
 }
 \value{
 if \code{iseed} is not supplied, an integer vector with one seed per row in \code{design}.

@@ -600,27 +600,3 @@ results_by_row <- function(x){
     index <- rep(seq_len(n), times=x$REPLICATIONS)
     lapply(seq_len(n), \(i) results[index == i, , drop=FALSE])
 }
-
-subset_results <- function(obj, select){
-    if(is.null(select)) return(obj)
-    res <- attr(obj, 'extra_info')$stored_results
-    design.names <- attr(obj, 'design')$design
-    if(length(select) == 1L && select %in% c('NONE', 'REPLICATIONS')){
-        res <- NULL
-        if(select != 'NONE')
-            obj <- dplyr::select(obj, c(design.names, select))
-    } else {
-        if(length(select))
-            res <- dplyr::select(res, select)
-    }
-    attr(obj, 'extra_info')$stored_results <- res
-    obj
-}
-
-#' @rdname SimCollect
-#' @param ... not used
-#' @export
-aggregate_simulations <- function(...){
-    .Deprecated('SimCollect')
-    SimCollect(...)
-}

@@ -694,7 +694,6 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
                     }
                     curr.coeff = poly.coeff$coeff
                     curr.obj = poly.coeff$min.obj
-                    to_append = matrix(c(skewness[i],kurtosis[i],curr.obj,gam3_fit[i], gam4_fit[i], curr.coeff), nrow=1)
                 }
 
                 }
@@ -728,7 +727,6 @@ rHeadrick <- function(n, mean = rep(0, nrow(sigma)), sigma = diag(length(mean)),
                 else{
                     curr.coeff = poly.coeff$coeff
                     curr.obj = poly.coeff$min.obj
-                    to_append = matrix(c(skewness[i],kurtosis[i],curr.obj,gam3_fit[i], gam4_fit[i], curr.coeff), nrow=1)
                 }
             }
             }

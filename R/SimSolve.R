@@ -481,7 +481,6 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
                      verbose = interactive(),
                      control = list(), ...){
 
-    # robust <- FALSE
     org.opts <- options()
     if(is.data.frame(design))
         design <- dplyr::as_tibble(design)
@@ -526,7 +525,6 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
     # compiled once here, rather than in every runSimulation() call
     if(is.function(analyse)) analyse <- compiler::cmpfun(analyse)
     if(!missing(generate) && is.function(generate)) generate <- compiler::cmpfun(generate)
-    ANALYSE_FUNCTIONS <- GENERATE_FUNCTIONS <- NULL
     .SIMDENV$ANALYSE_FUNCTIONS <- ANALYSE_FUNCTIONS <- analyse
     if(is.character(parallel)){
         useFuture <- tolower(parallel) == 'future'
@@ -544,13 +542,11 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
                 .SIMDENV$stored_history <- .SIMDENV$include_reps <- NULL,
             add = TRUE)
     on.exit(.SIMDENV$FromSimSolve <- NULL, add = TRUE)
-    on.exit(.SIMDENV$ANALYSE_FUNCTIONS <- .SIMDENV$SimSolveInteger <- NULL,
-            add = TRUE)
+    on.exit(.SIMDENV$ANALYSE_FUNCTIONS <- NULL, add = TRUE)
     solve_name <- apply(design, 1L, function(x) colnames(design)[is.na(x)])
 
     if(missing(generate) && !missing(analyse))
         generate <- function(condition, dat, fixed_objects){}
-    GENERATE_FUNCTIONS <- generate
     user_funs <- c(if(is.list(analyse)) analyse else list(analyse),
                    if(is.list(generate)) generate else list(generate),
                    list(summarise))
@@ -620,7 +616,6 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
         stop('interval matrix must have 2 columns and one row per design row',
              call.=FALSE)
     roots <- vector('list', nrow(design))
-    .SIMDENV$SimSolveInteger <- integer
     export_funs <- parent_env_fun(control$global_fun_level)
     if(parallel){
         if(!useFuture && is.null(cl)){
@@ -658,7 +653,6 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
             utils::flush.console()
         }
         if(verbose) cat("\n")
-        dots <- list(...)
         .SIMDENV$stored_results <- vector('list', maxiter)
         .SIMDENV$stored_medhistory <- rep(NA, maxiter)
         .SIMDENV$stored_history <- vector('list', maxiter)
@@ -675,7 +669,6 @@ SimSolve <- function(design, interval, b, generate, analyse, summarise,
                                       bolster=control$bolster,
                                       k.success=control$k.success,
                                       control=control,
-                                      # robust = robust,
                                       predCI = c((1-predCI)/2, predCI + (1-predCI)/2),
                                       predCI.tol=predCI.tol,
                                       interpolate.burnin=burnin.iter,

@@ -175,7 +175,6 @@ PBA <- function(f.root, interval, ..., p = .6,
         tol <- FromSimSolve$tol
         rel.tol <- FromSimSolve$rel.tol
         control <- FromSimSolve$control
-        # robust <- FromSimSolve$robust
         predCI <- FromSimSolve$predCI
         predCI.tol <- FromSimSolve$predCI.tol
         if(!is.null(predCI.tol)){
@@ -224,7 +223,6 @@ PBA <- function(f.root, interval, ..., p = .6,
         }
         if(check.interval.only) return(!no_root)
     }
-    glmpred.converged <- FALSE
     iter <- 0L
     if(!is.null(lastSolve)){
         # continuation
@@ -275,10 +273,6 @@ PBA <- function(f.root, interval, ..., p = .6,
         if(interpolate && iter > interpolate.after && iter > interpolate.burnin){
             SimSolveData <- SimSolveData(burnin=interpolate.burnin,
                                          full=!control$summarise.reg_data)
-            # SimMod <- if(robust)
-            #     suppressWarnings(robustbase::glmrob(formula = formula,
-            #                          data=SimSolveData, family=family))
-            #     else
             SimMod <- try(suppressWarnings(glm(formula = formula,
                                                data=SimSolveData, family=family,
                                                weights=weights)), silent=TRUE)
@@ -297,7 +291,6 @@ PBA <- function(f.root, interval, ..., p = .6,
                 glmpred.last[1L] <- glmpred[3L]
             }
             if(is.na(glmpred[1L])){
-                glmpred.converged <- FALSE
                 glmpred0[1L] <- med
             }
 
@@ -380,7 +373,6 @@ PBA <- function(f.root, interval, ..., p = .6,
         cat("\n")
     fx <- exp(fx) / sum(exp(fx)) # normalize final result
     medhistory <- medhistory[1L:iter]
-    # BI <- belief_interval(x, fx, CI=CI)
     root <- if(!interpolate || is.na(glmpred0[1]))
         medhistory[length(medhistory)] else glmpred0[1L]
     if(interpolate && is.na(glmpred0[1]))
@@ -479,17 +471,3 @@ bool.f <- function(f.root, median, integer, .SIMDENV = NULL, ...){
     z <- valp < 0
     c(z, val)
 }
-
-# belief_interval <- function(x, fx, CI = .95){
-#     expfx <- exp(fx)
-#     expfx <- expfx / sum(expfx)
-#     eps <- (1 - CI)/2
-#     L <- x[cumsum(expfx) < eps]
-#     if(!length(L)) L <- x[1L]
-#     xs <- x[length(x):1L]
-#     expfxs <- expfx[length(x):1L]
-#     R <- xs[cumsum(expfxs) < eps]
-#     if(!length(R)) R <- xs[1L]
-#     ret <- c(L=L[length(L)], R=R[length(R)])
-#     ret
-# }

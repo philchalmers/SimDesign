@@ -1,13 +1,13 @@
 Analysis <- function(Functions, condition, condition.row, replications, fixed_objects, prepare = NULL,
-                     load_seed_prepare = NULL, cl, MPI, seed, save,
+                     load_seed_prepare = NULL, cl, seed,
                      save_results, save_results_out_rootdir, save_results_dirname, max_errors,
                      boot_method, boot_draws, CI, logging,
                      save_seeds, save_seeds_dirname, load_seed, checkpoint = NULL,
-                     export_funs, summarise_asis, warnings_as_errors, progress, store_results,
+                     summarise_asis, warnings_as_errors, progress, store_results,
                      allow_na, allow_nan, use_try, stop_on_fatal, store_warning_seeds,
-                     include_replication_index, packages, useFuture, multirow,
-                     allow_gen_errors, max_time.start, max_time, max_RAM, store_Random.seeds, useGenerate,
-                     useAnalyseHandler, save_results_filename = NULL, arrayID = NULL,
+                     include_replication_index, useFuture, multirow,
+                     allow_gen_errors, max_time.start, max_time, store_Random.seeds, useGenerate,
+                     useAnalyseHandler, save_results_filename = NULL,
                      replication_streams = TRUE, load_balance = FALSE)
 {
     # This defines the work-flow for the Monte Carlo simulation given the condition (row in Design)
@@ -33,7 +33,7 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
         if(!is.null(load_seed_prepare))
             .GlobalEnv$.Random.seed <- load_seed_prepare
 
-        # Capture seed state before prepare (similar to mainsim line 296)
+        # Capture seed state before prepare (as in mainsim())
         prepare_Random.seed <- .GlobalEnv$.Random.seed
 
         # Save seed to disk if requested
@@ -69,9 +69,6 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
         on.exit(pbapply::pboptions(old_pboptions), add = TRUE)
     }
 
-    if(MPI && !useFuture && !is.null(cl))
-        stop('MPI structure no longer supported. Please use the parallel = \"future" approach',
-             call. = FALSE)
     reps <- 1L:replications
     if(!is.null(streams))
         reps <- Map(\(index, seed) list(index=index, seed=seed), reps, streams$replications)
@@ -82,7 +79,7 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
                                     condition=condition, condition.row=condition.row,
                                     generate=Functions$generate, analyse=Functions$analyse,
                                     fixed_objects=fixed_objects, load_seed=load_seed,
-                                    max_errors=max_errors, save=save, logging=logging,
+                                    max_errors=max_errors, logging=logging,
                                     save_results_out_rootdir=save_results_out_rootdir,
                                     save_seeds=save_seeds, save_seeds_dirname=save_seeds_dirname,
                                     store_Random.seeds=store_Random.seeds,

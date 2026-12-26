@@ -619,7 +619,6 @@ SimSolveUniroot <- function(SimMod, b, interval, max.interval, median, CI=NULL){
         predict(SimMod, newdata = data.frame(x=x), type = 'response') - b
     res <- try(uniroot(f.root, b=b, interval = interval), silent = TRUE)
     if(is(res, 'try-error')){
-        org.interval <- interval
         # in case original interval is poor for interpolation
         interval <- max.interval
         for(i in seq_len(20L)){
@@ -769,12 +768,6 @@ colVars <- function(x, na.rm=FALSE, unname=FALSE){
 #' @rdname colVars
 colSDs <- function(x, na.rm=FALSE, unname=FALSE){
     sqrt(colVars(x=x, na.rm=na.rm, unname=unname))
-}
-
-pickReps <- function(replications, iter){
-    ret <- if(iter > length(replications))
-        max(replications) else replications[iter]
-    ret
 }
 
 set_seed <- function(seed){
@@ -1110,7 +1103,7 @@ sbatch_time2sec <- function(time){
 
 valid_control.list <- function()
     c("stop_on_fatal", "warnings_as_errors", "save_seeds", "store_Random.seeds",
-      "store_warning_seeds", "include_replication_index", "include_reps", "try_all_analyse",
+      "store_warning_seeds", "include_replication_index", "try_all_analyse",
       "allow_na", "allow_nan", "type", "print_RAM", "max_time", "max_RAM",
       "tol", "summarise.reg_data", "rel.tol", "k.success", "interpolate.R", "bolster",
       "include_reps", 'global_fun_level', 'useAnalyseHandler', 'max_time.start', 'logging',
@@ -1161,14 +1154,6 @@ sbatch_RAM2bytes <- function(RAM){
         RAM * C
     } else RAM
     ret
-}
-
-#' @rdname genSeeds
-#' @param ... does nothing
-gen_seeds <- function(...){
-    .Deprecated('genSeeds')
-    genSeeds(...)
-
 }
 
 add_cbind <- function(lst){

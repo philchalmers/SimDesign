@@ -343,7 +343,7 @@ cat_line <- function(...) {
     cat(paste0(..., "\n"), sep = "")
 }
 
-printDesign <- function(x, whichlist, ..., show.IDs=TRUE, n = NULL,
+printDesign <- function(x, whichlist, ..., n = NULL,
                         width = NULL, n_extra = NULL) {
     ff <- format(x, ..., n = n, width = width, n_extra = n_extra)
     if(length(whichlist)){

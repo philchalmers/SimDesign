@@ -2,7 +2,6 @@
 % Please edit documentation in R/SimCollect.R
 \name{SimCollect}
 \alias{SimCollect}
-\alias{aggregate_simulations}
 \title{Collapse separate simulation files into a single result}
 \usage{
 SimCollect(
@@ -20,8 +19,6 @@ SimCollect(
   gc = FALSE,
   force = FALSE
 )
-
-aggregate_simulations(...)
 }
 \arguments{
 \item{dir}{a \code{character} vector pointing to the directory name containing the \code{.rds} files.
@@ -81,8 +78,6 @@ Set to \code{TRUE} when the additional simulation was included intentionally, in
 case the rows are matched by the values of their conditions instead: replications of
 identical conditions are combined, and new conditions are added as further rows. All designs
 must contain the same variables. Default is \code{FALSE}}
-
-\item{...}{not used}
 }
 \value{
 returns a \code{data.frame/tibble} with the (weighted) average/aggregate

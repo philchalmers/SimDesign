@@ -1293,7 +1293,6 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     }
     flags <- control_flags(control)
     save_seeds <- flags$save_seeds
-    MPI <- flags$MPI
     if(verbose){
         if(any(replications >= 200))
             if(!save_results && !store_results)
@@ -1363,7 +1362,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
             RNGkind("L'Ecuyer-CMRG")
             on.exit(RNGkind(rngkind[1L]), add = TRUE)
         }
-        save <- save_seeds <- parallel <- MPI <- useFuture <- FALSE
+        save <- save_seeds <- parallel <- useFuture <- FALSE
         replications <- rep(1L, nrow(design))
         if(is.character(load_seed)){
             load_seed2 <- gsub('design-row-', '', load_seed)
@@ -1386,10 +1385,6 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         load_seed_prepare <- read_seed(load_seed_prepare)
         stopifnot(is.integer(load_seed_prepare))
     }
-    if(MPI){
-        parallel <- FALSE
-        verbose <- FALSE
-    }
     packages <- needed_packages(packages)
     # inspect every user-supplied function (including list elements)
     user_funs <- c(Functions, GENERATE_FUNCTIONS, ANALYSE_FUNCTIONS, list(prepare))
@@ -1397,7 +1392,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         if(verbose && parallel)
             message(paste0('A browser() call was detected. Parallel processing/object ',
                     'saving will be disabled while visible'))
-        save <- save_results <- save_seeds <- parallel <- MPI <- useFuture <- FALSE
+        save <- save_results <- save_seeds <- parallel <- useFuture <- FALSE
     }
     if(any(vapply(user_funs, uses_call, logical(1L), name='attach')))
         stop('Did you mean to use Attach() instead of attach()?', call.=FALSE)
@@ -1409,7 +1404,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     if(debug != 'none' && use_try){
         max_errors <- 5L
         save <- save_results <- save_seeds <- FALSE
-        if(!(debug %in% 'summarise')) parallel <- MPI <- useFuture <- FALSE
+        if(!(debug %in% 'summarise')) parallel <- useFuture <- FALSE
         if(debug == 'all'){
             debug(Functions[['generate']]); debug(Functions[['analyse']])
             debug(Functions[['summarise']])
@@ -1454,7 +1449,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     #### resume
     Result_list <- vector('list', nrow(design))
     names(Result_list) <- rownames(design)
-    resuming <- resume && !MPI && files$tmpfilename %in% dir(files$out_rootdir) &&
+    resuming <- resume && files$tmpfilename %in% dir(files$out_rootdir) &&
         is.null(load_seed) && debug == 'none'
     if(resuming){
         resumed <- resume_rows(design, files=files, resume.row=resume.row, verbose=verbose)
@@ -1473,7 +1468,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         files <- setup_seeds_dir(files, resuming=resuming, verbose=verbose)
     }
     load_packages(packages)
-    if(files$safe && (parallel || MPI))
+    if(files$safe && parallel)
         check_worker_packages(packages, cl=cl, parallel=parallel, useFuture=useFuture)
     if(is.null(attr(Result_list, 'SimDesign_names')))
         attr(Result_list, 'SimDesign_names') <-
@@ -1492,20 +1487,19 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     if(progress) verbose <- TRUE
 
     #### design rows
-    analyse_row <- function(i, condition, max_RAM)
+    analyse_row <- function(i, condition)
         Analysis(Functions=Functions, condition=condition, condition.row=i,
                  replications=replications[i], fixed_objects=fixed_objects,
                  prepare=prepare, load_seed_prepare=load_seed_prepare,
                  cl=if(i %in% not_parallel) NULL else cl,
                  useFuture=if(i %in% not_parallel) FALSE else useFuture,
-                 MPI=MPI, seed=seed[i], load_seed=load_seed,
+                 seed=seed[i], load_seed=load_seed,
                  boot_method=boot_method, boot_draws=boot_draws, CI=CI,
-                 save=save, save_results=save_results, save_seeds=save_seeds,
+                 save_results=save_results, save_seeds=save_seeds,
                  save_results_out_rootdir=files$out_rootdir,
                  save_results_dirname=files$save_results_dirname,
                  save_results_filename=files$save_results_filename,
                  save_seeds_dirname=files$save_seeds_dirname,
-                 arrayID=save_details$arrayID,
                  checkpoint=if(!is.null(checkpoint)) c(checkpoint, row=i),
                  store_results=store_results && !summarise_asis,
                  store_Random.seeds=flags$store_Random.seeds,
@@ -1514,10 +1508,9 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                  warnings_as_errors=flags$warnings_as_errors,
                  stop_on_fatal=flags$stop_on_fatal, max_errors=max_errors,
                  include_replication_index=flags$include_replication_index,
-                 max_time.start=max_time.start, max_time=flags$max_time, max_RAM=max_RAM,
+                 max_time.start=max_time.start, max_time=flags$max_time,
                  multirow=nrow(design) > 1L, summarise_asis=summarise_asis,
                  useGenerate=useGenerate, useAnalyseHandler=control$useAnalyseHandler,
-                 packages=packages, export_funs=export_funs,
                  progress=progress, use_try=use_try,
                  allow_gen_errors=!SimSolveRun, logging=control$logging,
                  replication_streams=control$replication_streams,
@@ -1567,7 +1560,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                                                     save_results_dirname=files$save_results_dirname,
                                                     save_seeds_dirname=files$save_seeds_dirname)[pick],
                                       seeds=seed, stored_Random.seeds_list=seeds$stored_Random.seeds,
-                                      ncores = if(parallel) length(cl) else if(MPI) NA else 1L,
+                                      ncores = if(parallel) length(cl) else 1L,
                                       number_of_conditions = nrow(design),
                                       date_completed = noquote(date()),
                                       total_elapsed_time = sum(Final$SIM_TIME),

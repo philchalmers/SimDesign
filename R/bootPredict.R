@@ -75,7 +75,7 @@
 #' }
 #'
 #' \dontrun{
-#' # boot_predict supports only one condition at a time
+#' # bootPredict supports only one condition at a time
 #' out <- bootPredict(condition=Design[1L, , drop=FALSE],
 #'     generate=Generate, analyse=Analyse, summarise=Summarise)
 #' out # list of fitted linear model(s)
@@ -113,7 +113,6 @@ bootPredict <- function(condition, generate, analyse, summarise, fixed_objects=N
                       results <<- results
                       c(collected=1)
                   }, replications=replications, fixed_objects=fixed_objects, ...)
-    #if(!is.null(dots$cl)) parallel::parSapply()
     nms <- names(summarise(results=results, condition=condition, fixed_objects=fixed_objects))
     tmp_SEs <- vector("list", length(Rstar))
     for(r in 1L:length(Rstar)){
@@ -136,11 +135,4 @@ bootPredict <- function(condition, generate, analyse, summarise, fixed_objects=N
     }, R = Rstar)
     names(mods) <-  nms
     mods
-}
-
-#' @rdname bootPredict
-#' @export
-boot_predict <- function(...){
-    .Deprecated('bootPredict')
-    bootPredict(...)
 }

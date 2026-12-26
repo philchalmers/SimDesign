@@ -265,22 +265,10 @@ Summarise <- function(condition, results, fixed_objects) NULL
 # Sigal, M. J., & Chalmers, R. P. (2016). Play it again: Teaching statistics with Monte
 # Carlo simulation. \code{Journal of Statistics Education, 24}(3), 136-156.
 # \doi{10.1080/10691898.2016.1246953}
-#
-# @aliases main
-#
-# @export main
-#
-# @examples
-# \dontrun{
-#
-# # This is the default main function
-# print(SimDesign::main)
-#
-# }
 mainsim <- function(index, condition, condition.row, generate, analyse, fixed_objects, max_errors, save_results_out_rootdir,
-                    save, allow_na, allow_nan, save_seeds, save_seeds_dirname, load_seed, max_time, max_time.start,
+                    allow_na, allow_nan, save_seeds, save_seeds_dirname, load_seed, max_time, max_time.start,
                     warnings_as_errors, store_Random.seeds, store_warning_seeds, use_try, include_replication_index,
-                    useGenerate, useAnalyseHandler, logging, p = NULL, future = FALSE, allow_gen_errors = TRUE){
+                    useGenerate, useAnalyseHandler, logging, p = NULL, allow_gen_errors = TRUE){
 
     if(is.list(index)){
         # every replication brings its own random stream
