@@ -19,6 +19,8 @@
 #'   saved when passing \code{save_seeds = TRUE}?
 #'
 #' @param temp logical; remove the temporary file saved when passing \code{save = TRUE}?
+#'   If this file was given another name then include the same \code{tmpfilename} in
+#'   \code{save_details}
 #'
 #' @param save_details a list pertaining to information about how and where files were saved
 #'   (see the corresponding list in \code{\link{runSimulation}})
@@ -79,6 +81,14 @@ SimClean <- function(..., dirs = NULL, temp = TRUE, results = FALSE,
         file.remove(fs[grepl('SIMDESIGN-TEMPFILE_', fs)])
         file.remove(fs[grepl('SIMDESIGN-TEMPROWS_', fs)])
         file.remove(fs[grepl('SIMSOLVE-TEMPFILE_', fs)])
+        if(!is.null(tmpfilename)){
+            # the file itself, and any files for its array jobs, rows, and checkpoints
+            fs <- fs[startsWith(fs, tmpfilename)]
+            suffix <- substring(fs, nchar(tmpfilename) + 1L)
+            pattern <- '^(-array[0-9]+-row[0-9]+)?(-row-[0-9]+(-reps-[0-9]+-[0-9]+)?)?(\\.tmp)?$'
+            fs <- fs[grepl(pattern, suffix)]
+            file.remove(fs[file.exists(fs)])
+        }
     }
     invisible(NULL)
 }

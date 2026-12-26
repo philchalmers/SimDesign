@@ -19,7 +19,9 @@ temp files that were saved, or for removing specific file names}
 
 \item{dirs}{a character vector indicating which directories to remove}
 
-\item{temp}{logical; remove the temporary file saved when passing \code{save = TRUE}?}
+\item{temp}{logical; remove the temporary file saved when passing \code{save = TRUE}?
+If this file was given another name then include the same \code{tmpfilename} in
+\code{save_details}}
 
 \item{results}{logical; remove the \code{.rds} results files
 saved when passing \code{save_results = TRUE}?}
