@@ -21,3 +21,5 @@
   state](http://philchalmers.github.io/SimDesign/articles/Saving-results.md):
 - [Introduction to the SimDesign
   package](http://philchalmers.github.io/SimDesign/articles/SimDesign-intro.md):
+- [Solving for sample sizes and other design
+  values](http://philchalmers.github.io/SimDesign/articles/SimSolve.md):

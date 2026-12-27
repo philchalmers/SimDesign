@@ -750,7 +750,8 @@ detail.
 | *HPC cluster array jobs* | Submitting simulations to schedulers such as Slurm |
 
 If the aim is to find the value of a condition that leads to a given
-result, such as the sample size with a power of .80, see
+result, such as the sample size with a power of .80, see the vignette
+*Solving for sample sizes and other design values* and
 [`help(SimSolve)`](http://philchalmers.github.io/SimDesign/reference/SimSolve.md).
 
 To access further examples and instructions feel free to visit the
