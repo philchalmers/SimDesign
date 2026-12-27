@@ -16,7 +16,7 @@ E.g. \code{c('mysim-1.rds', 'mysim-2.rds', ...)}}
 \item{min}{minimum number after the \code{'-'} deliminator. Default is 1}
 
 \item{max}{maximum number after the \code{'-'} deliminator. If not specified
-is extracted from the attributes in the first file}
+is extracted from the attributes in the first file that is not empty}
 }
 \value{
 returns an invisible list of indices of empty, missing and

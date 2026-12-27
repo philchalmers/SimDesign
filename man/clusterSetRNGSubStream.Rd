@@ -11,7 +11,8 @@ clusterSetRNGSubStream(cl, seed)
 (if \code{NULL}) the registered cluster}
 
 \item{seed}{An integer vector of length 7 as given by \code{.Random.seed} when
-the L'Ecuyer-CMR RNG is in use. See\code{\link{RNG}} for the valid values}
+the L'Ecuyer-CMR RNG is in use, or a list whose first element is this vector
+(e.g., from \code{\link{genSeeds}}). See \code{\link{RNG}} for the valid values}
 }
 \value{
 invisible NULL

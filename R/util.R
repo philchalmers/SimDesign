@@ -803,7 +803,8 @@ recvResult_fun <- utils::getFromNamespace("recvResult", "parallel")
 #' \code{\link[parallel]{clusterSetRNGStream}} for further information.
 #'
 #' @param seed An integer vector of length 7 as given by \code{.Random.seed} when
-#'   the L'Ecuyer-CMR RNG is in use. See\code{\link{RNG}} for the valid values
+#'   the L'Ecuyer-CMR RNG is in use, or a list whose first element is this vector
+#'   (e.g., from \code{\link{genSeeds}}). See \code{\link{RNG}} for the valid values
 #' @param cl A cluster from the \code{parallel} package, or
 #'   (if \code{NULL}) the registered cluster
 #' @return invisible NULL
@@ -813,7 +814,7 @@ recvResult_fun <- utils::getFromNamespace("recvResult", "parallel")
 clusterSetRNGSubStream <- function(cl, seed){
     nc <- length(cl)
     seeds <- vector("list", nc)
-    seeds[[1L]] <- seed[[1L]]
+    seeds[[1L]] <- if(is.list(seed)) seed[[1L]] else seed
     for (i in seq_len(nc - 1L)) seeds[[i + 1L]] <-
         parallel::nextRNGSubStream(seeds[[i]])
     for (i in seq_along(cl)) {

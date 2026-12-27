@@ -13,7 +13,7 @@
 #' @param min minimum number after the \code{'-'} deliminator. Default is 1
 #'
 #' @param max maximum number after the \code{'-'} deliminator. If not specified
-#'   is extracted from the attributes in the first file
+#'   is extracted from the attributes in the first file that is not empty
 #'
 #' @seealso \code{\link{runArraySimulation}}, \code{\link{SimCollect}}
 #'
@@ -49,13 +49,23 @@ SimCheck <- function(dir = NULL, files = NULL, min = 1L, max = NULL){
     if(!is.null(dir) && !is.null(files))
         stop('dir OR files must be specified, not both')
     if(!is.null(dir)){
-        files <- dir(dir)
-    } else dir <- './'
-    files <- paste0(dir, files)
-    filename <- strsplit(files[1], '-')[[1L]][1L]
+        if(!dir.exists(dir))
+            stop(sprintf('directory %s does not exist', dir), call.=FALSE)
+        files <- file.path(sub('/+$', '', dir), dir(dir, pattern='\\.rds$'))
+    }
+    if(!length(files))
+        stop('no saved simulation files were found', call.=FALSE)
+    # other files may be present, such as the collected results
+    numbered <- grepl('-[0-9]+\\.rds$', files)
+    if(any(numbered)) files <- files[numbered]
+    filename <- sub('-[0-9]+\\.rds$', '', files[1L])
     has_seeds <- FALSE
     if(is.null(max)){
-        tmp <- SimRead(files[1])
+        size <- file.size(files)
+        saved <- files[!is.na(size) & size > 0]
+        if(!length(saved))
+            stop('all files are empty; please specify max', call.=FALSE)
+        tmp <- SimRead(saved[1L])
         if(any(colnames(tmp) == 'SEED')) has_seeds <- TRUE
         max <- attr(tmp, 'extra_info')$number_of_conditions
     }
@@ -70,7 +80,8 @@ SimCheck <- function(dir = NULL, files = NULL, min = 1L, max = NULL){
         warning(sprintf('The following row conditions were missing:\n%s\n',
                         paste0(ret$Missing_Row_Conditions, collapse=',')))
     }
-    empty_file <- (sapply(names(have)[have], file.size, USE.NAMES = FALSE) == 0)
+    empty_file <- have
+    empty_file[have] <- file.size(mainlist[have]) == 0
     if(any(empty_file)) {
         ret$Empty_Row_Conditions <- minmax[empty_file]
         warning(sprintf('The following row conditions have nothing saved:\n%s\n',
