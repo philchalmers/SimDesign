@@ -132,7 +132,10 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
     ID <- ifelse(multirow, paste0('-', condition$ID), "")
     if(summarise_asis || store_results){
         tabled_results <- toTabledResults(results)
-        if(summarise_asis) return(tabled_results)
+        if(summarise_asis){
+            attr(tabled_results, 'issues') <- count_issues(results)
+            return(tabled_results)
+        }
     }
 
     if(store_Random.seeds){

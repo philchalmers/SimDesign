@@ -382,6 +382,7 @@ run_rows <- function(analyse_row, design, rows, Result_list, replications, summa
     }
     resume_note <- if(save) ' Call runSimulation() again with the same inputs to resume.' else ''
     terminated_early <- row_timed_out <- FALSE
+    raw_info <- list() # for the notifications when there is no summarise()
     stored_time <- 0
     for(i in rows){
         time0 <- proc.time()[3L]
@@ -401,9 +402,14 @@ run_rows <- function(analyse_row, design, rows, Result_list, replications, summa
             break
         }
         if(summarise_asis){
+            issues <- attr(result, 'issues')
+            attr(result, 'issues') <- NULL
             Result_list[[i]] <- result
             time1 <- proc.time()[3L]
             stored_time <- stored_time + (time1 - time0)
+            raw_info[[length(raw_info) + 1L]] <-
+                data.frame(as.list(c(SIM_TIME=unname(time1 - time0), issues)),
+                           check.names=FALSE)
         } else {
             if(SimSolveRun)
                 return(list(SimSolve=SimSolve_value(result, condition=condition,
@@ -427,7 +433,8 @@ run_rows <- function(analyse_row, design, rows, Result_list, replications, summa
                 event = "condition",
                 event_data = list(
                     condition = design[i, ],
-                    result = Result_list[[i]],
+                    result = if(summarise_asis) raw_info[[length(raw_info)]]
+                        else Result_list[[i]],
                     total = nrow(design)
                 )
             )
@@ -462,7 +469,34 @@ run_rows <- function(analyse_row, design, rows, Result_list, replications, summa
         Result_list <- Result_list[keep]
     }
     list(Result_list=Result_list, memory_used=memory_used[keep + 1L],
-         terminated_early=terminated_early, keep=keep)
+         terminated_early=terminated_early, keep=keep, raw_info=raw_info)
+}
+
+# Number of errors and warnings with each message, from the results of the replications
+count_issues <- function(results)
+{
+    count <- function(what, label){
+        msgs <- unlist(lapply(results, attr, which=what, exact=TRUE))
+        msgs <- table(msgs[!is.na(msgs)])
+        if(!length(msgs)) return(NULL)
+        setNames(as.integer(msgs), strtrim(paste0(label, ':  ', names(msgs)), width=150L))
+    }
+    c(count('try_errors', 'ERROR'), count('warnings', 'WARNING'))
+}
+
+# The information about the complete simulation that notifications use, given the
+# execution time, errors and warnings of each row
+notification_totals <- function(raw_info)
+{
+    info <- as.data.frame(dplyr::bind_rows(raw_info))
+    ret <- info[ , 'SIM_TIME', drop=FALSE]
+    for(what in c('ERROR', 'WARNING')){
+        msgs <- info[ , startsWith(names(info), paste0(what, ':')), drop=FALSE]
+        if(!ncol(msgs)) next
+        ret[[paste0(what, 'S')]] <- rowSums(msgs, na.rm=TRUE)
+        attr(ret, paste0(what, '_msg')) <- msgs
+    }
+    ret
 }
 
 # One row of the final table, with the seeds, times, etc, from Analysis() as attributes

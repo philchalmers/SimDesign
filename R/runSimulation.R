@@ -1538,8 +1538,15 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
     }
 
     #### final assembly
-    if(summarise_asis)
-        return(assemble_raw_results(Result_list, design=design))
+    if(summarise_asis){
+        ret <- assemble_raw_results(Result_list, design=design)
+        if(notification %in% c('condition', 'complete'))
+            notify_single_or_list(notifier, "complete",
+                                  list(final = notification_totals(rows$raw_info)))
+        if(beep)
+            beepr::beep(sound=sound)
+        return(ret)
+    }
     if(NA_summarise){
         Result_list <- lapply(Result_list, function(x){
             x$value <- NULL
