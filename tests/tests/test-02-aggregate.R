@@ -154,12 +154,13 @@ test_that('aggregate', {
     error_seeds <- SimExtract(Final, what = 'error_seeds')
     expect_true(dim(error_seeds)[1L] > 0)
 
-    # aggregate test
+    # aggregate test. Seeded, as the comparison of the errors below requires that both
+    # simulations contain all types of errors, including the less common 'my error'
     tmp <- runSimulation(Design, generate=mysim, analyse=mycompute, summarise=mycollect,
-                         replications = 2, parallel=FALSE, filename='this', save=TRUE,
+                         replications = 2, parallel=FALSE, filename='this', save=TRUE, seed=101:108,
                          max_errors=Inf, verbose = FALSE)
     tmp2 <- runSimulation(Design, generate=mysim, analyse=mycompute, summarise=mycollect, max_errors=Inf,
-                         replications = 2, parallel=FALSE, filename = 'newfile', save=TRUE,
+                         replications = 2, parallel=FALSE, filename = 'newfile', save=TRUE, seed=201:208,
                          verbose = FALSE)
     Final <- SimCollect(files=c('this.rds', 'newfile.rds'))
     expect_is(Final, 'data.frame')
