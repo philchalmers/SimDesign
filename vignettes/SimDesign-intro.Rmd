@@ -373,6 +373,6 @@ The other vignettes in the package describe specific topics in more detail.
 | *Parallel computing information* | Using several cores or computers |
 | *HPC cluster array jobs* | Submitting simulations to schedulers such as Slurm |
 
-If the aim is to find the value of a condition that leads to a given result, such as the sample size with a power of .80, see `help(SimSolve)`.
+If the aim is to find the value of a condition that leads to a given result, such as the sample size with a power of .80, see the vignette *Solving for sample sizes and other design values* and `help(SimSolve)`.
 
 To access further examples and instructions feel free to visit the [package wiki on Github](https://github.com/philchalmers/SimDesign/wiki)
