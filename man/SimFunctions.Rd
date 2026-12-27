@@ -56,7 +56,7 @@ step can be defined in the analysis function(s) (only recommended for smaller si
 (e.g., if Rstudio is running the scripts will open in a new tab)?}
 
 \item{clip}{logical; use the `clipr` package to copy the simulation template to the
-OS clipboard?}
+OS clipboard? Requires this package to be installed}
 
 \item{spin_header}{logical; include a basic \code{knitr::spin} header to allow the simulation
 to be knitted? Default is \code{TRUE}. For those less familiar with \code{spin} documents

@@ -37,7 +37,7 @@ in an interactive debugging session \code{Attach(condition, RStudio_flags=TRUE)}
 
 \item{clip}{when \code{Rstudio_flags = TRUE} should the output be copied to the
 clipboard using \code{clipr}? Makes it easier to paste into existing code. Only
-clipped in interactive mode}
+clipped in interactive mode, and when the \code{clipr} package is installed}
 }
 \value{
 invisibly returns \code{NULL}. Called to create the objects in the environment from

@@ -5,6 +5,10 @@
 - Removed the deprecated functions `aggregate_simulations()`, `add_missing()`, and
   `boot_predict()`. Use `SimCollect()`, `addMissing()`, and `bootPredict()` instead
 
+- Fewer packages are installed along with `SimDesign`. The packages `beepr` and `clipr` are
+  now optional, and only have to be installed when using `runSimulation(beep = TRUE)` or
+  copying to the clipboard with `SimFunctions(clip = TRUE)` or `Attach(RStudio_flags = TRUE)`
+
 - `runSimulation()` can save its progress within a design row, for simulations
   with long-running conditions. For example, with
   `save_details = list(checkpoint = 500)` the results are saved after every 500

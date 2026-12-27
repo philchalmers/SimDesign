@@ -39,7 +39,7 @@
 #'
 #' @param clip when \code{Rstudio_flags = TRUE} should the output be copied to the
 #'   clipboard using \code{clipr}? Makes it easier to paste into existing code. Only
-#'   clipped in interactive mode
+#'   clipped in interactive mode, and when the \code{clipr} package is installed
 #'
 #' @return invisibly returns \code{NULL}. Called to create the objects in the environment from
 #'   which the function was called or, when \code{RStudio_flags = TRUE}, to print the RStudio flags
@@ -54,8 +54,6 @@
 #' Sigal, M. J., & Chalmers, R. P. (2016). Play it again: Teaching statistics with Monte
 #' Carlo simulation. \code{Journal of Statistics Education, 24}(3), 136-156.
 #' \doi{10.1080/10691898.2016.1246953}
-#'
-#' @importFrom clipr write_clip
 #'
 #' @export
 #'
@@ -152,7 +150,7 @@ Attach <- function(..., omit = NULL, check = TRUE, attach_listone = TRUE,
     }
     if(RStudio_flags){
         ret <- sprintf("# !diagnostics suppress=%s", paste0(collect_names, collapse=','))
-        if(clip){
+        if(clip && requireNamespace('clipr', quietly = TRUE)){
             message(c('The following contents were copied to the clipboard.\n',
                 'Paste this in your script to suppress false positive RStudio flags.\n\n'))
             clipr::write_clip(ret)

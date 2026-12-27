@@ -303,6 +303,7 @@
 #'   (e.g., \code{extraDistr::rgumbel()})
 #'
 #' @param beep logical; call the \code{beepr} package when the simulation is completed?
+#'   Requires this package to be installed
 #'
 #' @param sound \code{sound} argument passed to \code{beepr::beep()}
 #'
@@ -1283,6 +1284,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
             analyse <- combined_Analyses
         } else analyse <- picked$single
     }
+    if(beep) check_suggested('beepr', 'beep = TRUE') # before running the simulation
     stopifnot(notification %in% c('none', 'condition', 'complete'))
     if(notification != "none" && is.null(notifier)) {
         stop(

@@ -23,23 +23,23 @@ Depends:
     R (>= 4.1.0)
 Imports:
     methods,
-    testthat,
     parallel,
     parallelly,
     dplyr,
     sessioninfo,
-    beepr,
     pbapply (>= 1.3-0),
     future,
     future.apply,
     progressr,
     codetools,
-    clipr,
     e1071,
     qs2,
     stats
 Suggests:
     knitr,
+    testthat,
+    beepr,
+    clipr,
     ggplot2,
     tidyr,
     purrr,

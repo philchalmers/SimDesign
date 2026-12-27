@@ -92,8 +92,6 @@ export(timeFormater)
 import(methods)
 import(parallel)
 import(stats)
-importFrom(beepr,beep)
-importFrom(clipr,write_clip)
 importFrom(codetools,findGlobals)
 importFrom(dplyr,
   arrange,
@@ -120,10 +118,6 @@ importFrom(qs2,
   qd_save
 )
 importFrom(sessioninfo,session_info)
-importFrom(testthat,
-  capture_messages,
-  capture_output_lines
-)
 importFrom(utils,
   capture.output,
   flush.console,

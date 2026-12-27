@@ -59,7 +59,7 @@
 #'   see \code{https://bookdown.org/yihui/rmarkdown-cookbook/spin.html} for further details
 #'
 #' @param clip logical; use the `clipr` package to copy the simulation template to the
-#'  OS clipboard?
+#'  OS clipboard? Requires this package to be installed
 #'
 #' @return invisibly returns \code{NULL}. Called to print the template to the console, or to write it
 #'   to the files or clipboard
@@ -113,6 +113,7 @@ SimFunctions <- function(filename = NULL, dir = getwd(),
                          summarise = TRUE, comments = FALSE, openFiles = TRUE,
                          clip = FALSE, spin_header = TRUE, SimSolve = FALSE){
     generate <- TRUE
+    if(clip) check_suggested('clipr', 'clip = TRUE')
     if(clip && is.null(filename))
         filename <- tempfile()
     if(nGenerate == 0L)

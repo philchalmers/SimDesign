@@ -240,11 +240,27 @@ quiet <- function(..., cat=TRUE, keep=FALSE, attr.name='quiet.messages'){
 capture_quietly <- function(..., cat=TRUE){
     fun <- function(x) eval(x)
     capts <- NULL
-    mess <- if(cat)
-        testthat::capture_messages(
-            testthat::capture_output_lines(ret <- fun(...)) -> capts)
-    else testthat::capture_messages(ret <- fun(...))
+    mess <- character()
+    if(cat){
+        # same line breaks in the captured output for all console sizes
+        oldwidth <- options(width = 80L)
+        on.exit(options(oldwidth))
+    }
+    withCallingHandlers(
+        if(cat) capts <- capture.output(ret <- fun(...))
+        else ret <- fun(...),
+        message = function(m){
+            mess <<- c(mess, conditionMessage(m))
+            invokeRestart('muffleMessage')
+        })
     list(ret=ret, messages=c(message.=mess, cat.=capts))
+}
+
+# packages in Suggests that are only needed for the given input
+check_suggested <- function(package, input){
+    if(!requireNamespace(package, quietly = TRUE))
+        stop(sprintf('%s requires the package %s to be installed', input, package), call.=FALSE)
+    invisible(TRUE)
 }
 
 #' Auto-named Concatenation of Vector or List

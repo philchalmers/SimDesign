@@ -364,7 +364,8 @@ argument must be supplied with a valid notifier object (or a list of notifier ob
 
   See the \code{R/notifications.R} file for reference on implementing a custom notifier.}
 
-\item{beep}{logical; call the \code{beepr} package when the simulation is completed?}
+\item{beep}{logical; call the \code{beepr} package when the simulation is completed?
+Requires this package to be installed}
 
 \item{sound}{\code{sound} argument passed to \code{beepr::beep()}}
 

@@ -30,10 +30,8 @@
 #' @importFrom graphics abline
 #' @importFrom pbapply pblapply pboptions
 #' @importFrom dplyr as_tibble bind_rows select mutate
-#' @importFrom testthat capture_messages capture_output_lines
 #' @importFrom future.apply future_lapply
 #' @importFrom progressr progressor
-#' @importFrom beepr beep
 #' @importFrom qs2 qd_save qd_read
 #' @importFrom utils packageVersion capture.output object.size sessionInfo
 #' @keywords package
