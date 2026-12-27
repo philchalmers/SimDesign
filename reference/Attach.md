@@ -63,7 +63,8 @@ Attach(
 
   when `Rstudio_flags = TRUE` should the output be copied to the
   clipboard using `clipr`? Makes it easier to paste into existing code.
-  Only clipped in interactive mode
+  Only clipped in interactive mode, and when the `clipr` package is
+  installed
 
 ## Value
 

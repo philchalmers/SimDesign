@@ -96,7 +96,7 @@ SimFunctions(
 - clip:
 
   logical; use the \`clipr\` package to copy the simulation template to
-  the OS clipboard?
+  the OS clipboard? Requires this package to be installed
 
 - spin_header:
 

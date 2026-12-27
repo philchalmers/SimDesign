@@ -23,8 +23,10 @@ clusterSetRNGSubStream(cl, seed)
 - seed:
 
   An integer vector of length 7 as given by `.Random.seed` when the
-  L'Ecuyer-CMR RNG is in use.
-  See[`RNG`](https://rdrr.io/r/base/Random.html) for the valid values
+  L'Ecuyer-CMR RNG is in use, or a list whose first element is this
+  vector (e.g., from
+  [`genSeeds`](http://philchalmers.github.io/SimDesign/reference/genSeeds.md)).
+  See [`RNG`](https://rdrr.io/r/base/Random.html) for the valid values
 
 ## Value
 

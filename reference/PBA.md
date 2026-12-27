@@ -201,7 +201,7 @@ retpba
 #> [1] TRUE
 #> 
 #> $time
-#> [1] 0.25s
+#> [1] 0.24s
 #> 
 #> $iterations
 #> [1] 164

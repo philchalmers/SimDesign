@@ -30,7 +30,7 @@ SimCheck(dir = NULL, files = NULL, min = 1L, max = NULL)
 - max:
 
   maximum number after the `'-'` deliminator. If not specified is
-  extracted from the attributes in the first file
+  extracted from the attributes in the first file that is not empty
 
 ## Value
 
