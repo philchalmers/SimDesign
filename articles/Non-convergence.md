@@ -77,20 +77,21 @@ Summarise <- function(condition, results, fixed_objects) {
 }
 ```
 
-Deciding what counts as a failure is part of the design of the study.
-Inspect more than the convergence flag of the optimizer. In the example
-[`glm()`](https://rdrr.io/r/stats/glm.html) may well report that it
-converged for separated data. Likewise, a structural equation model may
-converge to a solution with negative variances, for which `lavaan` has
-the additional check `lavInspect(fit, "post.check")`. Whether or not
-such solutions should be treated as failures depends on what an analyst
-would do with them in practice.
+Deciding what counts as a failure is part of designing the study, and
+generally requires more than looking at the optimizer’s convergence
+flag. In this example, [`glm()`](https://rdrr.io/r/stats/glm.html) may
+happily report that it converged when the data are separated. Likewise,
+a structural equation model may ‘converge’ to a solution with negative
+variances, which is why `lavaan` has the additional check
+`lavInspect(fit, "post.check")`. Whether or not such solutions should be
+treated as failures depends on what you would do with them if you came
+across one in a real analysis.
 
 ## Drawing new data
 
-An error in
+Let’s start with the default behaviour, where an error in
 [`Analyse()`](http://philchalmers.github.io/SimDesign/reference/Analyse.md)
-triggers a new draw, and is counted in the output.
+triggers a new draw and is counted in the output.
 
 ``` r
 
@@ -109,14 +110,14 @@ redraw
     ## # A tibble: 3 × 10
     ##       N slope bias.ML bias.prior REPLICATIONS SIM_TIME  SEED COMPLETED    ERRORS
     ##   <dbl> <dbl>   <dbl>      <dbl>        <dbl> <chr>    <int> <chr>         <int>
-    ## 1    15     2 1.2686   -0.060425         1000 0.88s        1 Sun Dec 27 …     93
-    ## 2    25     2 0.59639   0.043946         1000 0.80s        2 Sun Dec 27 …      8
-    ## 3    50     2 0.20374   0.032670         1000 0.88s        3 Sun Dec 27 …      0
+    ## 1    15     2 1.2686   -0.060425         1000 0.86s        1 Mon Dec 28 …     93
+    ## 2    25     2 0.59639   0.043946         1000 0.80s        2 Mon Dec 28 …      8
+    ## 3    50     2 0.20374   0.032670         1000 0.88s        3 Mon Dec 28 …      0
     ## # ℹ 1 more variable: WARNINGS <int>
 
 The `ERRORS` column shows how often this happened (the `WARNINGS` are
-from data that are nearly separated). The proportion of all generated
-data sets that were discarded is
+from data that are *nearly* separated). In other words, the proportion
+of all generated data sets that ended up in the trash is
 
 ``` r
 
@@ -159,15 +160,15 @@ keep
     ## # A tibble: 3 × 10
     ##       N slope bias.ML bias.prior failed.ML REPLICATIONS SIM_TIME  SEED COMPLETED
     ##   <dbl> <dbl>   <dbl>      <dbl>     <dbl>        <dbl> <chr>    <int> <chr>    
-    ## 1    15     2 1.2567    0.094444     0.085         1000 0.82s        1 Sun Dec …
-    ## 2    25     2 0.60151   0.070418     0.008         1000 0.84s        2 Sun Dec …
-    ## 3    50     2 0.20374   0.032670     0             1000 0.89s        3 Sun Dec …
+    ## 1    15     2 1.2567    0.094444     0.085         1000 0.81s        1 Mon Dec …
+    ## 2    25     2 0.60151   0.070418     0.008         1000 0.84s        2 Mon Dec …
+    ## 3    50     2 0.20374   0.032670     0             1000 0.79s        3 Mon Dec …
     ## # ℹ 1 more variable: WARNINGS <int>
 
 The two simulations use the same seeds, so they only differ in the
 replications where ML/[`glm()`](https://rdrr.io/r/stats/glm.html)
-failed. Compare the bias of the second estimator, which itself never
-fails.
+failed. Now, compare the bias of the second estimator, which itself
+never fails.
 
 ``` r
 
@@ -185,11 +186,11 @@ With 15 observations the estimator appears to be slightly biased towards
 zero when new data are drawn (-0.0604), whereas its bias over all data
 sets is in the opposite direction (0.0944). Data sets are mostly
 separated when the predictor happens to be strongly related to the
-outcome, so discarding them removes data sets with large slopes. ML
-failed for 8.5% of the data sets in this condition, and through the new
-draws this failure changed the results of a method that works for all of
-them. With 50 observations, nothing failed in this case, and the choice
-makes no difference.
+outcome, so throwing them out removes data sets with large slopes. ML
+failed for 8.5% of the data sets in this condition, and because of the
+new draws this changed the results of a method that had no trouble with
+any of them. With 50 observations, nothing failed in this case, and the
+choice makes no difference.
 
 ## Estimators as conditions
 
@@ -234,15 +235,15 @@ separate
     ##   <dbl> <chr>     <dbl>         <dbl>            <dbl>        <dbl> <chr>   
     ## 1    15 ML            2       1.2686         NA                1000 0.64s   
     ## 2    25 ML            2       0.59639        NA                1000 0.61s   
-    ## 3    50 ML            2       0.20374        NA                1000 0.63s   
+    ## 3    50 ML            2       0.20374        NA                1000 0.62s   
     ## 4    15 prior         2      NA               0.094444         1000 0.56s   
     ## 5    25 prior         2      NA               0.070418         1000 0.58s   
-    ## 6    50 prior         2      NA               0.032670         1000 0.62s   
+    ## 6    50 prior         2      NA               0.032670         1000 0.61s   
     ## # ℹ 4 more variables: SEED <int>, COMPLETED <chr>, ERRORS <int>, WARNINGS <int>
 
-The rows for `prior` now describe all data sets, as in the previous
-section. The disadvantage is that the data are generated and analysed
-once per estimator, which takes longer when
+The rows for `prior` now describe all data sets again, just as in the
+previous section. The downside is that the data are generated once per
+estimator, which will take longer if
 [`Generate()`](http://philchalmers.github.io/SimDesign/reference/Generate.md)
 is slow.
 
@@ -281,15 +282,19 @@ with(results, tapply(prior - 2, N, mean))   # all data sets
 
 ## What to report?
 
-- What was treated as a failure, and how this was detected.
-- What was done with the replications that failed.
-- The failure rate for each method and condition, not only the average
-  across conditions.
-- Whether the conclusions depend on the choice, if the failure rates are
-  not close to zero.
+Whichever approach you pick, be sure to tell the reader about it. At a
+minimum, this should include:
 
-See the vignette *“Managing warning and error messages”* for how to
-inspect the errors and reproduce the data sets that caused them.
+- What you treated as a failure, and how this was detected
+- What you did with the replications that failed
+- The failure rate for each method and condition (not only the average
+  across conditions, which can hide the bad ones)
+- Whether the conclusions depend on your choice, if the failure rates
+  are not close to zero
+
+For information about how to inspect the errors, and how to reproduce
+the data sets that caused them, see the vignette *“Managing warning and
+error messages”*.
 
 ## References
 

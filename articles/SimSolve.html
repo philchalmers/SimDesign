@@ -76,7 +76,7 @@
                         <h4 data-toc-skip class="author">Phil
 Chalmers</h4>
             
-            <h4 data-toc-skip class="date">2026-12-27</h4>
+            <h4 data-toc-skip class="date">2026-12-28</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/philchalmers/SimDesign/blob/main/vignettes/SimSolve.Rmd" class="external-link"><code>vignettes/SimSolve.Rmd</code></a></small>
       <div class="d-none name"><code>SimSolve.Rmd</code></div>
@@ -121,12 +121,13 @@ power analyses more generally.</p>
 <div class="section level2">
 <h2 id="solving-for-a-sample-size">Solving for a sample size<a class="anchor" aria-label="anchor" href="#solving-for-a-sample-size"></a>
 </h2>
-<p>This example finds the sample size per group for which an independent
-samples
+<p>To start, let’s find the sample size per group for which an
+independent samples
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>-test
-has a power of .80, given standardized mean differences of .5 and .8.
-The value to solve is marked with <code>NA</code> in the design. Each
-row must contain exactly one <code>NA</code>.</p>
+has a power of .80, given standardized mean differences of .5 and .8. To
+tell <code><a href="../reference/SimSolve.html">SimSolve()</a></code> which value it should solve, simply use an
+<code>NA</code> in the design (each row must contain exactly one
+<code>NA</code>).</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://philchalmers.github.io/SimDesign/">SimDesign</a></span><span class="op">)</span></span>
 <span></span>
@@ -139,7 +140,8 @@ row must contain exactly one <code>NA</code>.</p>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span>    <span style="color: #BB0000;">NA</span>   0.5      0.05</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">2</span>    <span style="color: #BB0000;">NA</span>   0.8      0.05</span></span></code></pre>
-<p>The three functions are written as if <code>N</code> were known.</p>
+<p>Next, define the usual three functions, and simply write these as
+though <code>N</code> were already known.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Generate</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu"><a href="../reference/Attach.html">Attach</a></span><span class="op">(</span><span class="va">condition</span><span class="op">)</span></span>
@@ -156,11 +158,12 @@ row must contain exactly one <code>NA</code>.</p>
 <span>    <span class="co"># must return a single number, f(x)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>power <span class="op">=</span> <span class="fu"><a href="../reference/EDR.html">EDR</a></span><span class="op">(</span><span class="va">results</span>, alpha <span class="op">=</span> <span class="va">condition</span><span class="op">$</span><span class="va">sig.level</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p>There are two further inputs. <code>b</code> is the target, and
-<code>interval</code> contains the lowest and highest values to search
-between. Unlike <code><a href="../reference/runSimulation.html">runSimulation()</a></code>, there is no
-<code>seed</code> argument, so use <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> to make the
-search reproducible.</p>
+<p>All that’s left is to tell <code><a href="../reference/SimSolve.html">SimSolve()</a></code> what to aim for
+(<code>b</code>, the target) and where to look (<code>interval</code>,
+containing the lowest and highest values to search between). Note that,
+unlike <code><a href="../reference/runSimulation.html">runSimulation()</a></code>, there is no <code>seed</code>
+argument, so use <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> if you’d like the search to be
+reproducible.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">8675309</span><span class="op">)</span></span>
 <span><span class="va">solved</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimSolve.html">SimSolve</a></span><span class="op">(</span>design<span class="op">=</span><span class="va">Design</span>, b<span class="op">=</span><span class="fl">.8</span>, interval<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">200</span><span class="op">)</span>,</span>
@@ -172,21 +175,24 @@ search reproducible.</p>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span>  64.3   0.5      0.05</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">2</span>  26.0   0.8      0.05</span></span></code></pre>
-<p>The result is the design with the <code>NA</code>s filled in. Values
-are not rounded, so round up to reach at least the target power.</p>
+<p>What you get back is the same design, but with the <code>NA</code>s
+filled in. The values are not rounded, so you’ll want to round up to
+reach at least the target power (recruiting a fraction of a participant
+tends to be difficult).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="va">solved</span><span class="op">$</span><span class="va">N</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 65 26</span></span></code></pre>
 <div class="section level3">
 <h3 id="how-precise-is-the-answer">How precise is the answer?<a class="anchor" aria-label="anchor" href="#how-precise-is-the-answer"></a>
 </h3>
-<p>The solution is an estimate. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns one
-element per design row, with the interval for the solution
+<p>Keep in mind that the solution is still only an estimate. To see how
+good of an estimate it is, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns one element
+per design row containing the interval for the solution
 (<code>predCI.root</code>), the interval for the target quantity at this
 solution (<code>predCI.b</code>), and how many iterations and
-replications were used. The table <code>tab</code> lists the sample
-sizes that were visited more often, along with their estimated
-power.</p>
+replications were used to get there. The table <code>tab</code> lists
+the sample sizes that were visited more often, along with their
+estimated power.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">solved</span><span class="op">)</span><span class="op">$</span><span class="va">condition_1</span></span></code></pre></div>
 <pre><code><span><span class="co">## $root</span></span>
@@ -206,7 +212,7 @@ power.</p>
 <span><span class="co">## [1] TRUE</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $time</span></span>
-<span><span class="co">## [1] 5.92s</span></span>
+<span><span class="co">## [1] 6.01s</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $iterations</span></span>
 <span><span class="co">## [1] 72</span></span>
@@ -227,16 +233,17 @@ power.</p>
 <span><span class="co">## 16 0.8032 66 1580</span></span>
 <span><span class="co">## 18 0.8323 68  310</span></span>
 <span><span class="co">## 20 0.8448 72  580</span></span></code></pre>
-<p>This particular problem has a known answer, which can be used to
-check the result.</p>
+<p>Luckily, this particular problem has a known answer, so we can check
+how well the search did.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/power.t.test.html" class="external-link">power.t.test</a></span><span class="op">(</span>delta<span class="op">=</span><span class="fl">.5</span>, power<span class="op">=</span><span class="fl">.8</span><span class="op">)</span><span class="op">$</span><span class="va">n</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/power.t.test.html" class="external-link">power.t.test</a></span><span class="op">(</span>delta<span class="op">=</span><span class="fl">.8</span>, power<span class="op">=</span><span class="fl">.8</span><span class="op">)</span><span class="op">$</span><span class="va">n</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 63.77 25.52</span></span></code></pre>
-<p>If there is no known answer, as is usually the case when a simulation
-is used, then check the solution with an independent run of
-<code><a href="../reference/runSimulation.html">runSimulation()</a></code>. The same functions can be used without
-modification.</p>
+<p>Of course, if you already knew the answer then you wouldn’t need a
+simulation in the first place. In the more realistic case where there is
+nothing to compare against, a good habit is to check the solution with
+an independent run of <code><a href="../reference/runSimulation.html">runSimulation()</a></code>. The same functions
+can be reused as-is.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="va">solved</span><span class="op">$</span><span class="va">N</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>, d <span class="op">=</span> <span class="fl">.5</span>, sig.level <span class="op">=</span> <span class="fl">.05</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Check</span>, replications<span class="op">=</span><span class="fl">5000</span>, generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>,</span>
@@ -244,25 +251,26 @@ modification.</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 8</span></span></span>
 <span><span class="co">##       N     d sig.level power.p REPLICATIONS SIM_TIME  SEED COMPLETED           </span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    65   0.5      0.05  0.797<span style="text-decoration: underline;">2</span>         <span style="text-decoration: underline;">5</span>000 1.01s     <span style="text-decoration: underline;">4</span>321 Sun Dec 27 20:45:17…</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    65   0.5      0.05  0.797<span style="text-decoration: underline;">2</span>         <span style="text-decoration: underline;">5</span>000 1.01s     <span style="text-decoration: underline;">4</span>321 Mon Dec 28 01:05:56…</span></span></code></pre>
 </div>
 <div class="section level3">
 <h3 id="following-the-search">Following the search<a class="anchor" aria-label="anchor" href="#following-the-search"></a>
 </h3>
-<p>The default plot shows where the algorithm believes the solution to
-be after the final iteration, and <code>type = 'history'</code> shows
-the value that was tried at each iteration. The second input selects the
-design row.</p>
+<p>It’s also worth having a look at how the search behaved. The default
+plot shows where the algorithm believes the solution to be after the
+final iteration, while <code>type = 'history'</code> shows the value
+that was tried at each iteration. The second input selects which design
+row to plot.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">solved</span>, <span class="fl">1</span>, type<span class="op">=</span><span class="st">'history'</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SimSolve_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="672"></p>
-<p>Values should settle around one area. If they are still drifting at
-the end, or are close to one end of the <code>interval</code>, then the
-solution should not be trusted. The plot with
+<p>What you want to see here is the values settling around one area. If
+they are still drifting at the end, or are hugging one end of the
+<code>interval</code>, then don’t trust the solution. Similarly,
 <code>type = 'iterations'</code> shows the estimates that were used to
 predict the solution, where the dashed lines are the target and the
-solution. Larger circles are less precise, as they are based on fewer
-replications.</p>
+solution. Note that larger circles are the <em>less</em> precise ones,
+as they are based on fewer replications.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">solved</span>, <span class="fl">1</span>, type<span class="op">=</span><span class="st">'iterations'</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SimSolve_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="672"></p>
@@ -272,17 +280,18 @@ replications.</p>
 <h2 id="controlling-the-precision">Controlling the precision<a class="anchor" aria-label="anchor" href="#controlling-the-precision"></a>
 </h2>
 <p>By default, the search stops once the predicted solution hardly
-changes between iterations. There are two alternatives when a specific
-precision is needed.</p>
+changes between iterations. This is often good enough, but if you need a
+specific level of precision then there are two alternatives:</p>
 <ul>
 <li>
-<code>predCI.tol</code> stops when the interval for the target is
-narrow enough. For instance, <code>predCI.tol = .01</code> continues
-until the interval for the power is within [.795, .805].</li>
+<code>predCI.tol</code> keeps going until the interval for the
+target is narrow enough. For instance, <code>predCI.tol = .01</code>
+continues until the interval for the power is within [.795, .805].</li>
 <li>
-<code>wait.time</code> stops after a fixed amount of time per design
-row. For instance, <code>wait.time = "5"</code> searches for five
-minutes, and <code>wait.time = "1:00:00"</code> for one hour.</li>
+<code>wait.time</code> stops after however long you are willing to
+wait per design row. For instance, <code>wait.time = "5"</code> searches
+for five minutes, and <code>wait.time = "1:00:00"</code> for one hour
+(longer waits give better accuracy).</li>
 </ul>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># interval for the power must be within [.795, .805]</span></span>
@@ -294,20 +303,21 @@ minutes, and <code>wait.time = "1:00:00"</code> for one hour.</li>
 <span><span class="fu"><a href="../reference/SimSolve.html">SimSolve</a></span><span class="op">(</span>design<span class="op">=</span><span class="va">Design</span>, b<span class="op">=</span><span class="fl">.8</span>, interval<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">200</span><span class="op">)</span>,</span>
 <span>         generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span>,</span>
 <span>         wait.time<span class="op">=</span><span class="st">"5"</span><span class="op">)</span></span></code></pre></div>
-<p>If <code>terminated_early</code> is <code>FALSE</code> in the
-<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> output of a search without <code>wait.time</code>
-then the maximum number of iterations was reached before the stopping
-rule was satisfied. In this case, increase <code>maxiter</code> (default
-100).</p>
+<p>If you didn’t use <code>wait.time</code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>
+reports that <code>terminated_early</code> is <code>FALSE</code> then
+the search ran out of iterations before the stopping rule was satisfied.
+In this case, try increasing <code>maxiter</code> (default is 100).</p>
 </div>
 <div class="section level2">
 <h2 id="solving-for-an-effect-size">Solving for an effect size<a class="anchor" aria-label="anchor" href="#solving-for-an-effect-size"></a>
 </h2>
-<p>Any numeric column in the design can be solved. In a sensitivity
-analysis the sample size is fixed, and the question is how large an
-effect must be to reach the target power. The only differences are the
-location of the <code>NA</code>, the search interval, and
-<code>integer = FALSE</code>, as effect sizes are not whole numbers.</p>
+<p>Sample sizes aren’t special here; any numeric column in the design
+can be solved. For example, in a sensitivity analysis the sample size is
+fixed, and we’d like to know how large the effect must be to reach the
+target power. The setup is the same as before, except that the
+<code>NA</code> moves to a different column, the search interval
+changes, and <code>integer = FALSE</code> is included because effect
+sizes are not whole numbers.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Design2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>                        d <span class="op">=</span> <span class="cn">NA</span>,</span>
@@ -329,36 +339,38 @@ location of the <code>NA</code>, the search interval, and
 <div class="section level2">
 <h2 id="targets-other-than-power">Targets other than power<a class="anchor" aria-label="anchor" href="#targets-other-than-power"></a>
 </h2>
-<p>The target can be any single number that the summarise function
-returns, such as a standard error, a bias, or the width of a confidence
-interval. Three things then need attention.</p>
+<p>The target doesn’t have to be power either. Any single number
+returned by the summarise function will do, such as a standard error, a
+bias, or the width of a confidence interval. However, there are three
+things to watch out for:</p>
 <ul>
 <li>
-<strong>The family.</strong> Predictions are based on a regression
-model for the results. The default <code>family = 'binomial'</code>
-suits results that are 0 or 1 in each replication, such as significant
-or not. Use <code>family = 'gaussian'</code> for continuous
-results.</li>
+<strong>The family.</strong> The predictions come from a regression
+model fitted to the results. The default
+<code>family = 'binomial'</code> makes sense when each replication gives
+a 0 or 1 (e.g., significant or not), but for continuous results use
+<code>family = 'gaussian'</code> instead.</li>
 <li>
 <strong>The direction.</strong> The algorithm assumes that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math>
 increases between the first and the second value in
 <code>interval</code>. If
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math>
-decreases, as a standard error does when
+decreases instead (e.g., standard errors get smaller as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
-increases, then place the larger value first.</li>
+gets larger) then simply put the larger value first.</li>
 <li>
-<strong>The summarise function.</strong> The function is applied to
-all replications at once and also to each replication individually,
-where the individual results are used in the regression model. It must
-therefore also work with a single row, and that single value must be
-meaningful. If it is not, as for a standard deviation across
-replications, add <code>control = list(summarise.reg_data = TRUE)</code>
-to use only the results of the complete sets.</li>
+<strong>The summarise function.</strong> This is the sneaky one. The
+function is applied to all replications at once, but also to each
+replication individually to obtain the data for the regression model.
+Hence, it has to work with a single row as well, and the value for this
+single row has to mean something. If it doesn’t (e.g., the standard
+deviation across replications, which needs more than one replication)
+then add <code>control = list(summarise.reg_data = TRUE)</code> so that
+only the results of the complete sets are used.</li>
 </ul>
-<p>The following finds the sample size per group for which the 95%
-confidence interval of the mean difference has an expected width of
+<p>To demonstrate, let’s find the sample size per group for which the
+95% confidence interval of the mean difference has an expected width of
 .5.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Analyse_width</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">dat</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
@@ -389,9 +401,9 @@ confidence interval of the mean difference has an expected width of
 </h2>
 <p><strong>A warning that the interval is above or below the probable
 root.</strong> Before searching, <code><a href="../reference/SimSolve.html">SimSolve()</a></code> evaluates both
-ends of the interval, and warns if the target does not appear to lie
-between them. The search continues, though will typically end at one of
-the limits.</p>
+ends of the interval, and complains if the target does not appear to lie
+between them. The search will still continue, though it will typically
+just get stuck at one of the limits.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">too_low</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimSolve.html">SimSolve</a></span><span class="op">(</span>design<span class="op">=</span><span class="va">Design</span><span class="op">[</span><span class="fl">1</span>,<span class="op">]</span>, b<span class="op">=</span><span class="fl">.8</span>, interval<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">30</span><span class="op">)</span>,</span>
@@ -405,31 +417,33 @@ the limits.</p>
 <span><span class="co">##       N     d sig.level</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span>    30   0.5      0.05</span></span></code></pre>
-<p>Use a wider interval, or swap the two values if the function
-decreases. When rows need very different intervals,
-<code>interval</code> can also be a matrix with one row per design
-row.</p>
+<p>The fix is to use a wider interval, or to swap the two values if the
+function is decreasing. And if the rows in your design need very
+different intervals, <code>interval</code> can also be a matrix with one
+row per design row.</p>
 <p><strong>The search is slow.</strong> Add <code>parallel = TRUE</code>
 to distribute the replications in each iteration, as in
 <code><a href="../reference/runSimulation.html">runSimulation()</a></code>. This helps when a single replication is
-slow, and less so in quick examples such as those above. A narrower
-<code>interval</code> also saves time, though at the cost of potentially
-missing where the root initially is (see above).</p>
-<p><strong>The session was interrupted.</strong> The rows that were
-completed are saved in a temporary file, and running the same code again
-in the same working directory continues from the next row. Use
-<code><a href="../reference/SimClean.html">SimClean()</a></code> to start over.</p>
-<p><strong>Errors in the functions.</strong> Before using
-<code><a href="../reference/SimSolve.html">SimSolve()</a></code>, test the functions with
-<code><a href="../reference/runSimulation.html">runSimulation()</a></code> by replacing the <code>NA</code> with a
-plausible value.</p>
+slow, though don’t expect much from it in quick examples such as those
+above. A narrower <code>interval</code> also saves time, though at the
+cost of potentially missing where the root initially is (see above).</p>
+<p><strong>The session was interrupted.</strong> No need to panic: the
+rows that were completed are saved in a temporary file, so running the
+same code again in the same working directory will pick up from the next
+row. If you’d rather start over, use <code><a href="../reference/SimClean.html">SimClean()</a></code> first.</p>
+<p><strong>Errors in the functions.</strong> Bugs are much easier to
+find without a search running on top of them. So, before using
+<code><a href="../reference/SimSolve.html">SimSolve()</a></code>, replace the <code>NA</code> with a plausible
+value and make sure that everything works in
+<code><a href="../reference/runSimulation.html">runSimulation()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="further-examples">Further examples<a class="anchor" aria-label="anchor" href="#further-examples"></a>
 </h2>
-<p><code>SimFunctions(SimSolve = TRUE)</code> creates a template for new
-problems, and <code><a href="../reference/SimSolve.html">help(SimSolve)</a></code> describes all inputs. The
-package website contains examples for further models: <a href="http://philchalmers.github.io/SimDesign/html/SimSolve_ttests.html"><em>t</em>-tests</a>,
+<p>To get started with your own problem,
+<code>SimFunctions(SimSolve = TRUE)</code> creates a suitable template,
+and <code><a href="../reference/SimSolve.html">help(SimSolve)</a></code> describes all of the inputs. The package
+website also contains a few more examples: <a href="http://philchalmers.github.io/SimDesign/html/SimSolve_ttests.html"><em>t</em>-tests</a>,
 <a href="http://philchalmers.github.io/SimDesign/html/SimSolve_logistic.html">logistic
 regression</a>, and <a href="http://philchalmers.github.io/SimDesign/html/SimSolve_mediation.html">mediation</a>.</p>
 </div>

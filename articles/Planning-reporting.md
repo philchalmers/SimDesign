@@ -2,12 +2,12 @@
 
 ## Introduction
 
-This vignette follows one small study from its plan to the table,
-figure, and text that report it. Particular attention is given to the
-uncertainty of the results. A simulation is an experiment with a finite
-number of replications, so its results are estimates, and readers can
-only judge a difference between two methods when they know how precisely
-each was estimated.
+This vignette follows one small study all the way from its plan to the
+table, figure, and text that report it, with particular attention given
+to the uncertainty of the results. It’s easy to forget that a simulation
+is itself an experiment with a finite number of replications. Hence, the
+results are only estimates, and readers can only judge whether two
+methods really differ if they know how precisely each was estimated.
 
 The question is a familiar one seen through the basic introduction to
 `SimDesign` basics: which two-samples $`t`$-test method keeps its Type I
@@ -16,10 +16,10 @@ differ?
 
 ## The plan
 
-Writing the plan down first helps to notice missing parts while they are
-still cheap to add. The *ADEMP* structure from Morris, White, and
-Crowther (2019) lists five elements, each of which has a place in
-`SimDesign`.
+Before writing any code, write down the plan. This makes it much easier
+to notice what’s missing while it is still cheap to add. The *ADEMP*
+structure from Morris, White, and Crowther (2019) lists five elements,
+each of which has a place in `SimDesign`.
 
 | Element | In this study | In `SimDesign` |
 |:---|:---|:---|
@@ -79,16 +79,17 @@ Summarise <- function(condition, results, fixed_objects) {
 
 ## How many replications?
 
-The number of replications should follow from the precision that the
-question requires. Suppose that rates outside of \[.04, .06\] would
-matter in practice. Then the confidence intervals should be clearly
-narrower than this range, for instance $`\pm .005`$.
+1000 is a nice round number, but that’s not a great reason to pick it.
+Instead, the number of replications should follow from how precise the
+answer needs to be. Say that we would only care about rates outside of
+\[.04, .06\] in practice. In that case the confidence intervals should
+be clearly narrower than this range; for instance, $`\pm .005`$.
 
-A pilot run shows how precise the results are for a given number of
-replications. The argument `boot_method` adds bootstrap confidence
-intervals for everything that
+To see how precise the results are for a given number of replications we
+can use a small pilot run. Conveniently, the `boot_method` argument adds
+bootstrap confidence intervals for everything that
 [`Summarise()`](http://philchalmers.github.io/SimDesign/reference/Summarise.md)
-returns, whatever the performance measure is.
+returns, regardless of what the performance measure is.
 
 ``` r
 
@@ -122,9 +123,10 @@ half_width
 
     ## [1] 0.0525
 
-The width decreases with the square root of the number of replications,
-so halving it takes four times as many. The replications needed for a
-half-width of .005 are therefore approximately
+Unfortunately, the width only decreases with the square root of the
+number of replications, so cutting it in half takes four times as many.
+The number of replications needed for a half-width of .005 is therefore
+approximately
 
 ``` r
 
@@ -154,9 +156,9 @@ which will slow down the simulation).
 
 ## The final run
 
-Based on the above a study with 7500 or more replications per condition
-would be suitable. To keep this vignette quick to build it uses 2000,
-which gives intervals of approximately $`\pm .01`$.
+Based on the above, a study with 7500 or more replications per condition
+would be suitable. However, to keep this vignette quick to build we’ll
+settle for 2000, which gives intervals of approximately $`\pm .01`$.
 
 ``` r
 
@@ -165,8 +167,8 @@ res <- runSimulation(Design, replications = 2000, seed = 101:106,
                      boot_method = 'percentile', verbose=FALSE)
 ```
 
-For a study that takes hours rather than seconds a typical call has a
-few more arguments.
+If your study takes hours rather than seconds then you’ll likely want a
+few more arguments, such as the following.
 
 ``` r
 
@@ -177,17 +179,19 @@ res <- runSimulation(Design, replications = 7500, seed = 101:106,
                      filename = 'type1-study')      # save the final object as a file
 ```
 
-The `seed` makes the study reproducible, and gives the same results on
-any number of cores. Note that pilot runs should use different seeds
-from the final run, as otherwise the first replications are the ones
-that were already used to make decisions about the study.
+The `seed` makes the study reproducible, and gives the same results no
+matter how many cores are used. Note that the pilot and final runs
+should use different seeds; otherwise, the first replications in the
+final run are the same ones you already used to make decisions about the
+study.
 
 ## Check before interpreting
 
-Errors cause data to be drawn again, and so change which data sets the
-results describe (see the vignettes *“Managing warning and error
-messages”* and *“Handling non-convergence”*). Always inspect what was
-recorded.
+It’s tempting to jump straight to the results, but first check whether
+anything went wrong along the way. Errors cause the data to be drawn
+again, which changes the data sets that the results describe (see the
+vignettes *“Managing warning and error messages”* and *“Handling
+non-convergence”*), so always inspect what was recorded.
 
 ``` r
 
@@ -203,9 +207,9 @@ SimWarnings(res)
 
     ## # A tibble: 0 × 0
 
-Here nothing went wrong. It also helps to look at the replications
-themselves, for instance to spot extreme values that an average would
-hide.
+Nothing to worry about here. It also helps to look at the replications
+themselves, for instance to spot any extreme values that an average
+would happily hide from you.
 
 ``` r
 
@@ -232,8 +236,8 @@ results
 
 ### Table
 
-The estimates and their intervals can be combined into one row per
-condition and method.
+First, let’s combine the estimates and their intervals so that there is
+one row per condition and method, and then organize these into a table.
 
 ``` r
 
@@ -265,8 +269,9 @@ long |>
 
 ### Figure
 
-A figure shows the pattern faster than a table. The intervals belong in
-it as well.
+Tables are great for looking up exact values, but a figure will usually
+show the pattern much faster. Just don’t forget to include the intervals
+here as well.
 
 ``` r
 
@@ -284,7 +289,8 @@ ggplot(long, aes(factor(sd_ratio), rate, colour=test)) +
 
 ### Text
 
-The text should allow a reader to repeat the study. For example:
+Finally, the text should contain enough detail for someone else to
+repeat the study. For example:
 
 > We simulated normally distributed data with equal means for total
 > sample sizes of 40 and 120, where one group contained a quarter of the
@@ -298,8 +304,9 @@ The text should allow a reader to repeat the study. For example:
 > (0.052, 95% CI \[0.043, 0.061\]). The simulation used version 2.29.1
 > of the SimDesign package in R version 4.6.2 (2026-10-29).
 
-The information about the software is stored in the returned object, and
-can be extracted later on.
+If you forgot to write down which software versions were used, don’t
+worry: this information is stored in the returned object, and can be
+extracted later on.
 
 ``` r
 
@@ -308,9 +315,10 @@ summary(res)
 
 ## Changing the summary afterwards
 
-The results of every replication are stored by default, so other
-performance measures and intervals do not require a new simulation. For
-instance, the following uses $`\alpha = .01`$ instead.
+Did a reviewer ask for a different performance measure? Because the
+results of every replication are stored by default there is no need to
+run the simulation again. For instance, the following uses
+$`\alpha = .01`$ instead.
 
 ``` r
 

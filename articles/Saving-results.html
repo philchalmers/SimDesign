@@ -76,7 +76,7 @@
                         <h4 data-toc-skip class="author">Phil
 Chalmers</h4>
             
-            <h4 data-toc-skip class="date">2026-12-27</h4>
+            <h4 data-toc-skip class="date">2026-12-28</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/philchalmers/SimDesign/blob/main/vignettes/Saving-results.Rmd" class="external-link"><code>vignettes/Saving-results.Rmd</code></a></small>
       <div class="d-none name"><code>Saving-results.Rmd</code></div>
@@ -191,31 +191,33 @@ inspected interactively).</p>
 <div class="section level3">
 <h3 id="saving-progress-within-a-condition">Saving progress within a condition<a class="anchor" aria-label="anchor" href="#saving-progress-within-a-condition"></a>
 </h3>
-<p>By default the temporary file is updated whenever a row in the
-<code>design</code> has been completed, so an interruption loses the
-replications of the row that was being evaluated. When single conditions
-take hours the replications can be saved in smaller blocks as well. For
-instance, the following saves the results after every 500
-replications</p>
+<p>By default, the temporary file is updated whenever a row in the
+<code>design</code> has been completed, so if the simulation is
+interrupted you lose the replications from the row that was being
+evaluated. That’s not a big deal when each row takes a minute, but is
+rather painful when it takes hours. In these situations, the
+replications can be saved in smaller blocks as well. For instance, the
+following saves the results after every 500 replications</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span>design<span class="op">=</span><span class="va">Design</span>, replications<span class="op">=</span><span class="fl">10000</span>, generate<span class="op">=</span><span class="va">Generate</span>, </span>
 <span>                     analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span>,</span>
 <span>                     save_details<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>checkpoint<span class="op">=</span><span class="fl">500</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Running the same code again after an interruption continues from the
-last block that was saved. As each replication has its own random number
-stream the final results are identical to those of a simulation that was
-not interrupted, even if the number of cores is changed in between. The
-cores wait for each other at the end of every block, so blocks should
-contain many times more replications than there are cores.</p>
-<p>Two things are worth knowing about resuming, with or without
+<p>Running the same code again after an interruption then continues from
+the last block that was saved. Because each replication has its own
+random number stream, the final results are identical to those from a
+simulation that was never interrupted, even if you change the number of
+cores in between. Just don’t make the blocks too small: the cores wait
+for each other at the end of every block, so each block should contain
+many times more replications than there are cores.</p>
+<p>There are two things to keep in mind when resuming, with or without
 checkpoints. First, only the unfinished part of the simulation is
-evaluated, so rows that were already completed are not affected by
-changes to the code. If the changes matter for these rows then the
-simulation has to start from the beginning, which requires removing the
-temporary files with <code><a href="../reference/SimClean.html">SimClean()</a></code> or using
+evaluated, so if you changed the code in the meantime then the rows that
+were already completed won’t know about it. If the changes matter for
+these rows then you’ll have to start from the beginning, either by
+removing the temporary files with <code><a href="../reference/SimClean.html">SimClean()</a></code> or by using
 <code>runSimulation(..., resume = FALSE)</code>. Second, the temporary
-files are looked up in the working directory, so R must be started in
-the same location as before.</p>
+files are looked up in the working directory, so make sure that R is
+started in the same location as before.</p>
 <p>On a cluster where the job may resume on another node also set
 <code>save_details = list(checkpoint=500, compname='some_name')</code>,
 because the names of the temporary files include the name of the
@@ -348,13 +350,14 @@ unwanted files and directories.</p>
 <div class="section level3">
 <h3 id="computing-other-summaries">Computing other summaries<a class="anchor" aria-label="anchor" href="#computing-other-summaries"></a>
 </h3>
-<p>As long as the results of the replications were stored, with either
-<code>store_results</code> or <code>save_results</code>, other summary
-statistics can be computed at any time without running the simulation
-again. In the following the simulation is read from a file, as one might
-do some months later, and summarised with a different
+<p>As long as the results of the replications were stored, using either
+<code>store_results</code> or <code>save_results</code>, you can compute
+other summary statistics whenever you like without running the
+simulation again. For example, say that it’s a few months later and
+you’d now like to use different
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-level.</p>
+levels. All this requires is reading the simulation back in and
+summarising it again.</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">1000</span>, filename<span class="op">=</span><span class="st">'my-simple-sim'</span>,</span>
 <span>                     generate<span class="op">=</span><span class="va">Generate</span>, analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span><span class="op">)</span></span>
@@ -366,9 +369,9 @@ level.</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
 <span><span class="co">##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               </span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.045         <span style="text-decoration: underline;">1</span>000 0.12s    <span style="text-decoration: underline;">1</span>147<span style="text-decoration: underline;">691</span>737 Sun Dec 27 20:44:57 2026</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.044         <span style="text-decoration: underline;">1</span>000 0.12s      57<span style="text-decoration: underline;">500</span>133 Sun Dec 27 20:44:57 2026</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.039         <span style="text-decoration: underline;">1</span>000 0.12s    <span style="text-decoration: underline;">1</span>587<span style="text-decoration: underline;">828</span>514 Sun Dec 27 20:44:58 2026</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.045         <span style="text-decoration: underline;">1</span>000 0.12s    <span style="text-decoration: underline;">1</span>147<span style="text-decoration: underline;">691</span>737 Mon Dec 28 01:05:36 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.044         <span style="text-decoration: underline;">1</span>000 0.12s      57<span style="text-decoration: underline;">500</span>133 Mon Dec 28 01:05:36 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.039         <span style="text-decoration: underline;">1</span>000 0.12s    <span style="text-decoration: underline;">1</span>587<span style="text-decoration: underline;">828</span>514 Mon Dec 28 01:05:36 2026</span></span></code></pre>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Summarise_new</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">results</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha.01 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="../reference/EDR.html">EDR</a></span><span class="op">(</span><span class="va">results</span>, alpha <span class="op">=</span> <span class="fl">.01</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -391,8 +394,8 @@ instead.</p>
 <div class="section level3">
 <h3 id="adding-conditions">Adding conditions<a class="anchor" aria-label="anchor" href="#adding-conditions"></a>
 </h3>
-<p>It often becomes apparent only later on that another condition would
-have been useful. This condition can be evaluated by itself, and added
+<p>Inevitably, you’ll realize later on that another condition would have
+been useful. No problem: evaluate this condition by itself, and add it
 to the previous simulation with <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code>.</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">extra</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>, replications <span class="op">=</span> <span class="fl">1000</span>, </span>
@@ -401,17 +404,17 @@ to the previous simulation with <code><a href="https://rdrr.io/r/base/cbind.html
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 4 × 6</span></span></span>
 <span><span class="co">##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               </span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.045         <span style="text-decoration: underline;">1</span>000 0.12s    <span style="text-decoration: underline;">1</span>147<span style="text-decoration: underline;">691</span>737 Sun Dec 27 20:44:57 2026</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.044         <span style="text-decoration: underline;">1</span>000 0.12s      57<span style="text-decoration: underline;">500</span>133 Sun Dec 27 20:44:57 2026</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.039         <span style="text-decoration: underline;">1</span>000 0.12s    <span style="text-decoration: underline;">1</span>587<span style="text-decoration: underline;">828</span>514 Sun Dec 27 20:44:58 2026</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span>   100 0.061         <span style="text-decoration: underline;">1</span>000 0.12s    <span style="text-decoration: underline;">2</span>070<span style="text-decoration: underline;">518</span>142 Sun Dec 27 20:44:58 2026</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    10 0.045         <span style="text-decoration: underline;">1</span>000 0.12s    <span style="text-decoration: underline;">1</span>147<span style="text-decoration: underline;">691</span>737 Mon Dec 28 01:05:36 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    20 0.044         <span style="text-decoration: underline;">1</span>000 0.12s      57<span style="text-decoration: underline;">500</span>133 Mon Dec 28 01:05:36 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    30 0.039         <span style="text-decoration: underline;">1</span>000 0.12s    <span style="text-decoration: underline;">1</span>587<span style="text-decoration: underline;">828</span>514 Mon Dec 28 01:05:36 2026</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span>   100 0.061         <span style="text-decoration: underline;">1</span>000 0.12s    <span style="text-decoration: underline;">2</span>070<span style="text-decoration: underline;">518</span>142 Mon Dec 28 01:05:36 2026</span></span></code></pre>
 </div>
 <div class="section level3">
 <h3 id="what-else-is-stored">What else is stored?<a class="anchor" aria-label="anchor" href="#what-else-is-stored"></a>
 </h3>
-<p>The final object contains more information than is printed. The
-following can be extracted with <code><a href="../reference/SimExtract.html">SimExtract()</a></code>, among
-others.</p>
+<p>Quite a bit more than what is printed, as it turns out. Among other
+things, the following can be extracted with
+<code><a href="../reference/SimExtract.html">SimExtract()</a></code>.</p>
 <table class="table">
 <colgroup>
 <col width="65%">
@@ -463,8 +466,8 @@ others.</p>
 <pre><code><span><span class="co">## [1] 1147691737   57500133 1587828514</span></span></code></pre>
 <p>This makes the file saved by <code>filename</code> a fairly complete
 record of the simulation, and a good candidate for sharing alongside a
-publication. The functions and seeds are included, though any files that
-were read by the functions are not.</p>
+publication. Just keep in mind that while the functions and seeds are
+included, any files that your functions read in are not.</p>
 </div>
 </div>
 <div class="section level2">

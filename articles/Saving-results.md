@@ -137,11 +137,13 @@ warning or error message, yet should be inspected interactively).
 
 ### Saving progress within a condition
 
-By default the temporary file is updated whenever a row in the `design`
-has been completed, so an interruption loses the replications of the row
-that was being evaluated. When single conditions take hours the
-replications can be saved in smaller blocks as well. For instance, the
-following saves the results after every 500 replications
+By default, the temporary file is updated whenever a row in the `design`
+has been completed, so if the simulation is interrupted you lose the
+replications from the row that was being evaluated. That’s not a big
+deal when each row takes a minute, but is rather painful when it takes
+hours. In these situations, the replications can be saved in smaller
+blocks as well. For instance, the following saves the results after
+every 500 replications
 
 ``` r
 
@@ -150,23 +152,24 @@ res <- runSimulation(design=Design, replications=10000, generate=Generate,
                      save_details=list(checkpoint=500))
 ```
 
-Running the same code again after an interruption continues from the
-last block that was saved. As each replication has its own random number
-stream the final results are identical to those of a simulation that was
-not interrupted, even if the number of cores is changed in between. The
-cores wait for each other at the end of every block, so blocks should
-contain many times more replications than there are cores.
+Running the same code again after an interruption then continues from
+the last block that was saved. Because each replication has its own
+random number stream, the final results are identical to those from a
+simulation that was never interrupted, even if you change the number of
+cores in between. Just don’t make the blocks too small: the cores wait
+for each other at the end of every block, so each block should contain
+many times more replications than there are cores.
 
-Two things are worth knowing about resuming, with or without
+There are two things to keep in mind when resuming, with or without
 checkpoints. First, only the unfinished part of the simulation is
-evaluated, so rows that were already completed are not affected by
-changes to the code. If the changes matter for these rows then the
-simulation has to start from the beginning, which requires removing the
-temporary files with
+evaluated, so if you changed the code in the meantime then the rows that
+were already completed won’t know about it. If the changes matter for
+these rows then you’ll have to start from the beginning, either by
+removing the temporary files with
 [`SimClean()`](http://philchalmers.github.io/SimDesign/reference/SimClean.md)
-or using `runSimulation(..., resume = FALSE)`. Second, the temporary
-files are looked up in the working directory, so R must be started in
-the same location as before.
+or by using `runSimulation(..., resume = FALSE)`. Second, the temporary
+files are looked up in the working directory, so make sure that R is
+started in the same location as before.
 
 On a cluster where the job may resume on another node also set
 `save_details = list(checkpoint=500, compname='some_name')`, because the
@@ -331,11 +334,12 @@ SimClean(results = TRUE)
 
 ### Computing other summaries
 
-As long as the results of the replications were stored, with either
-`store_results` or `save_results`, other summary statistics can be
-computed at any time without running the simulation again. In the
-following the simulation is read from a file, as one might do some
-months later, and summarised with a different $`\alpha`$ level.
+As long as the results of the replications were stored, using either
+`store_results` or `save_results`, you can compute other summary
+statistics whenever you like without running the simulation again. For
+example, say that it’s a few months later and you’d now like to use
+different $`\alpha`$ levels. All this requires is reading the simulation
+back in and summarising it again.
 
 ``` r
 
@@ -351,9 +355,9 @@ res
     ## # A tibble: 3 × 6
     ##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               
     ##   <dbl> <dbl>        <dbl> <chr>         <int> <chr>                   
-    ## 1    10 0.045         1000 0.12s    1147691737 Sun Dec 27 20:44:57 2026
-    ## 2    20 0.044         1000 0.12s      57500133 Sun Dec 27 20:44:57 2026
-    ## 3    30 0.039         1000 0.12s    1587828514 Sun Dec 27 20:44:58 2026
+    ## 1    10 0.045         1000 0.12s    1147691737 Mon Dec 28 01:05:36 2026
+    ## 2    20 0.044         1000 0.12s      57500133 Mon Dec 28 01:05:36 2026
+    ## 3    30 0.039         1000 0.12s    1587828514 Mon Dec 28 01:05:36 2026
 
 ``` r
 
@@ -379,8 +383,8 @@ instead.
 
 ### Adding conditions
 
-It often becomes apparent only later on that another condition would
-have been useful. This condition can be evaluated by itself, and added
+Inevitably, you’ll realize later on that another condition would have
+been useful. No problem: evaluate this condition by itself, and add it
 to the previous simulation with
 [`rbind()`](https://rdrr.io/r/base/cbind.html).
 
@@ -394,17 +398,16 @@ rbind(res, extra)
     ## # A tibble: 4 × 6
     ##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               
     ##   <dbl> <dbl>        <dbl> <chr>         <int> <chr>                   
-    ## 1    10 0.045         1000 0.12s    1147691737 Sun Dec 27 20:44:57 2026
-    ## 2    20 0.044         1000 0.12s      57500133 Sun Dec 27 20:44:57 2026
-    ## 3    30 0.039         1000 0.12s    1587828514 Sun Dec 27 20:44:58 2026
-    ## 4   100 0.061         1000 0.12s    2070518142 Sun Dec 27 20:44:58 2026
+    ## 1    10 0.045         1000 0.12s    1147691737 Mon Dec 28 01:05:36 2026
+    ## 2    20 0.044         1000 0.12s      57500133 Mon Dec 28 01:05:36 2026
+    ## 3    30 0.039         1000 0.12s    1587828514 Mon Dec 28 01:05:36 2026
+    ## 4   100 0.061         1000 0.12s    2070518142 Mon Dec 28 01:05:36 2026
 
 ### What else is stored?
 
-The final object contains more information than is printed. The
-following can be extracted with
-[`SimExtract()`](http://philchalmers.github.io/SimDesign/reference/SimExtract.md),
-among others.
+Quite a bit more than what is printed, as it turns out. Among other
+things, the following can be extracted with
+[`SimExtract()`](http://philchalmers.github.io/SimDesign/reference/SimExtract.md).
 
 | Input to `what` | Returns |
 |:---|:---|
@@ -425,8 +428,8 @@ SimExtract(res, what = 'seeds')
 
 This makes the file saved by `filename` a fairly complete record of the
 simulation, and a good candidate for sharing alongside a publication.
-The functions and seeds are included, though any files that were read by
-the functions are not.
+Just keep in mind that while the functions and seeds are included, any
+files that your functions read in are not.
 
 ## Recommendations
 

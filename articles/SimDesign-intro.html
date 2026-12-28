@@ -76,7 +76,7 @@
                         <h4 data-toc-skip class="author">Phil
 Chalmers</h4>
             
-            <h4 data-toc-skip class="date">2026-12-27</h4>
+            <h4 data-toc-skip class="date">2026-12-28</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/philchalmers/SimDesign/blob/main/vignettes/SimDesign-intro.Rmd" class="external-link"><code>vignettes/SimDesign-intro.Rmd</code></a></small>
       <div class="d-none name"><code>SimDesign-intro.Rmd</code></div>
@@ -246,10 +246,11 @@ studied in the simulation. In this case, the first condition to be
 studied comes from row 1, where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">N=30</annotation></semantics></math>
 and the distribution is from the Gaussian/normal family.</p>
-<p>The levels do not have to be completely crossed, nor do they have to
-be single values. Combinations that are not of interest can be removed
-with the <code>subset</code> argument, and levels that consist of more
-than one value can be supplied as a named list.</p>
+<p>Note that the levels don’t have to be completely crossed, nor do they
+have to be single values. If there are combinations you don’t care about
+then these can be removed with the <code>subset</code> argument, and if
+a level consists of more than one value then you can supply a named
+list.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># all combinations except the large SD in the smallest sample</span></span>
 <span><span class="fu"><a href="../reference/createDesign.html">createDesign</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span>,</span>
@@ -363,10 +364,10 @@ as in a <code>matrix</code>, <code>data.frame</code>, or
 <div class="section level3">
 <h3 id="try-it-out-first">Try it out first<a class="anchor" aria-label="anchor" href="#try-it-out-first"></a>
 </h3>
-<p>Before starting a simulation that takes a long time it is worth
-checking that the code does what it should. A run with only a few
-replications shows whether all conditions can be evaluated and whether
-the output has the intended structure.</p>
+<p>Before starting a simulation that takes all night, do yourself a
+favour and check that the code does what it should. A run with only a
+few replications will quickly show whether all of the conditions can be
+evaluated, and whether the output has the structure you had in mind.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/runSimulation.html">runSimulation</a></span><span class="op">(</span><span class="va">Design</span>, replications <span class="op">=</span> <span class="fl">5</span>, generate<span class="op">=</span><span class="va">Generate</span>, </span>
 <span>              analyse<span class="op">=</span><span class="va">Analyse</span>, summarise<span class="op">=</span><span class="va">Summarise</span>, verbose<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
@@ -386,9 +387,9 @@ the output has the intended structure.</p>
 <span><span class="co">## <span style="color: #949494;">#   RE.mean_no_trim &lt;dbl&gt;, RE.mean_trim.1 &lt;dbl&gt;, RE.mean_trim.2 &lt;dbl&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   RE.median &lt;dbl&gt;, REPLICATIONS &lt;dbl&gt;, SIM_TIME &lt;chr&gt;, SEED &lt;int&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   COMPLETED &lt;chr&gt;</span></span></span></code></pre>
-<p>When something looks wrong the <code>debug</code> argument pauses the
-simulation inside one of the functions, where the objects can be
-inspected interactively. For example, <code>debug = 'analyse'</code>
+<p>If something looks wrong then use the <code>debug</code> argument,
+which pauses the simulation inside one of the functions so that you can
+poke around interactively. For example, <code>debug = 'analyse'</code>
 stops in <code><a href="../reference/Analyse.html">Analyse()</a></code>, <code>debug = 'analyse-3'</code> does
 so only for the third row in <code>Design</code>, and
 <code>debug = 'error'</code> stops wherever the first error occurs.</p>
@@ -538,9 +539,10 @@ distributions.</p>
 <span><span class="co">## <span style="color: #BCBCBC;">7</span>         240 chi          median    <span style="text-decoration: underline;">1</span>000  2.37  2.37   2.37 0.171  0.238</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">8</span>         240 norm         median    <span style="text-decoration: underline;">1</span>000  3.00  3.00   2.99 0.079<span style="text-decoration: underline;">8</span> 0.107</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 4 more variables: skew &lt;dbl&gt;, kurt &lt;dbl&gt;, min &lt;dbl&gt;, max &lt;dbl&gt;</span></span></span></code></pre>
-<p>The seeds make it possible to repeat the simulation exactly. They can
-be extracted from the object, or chosen beforehand by passing one number
-per row in <code>Design</code> to the <code>seed</code> argument.</p>
+<p>Should you ever need to repeat the simulation exactly, all you need
+are the seeds. These can be extracted from the object, or chosen
+beforehand by passing one number per row in <code>Design</code> to the
+<code>seed</code> argument.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">seeds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SimExtract.html">SimExtract</a></span><span class="op">(</span><span class="va">res</span>, what <span class="op">=</span> <span class="st">'seeds'</span><span class="op">)</span></span>
 <span><span class="va">seeds</span></span></code></pre></div>
@@ -593,10 +595,11 @@ relative efficiency of the estimators:</p>
 <span><span class="co">## 6       4.6</span></span>
 <span><span class="co">## 7       9.2</span></span>
 <span><span class="co">## 8      17.3</span></span></code></pre>
-<p>The same information can be presented in a figure, which becomes more
-useful as the number of conditions grows. This requires one row per
-condition and estimator, which <code><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer()</a></code> from the
-<code>tidyr</code> package can create.</p>
+<p>The same information can also be presented in a figure, which your
+readers will thank you for as the number of conditions grows. This
+requires one row per condition and estimator, which is easy enough to
+create using <code><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer()</a></code> from the <code>tidyr</code>
+package.</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
@@ -714,8 +717,8 @@ reporting, reproducibility, post-processing, …, ad nauseam.</p>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
 </h2>
-<p>The other vignettes in the package describe specific topics in more
-detail.</p>
+<p>That covers the basics. When you’re ready for more, the other
+vignettes in the package describe specific topics in more detail.</p>
 <table class="table">
 <colgroup>
 <col width="55%">

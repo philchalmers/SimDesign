@@ -76,7 +76,7 @@
                         <h4 data-toc-skip class="author">Phil
 Chalmers</h4>
             
-            <h4 data-toc-skip class="date">2026-12-27</h4>
+            <h4 data-toc-skip class="date">2026-12-28</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/philchalmers/SimDesign/blob/main/vignettes/Non-convergence.Rmd" class="external-link"><code>vignettes/Non-convergence.Rmd</code></a></small>
       <div class="d-none name"><code>Non-convergence.Rmd</code></div>
@@ -158,20 +158,22 @@ estimate is always finite.</p>
 <span>    <span class="va">ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bias <span class="op">=</span> <span class="fu"><a href="../reference/bias.html">bias</a></span><span class="op">(</span><span class="va">results</span>, parameter<span class="op">=</span><span class="va">condition</span><span class="op">$</span><span class="va">slope</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="va">ret</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p>Deciding what counts as a failure is part of the design of the study.
-Inspect more than the convergence flag of the optimizer. In the example
-<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> may well report that it converged for separated data.
-Likewise, a structural equation model may converge to a solution with
-negative variances, for which <code>lavaan</code> has the additional
-check <code>lavInspect(fit, "post.check")</code>. Whether or not such
-solutions should be treated as failures depends on what an analyst would
-do with them in practice.</p>
+<p>Deciding what counts as a failure is part of designing the study, and
+generally requires more than looking at the optimizer’s convergence
+flag. In this example, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> may happily report that it
+converged when the data are separated. Likewise, a structural equation
+model may ‘converge’ to a solution with negative variances, which is why
+<code>lavaan</code> has the additional check
+<code>lavInspect(fit, "post.check")</code>. Whether or not such
+solutions should be treated as failures depends on what you would do
+with them if you came across one in a real analysis.</p>
 </div>
 <div class="section level2">
 <h2 id="drawing-new-data">Drawing new data<a class="anchor" aria-label="anchor" href="#drawing-new-data"></a>
 </h2>
-<p>An error in <code><a href="../reference/Analyse.html">Analyse()</a></code> triggers a new draw, and is
-counted in the output.</p>
+<p>Let’s start with the default behaviour, where an error in
+<code><a href="../reference/Analyse.html">Analyse()</a></code> triggers a new draw and is counted in the
+output.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Analyse</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">condition</span>, <span class="va">dat</span>, <span class="va">fixed_objects</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="kw">if</span><span class="op">(</span><span class="fu">separated</span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">'ML estimate does not exist'</span><span class="op">)</span></span>
@@ -186,13 +188,14 @@ counted in the output.</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 10</span></span></span>
 <span><span class="co">##       N slope bias.ML bias.prior REPLICATIONS SIM_TIME  SEED COMPLETED    ERRORS</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    15     2 1.268<span style="text-decoration: underline;">6</span>   -<span style="color: #BB0000;">0.060</span><span style="color: #BB0000; text-decoration: underline;">425</span>         <span style="text-decoration: underline;">1</span>000 0.88s        1 Sun Dec 27 …     93</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    25     2 0.596<span style="text-decoration: underline;">39</span>   0.043<span style="text-decoration: underline;">946</span>         <span style="text-decoration: underline;">1</span>000 0.80s        2 Sun Dec 27 …      8</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    50     2 0.203<span style="text-decoration: underline;">74</span>   0.032<span style="text-decoration: underline;">670</span>         <span style="text-decoration: underline;">1</span>000 0.88s        3 Sun Dec 27 …      0</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    15     2 1.268<span style="text-decoration: underline;">6</span>   -<span style="color: #BB0000;">0.060</span><span style="color: #BB0000; text-decoration: underline;">425</span>         <span style="text-decoration: underline;">1</span>000 0.86s        1 Mon Dec 28 …     93</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    25     2 0.596<span style="text-decoration: underline;">39</span>   0.043<span style="text-decoration: underline;">946</span>         <span style="text-decoration: underline;">1</span>000 0.80s        2 Mon Dec 28 …      8</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    50     2 0.203<span style="text-decoration: underline;">74</span>   0.032<span style="text-decoration: underline;">670</span>         <span style="text-decoration: underline;">1</span>000 0.88s        3 Mon Dec 28 …      0</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 1 more variable: WARNINGS &lt;int&gt;</span></span></span></code></pre>
 <p>The <code>ERRORS</code> column shows how often this happened (the
-<code>WARNINGS</code> are from data that are nearly separated). The
-proportion of all generated data sets that were discarded is</p>
+<code>WARNINGS</code> are from data that are <em>nearly</em> separated).
+In other words, the proportion of all generated data sets that ended up
+in the trash is</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">redraw</span>, <span class="va">ERRORS</span> <span class="op">/</span> <span class="op">(</span><span class="va">REPLICATIONS</span> <span class="op">+</span> <span class="va">ERRORS</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 0.085087 0.007937 0.000000</span></span></code></pre>
@@ -228,13 +231,13 @@ missing values, and should report how many there were.</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 10</span></span></span>
 <span><span class="co">##       N slope bias.ML bias.prior failed.ML REPLICATIONS SIM_TIME  SEED COMPLETED</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>    15     2 1.256<span style="text-decoration: underline;">7</span>    0.094<span style="text-decoration: underline;">444</span>     0.085         <span style="text-decoration: underline;">1</span>000 0.82s        1 Sun Dec …</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span>    25     2 0.601<span style="text-decoration: underline;">51</span>   0.070<span style="text-decoration: underline;">418</span>     0.008         <span style="text-decoration: underline;">1</span>000 0.84s        2 Sun Dec …</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    50     2 0.203<span style="text-decoration: underline;">74</span>   0.032<span style="text-decoration: underline;">670</span>     0             <span style="text-decoration: underline;">1</span>000 0.89s        3 Sun Dec …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>    15     2 1.256<span style="text-decoration: underline;">7</span>    0.094<span style="text-decoration: underline;">444</span>     0.085         <span style="text-decoration: underline;">1</span>000 0.81s        1 Mon Dec …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>    25     2 0.601<span style="text-decoration: underline;">51</span>   0.070<span style="text-decoration: underline;">418</span>     0.008         <span style="text-decoration: underline;">1</span>000 0.84s        2 Mon Dec …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    50     2 0.203<span style="text-decoration: underline;">74</span>   0.032<span style="text-decoration: underline;">670</span>     0             <span style="text-decoration: underline;">1</span>000 0.79s        3 Mon Dec …</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 1 more variable: WARNINGS &lt;int&gt;</span></span></span></code></pre>
 <p>The two simulations use the same seeds, so they only differ in the
-replications where ML/<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> failed. Compare the bias of the
-second estimator, which itself never fails.</p>
+replications where ML/<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> failed. Now, compare the bias
+of the second estimator, which itself never fails.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>N <span class="op">=</span> <span class="va">Design</span><span class="op">$</span><span class="va">N</span>,</span>
 <span>           redraw <span class="op">=</span> <span class="va">redraw</span><span class="op">$</span><span class="va">bias.prior</span>,</span>
@@ -247,11 +250,11 @@ second estimator, which itself never fails.</p>
 towards zero when new data are drawn (-0.0604), whereas its bias over
 all data sets is in the opposite direction (0.0944). Data sets are
 mostly separated when the predictor happens to be strongly related to
-the outcome, so discarding them removes data sets with large slopes. ML
-failed for 8.5% of the data sets in this condition, and through the new
-draws this failure changed the results of a method that works for all of
-them. With 50 observations, nothing failed in this case, and the choice
-makes no difference.</p>
+the outcome, so throwing them out removes data sets with large slopes.
+ML failed for 8.5% of the data sets in this condition, and because of
+the new draws this changed the results of a method that had no trouble
+with any of them. With 50 observations, nothing failed in this case, and
+the choice makes no difference.</p>
 </div>
 <div class="section level2">
 <h2 id="estimators-as-conditions">Estimators as conditions<a class="anchor" aria-label="anchor" href="#estimators-as-conditions"></a>
@@ -291,14 +294,14 @@ that caused them and are counted for each estimator separately.</p>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span>    15 ML            2       1.268<span style="text-decoration: underline;">6</span>         <span style="color: #BB0000;">NA</span>                <span style="text-decoration: underline;">1</span>000 0.64s   </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">2</span>    25 ML            2       0.596<span style="text-decoration: underline;">39</span>        <span style="color: #BB0000;">NA</span>                <span style="text-decoration: underline;">1</span>000 0.61s   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span>    50 ML            2       0.203<span style="text-decoration: underline;">74</span>        <span style="color: #BB0000;">NA</span>                <span style="text-decoration: underline;">1</span>000 0.63s   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>    50 ML            2       0.203<span style="text-decoration: underline;">74</span>        <span style="color: #BB0000;">NA</span>                <span style="text-decoration: underline;">1</span>000 0.62s   </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">4</span>    15 prior         2      <span style="color: #BB0000;">NA</span>               0.094<span style="text-decoration: underline;">444</span>         <span style="text-decoration: underline;">1</span>000 0.56s   </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">5</span>    25 prior         2      <span style="color: #BB0000;">NA</span>               0.070<span style="text-decoration: underline;">418</span>         <span style="text-decoration: underline;">1</span>000 0.58s   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span>    50 prior         2      <span style="color: #BB0000;">NA</span>               0.032<span style="text-decoration: underline;">670</span>         <span style="text-decoration: underline;">1</span>000 0.62s   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span>    50 prior         2      <span style="color: #BB0000;">NA</span>               0.032<span style="text-decoration: underline;">670</span>         <span style="text-decoration: underline;">1</span>000 0.61s   </span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 4 more variables: SEED &lt;int&gt;, COMPLETED &lt;chr&gt;, ERRORS &lt;int&gt;, WARNINGS &lt;int&gt;</span></span></span></code></pre>
-<p>The rows for <code>prior</code> now describe all data sets, as in the
-previous section. The disadvantage is that the data are generated and
-analysed once per estimator, which takes longer when
+<p>The rows for <code>prior</code> now describe all data sets again,
+just as in the previous section. The downside is that the data are
+generated once per estimator, which will take longer if
 <code><a href="../reference/Generate.html">Generate()</a></code> is slow.</p>
 </div>
 <div class="section level2">
@@ -354,17 +357,19 @@ stored.</p>
 <div class="section level2">
 <h2 id="what-to-report">What to report?<a class="anchor" aria-label="anchor" href="#what-to-report"></a>
 </h2>
+<p>Whichever approach you pick, be sure to tell the reader about it. At
+a minimum, this should include:</p>
 <ul>
-<li>What was treated as a failure, and how this was detected.</li>
-<li>What was done with the replications that failed.</li>
-<li>The failure rate for each method and condition, not only the average
-across conditions.</li>
-<li>Whether the conclusions depend on the choice, if the failure rates
-are not close to zero.</li>
+<li>What you treated as a failure, and how this was detected</li>
+<li>What you did with the replications that failed</li>
+<li>The failure rate for each method and condition (not only the average
+across conditions, which can hide the bad ones)</li>
+<li>Whether the conclusions depend on your choice, if the failure rates
+are not close to zero</li>
 </ul>
-<p>See the vignette <em>“Managing warning and error messages”</em> for
-how to inspect the errors and reproduce the data sets that caused
-them.</p>
+<p>For information about how to inspect the errors, and how to reproduce
+the data sets that caused them, see the vignette <em>“Managing warning
+and error messages”</em>.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

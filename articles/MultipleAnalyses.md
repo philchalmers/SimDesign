@@ -245,9 +245,9 @@ Summarise <- function(condition, results, fixed_objects) {
 
 Note that the [`stop()`](https://rdrr.io/r/base/stop.html) calls above
 cause new data to be drawn for *both* analyses whenever one of them does
-not converge. This is harmless here because failures are rare, but can
-affect the comparison when they are not. See the vignette *“Handling
-non-convergence”* for alternatives.
+not converge. This is harmless here because failures are rare, but if
+they weren’t then this could affect the comparison (see the vignette
+*“Handling non-convergence”* for some alternatives).
 
 ``` r
 
@@ -468,10 +468,11 @@ vector input to
 
 ## A small example to run
 
-The simulation above requires additional packages and some patience. The
-following is a smaller version of the same ideas, and shows what
+The simulation above requires additional packages and some patience. If
+you’d like something to play around with right away, the following is a
+smaller version of the same ideas, and also shows what
 [`Summarise()`](http://philchalmers.github.io/SimDesign/reference/Summarise.md)
-receives. Two confidence intervals for a mean are compared, where the
+receives. Here we compare two confidence intervals for a mean, where the
 bootstrap interval is only used for the smaller sample size.
 
 ``` r
@@ -498,10 +499,10 @@ Analyse.boot <- function(condition, dat, fixed_objects) {
 }
 ```
 
-Omitting
-[`Summarise()`](http://philchalmers.github.io/SimDesign/reference/Summarise.md)
-returns the results of the replications, which is a convenient way to
-find out how the columns are named before writing this function.
+Not sure what the columns will be called in
+[`Summarise()`](http://philchalmers.github.io/SimDesign/reference/Summarise.md)?
+Just leave this function out, in which case the results of the
+replications are returned as-is.
 
 ``` r
 
@@ -516,10 +517,11 @@ runSimulation(Design[1, ], replications = 3, generate=Generate,
     ## 2    20   0.844    3.66       1.27       3.77
     ## 3    20   1.63     3.22       1.65       3.15
 
-The names consist of the name in the `analyse` list, followed by the
-name of the element that was returned. With this information all columns
-of a given method can be selected. Note that the columns starting with
-`boot` do not exist in the condition where the function was skipped.
+As you can see, the names consist of the name in the `analyse` list
+followed by the name of the element that was returned, which makes it
+easy to select all of the columns for a given method. Note that the
+columns starting with `boot` do not exist in the condition where the
+function was skipped.
 
 ``` r
 
@@ -539,17 +541,17 @@ runSimulation(Design, replications = 500, seed = 1:2, generate=Generate,
     ## # A tibble: 2 × 7
     ##       N coverage.t coverage.boot REPLICATIONS SIM_TIME  SEED COMPLETED          
     ##   <dbl>      <dbl>         <dbl>        <dbl> <chr>    <int> <chr>              
-    ## 1    20      0.916         0.894          500 1.17s        1 Sun Dec 27 20:44:2…
-    ## 2   200      0.948        NA              500 0.11s        2 Sun Dec 27 20:44:2…
+    ## 1    20      0.916         0.894          500 1.18s        1 Mon Dec 28 01:05:0…
+    ## 2   200      0.948        NA              500 0.11s        2 Mon Dec 28 01:05:0…
 
 ## Errors and debugging
 
-The analysis functions all receive the same data, and an error in any
-one of them causes new data to be generated for all. By default the
-remaining functions are still evaluated after an error, so that the
-errors of each function are recorded. If one of the functions is much
-slower than the others this can waste a lot of time. In this case list
-the fast functions first and use
+Because the analysis functions all receive the same data, an error in
+any one of them causes new data to be generated for all of them. By
+default, the remaining functions are still evaluated after an error so
+that the errors of each function are recorded. However, if one of the
+functions is much slower than the others then this can waste a lot of
+time. In this case, list the fast functions first and use
 
 ``` r
 
@@ -559,6 +561,6 @@ runSimulation(..., analyse = list(fast=Analyse.fast, slow=Analyse.slow),
 
 which draws new data as soon as the first function fails.
 
-To debug one of the functions pass its name in the list to the `debug`
-argument, such as `debug = 'boot'` for the example above. As usual,
-`debug = 'boot-1'` only does so for the first row in `Design`.
+Finally, to debug one of the functions just pass its name in the list to
+the `debug` argument (e.g., `debug = 'boot'` for the example above). As
+usual, `debug = 'boot-1'` only does so for the first row in `Design`.

@@ -169,10 +169,10 @@ simulation. In this case, the first condition to be studied comes from
 row 1, where $`N=30`$ and the distribution is from the Gaussian/normal
 family.
 
-The levels do not have to be completely crossed, nor do they have to be
-single values. Combinations that are not of interest can be removed with
-the `subset` argument, and levels that consist of more than one value
-can be supplied as a named list.
+Note that the levels don’t have to be completely crossed, nor do they
+have to be single values. If there are combinations you don’t care about
+then these can be removed with the `subset` argument, and if a level
+consists of more than one value then you can supply a named list.
 
 ``` r
 
@@ -303,10 +303,10 @@ simulation will be in a rectangular form, such as in a `matrix`,
 
 ### Try it out first
 
-Before starting a simulation that takes a long time it is worth checking
-that the code does what it should. A run with only a few replications
-shows whether all conditions can be evaluated and whether the output has
-the intended structure.
+Before starting a simulation that takes all night, do yourself a favour
+and check that the code does what it should. A run with only a few
+replications will quickly show whether all of the conditions can be
+evaluated, and whether the output has the structure you had in mind.
 
 ``` r
 
@@ -331,8 +331,8 @@ runSimulation(Design, replications = 5, generate=Generate,
     ## #   RE.median <dbl>, REPLICATIONS <dbl>, SIM_TIME <chr>, SEED <int>,
     ## #   COMPLETED <chr>
 
-When something looks wrong the `debug` argument pauses the simulation
-inside one of the functions, where the objects can be inspected
+If something looks wrong then use the `debug` argument, which pauses the
+simulation inside one of the functions so that you can poke around
 interactively. For example, `debug = 'analyse'` stops in
 [`Analyse()`](http://philchalmers.github.io/SimDesign/reference/Analyse.md),
 `debug = 'analyse-3'` does so only for the third row in `Design`, and
@@ -509,9 +509,9 @@ results |> group_by(sample_size, distribution) |>
     ## 8         240 norm         median    1000  3.00  3.00   2.99 0.0798 0.107
     ## # ℹ 4 more variables: skew <dbl>, kurt <dbl>, min <dbl>, max <dbl>
 
-The seeds make it possible to repeat the simulation exactly. They can be
-extracted from the object, or chosen beforehand by passing one number
-per row in `Design` to the `seed` argument.
+Should you ever need to repeat the simulation exactly, all you need are
+the seeds. These can be extracted from the object, or chosen beforehand
+by passing one number per row in `Design` to the `seed` argument.
 
 ``` r
 
@@ -577,11 +577,12 @@ data.frame(Design, REs)
     ## 7       9.2
     ## 8      17.3
 
-The same information can be presented in a figure, which becomes more
-useful as the number of conditions grows. This requires one row per
-condition and estimator, which
+The same information can also be presented in a figure, which your
+readers will thank you for as the number of conditions grows. This
+requires one row per condition and estimator, which is easy enough to
+create using
 [`pivot_longer()`](https://tidyr.tidyverse.org/reference/pivot_longer.html)
-from the `tidyr` package can create.
+from the `tidyr` package.
 
 ``` r
 
@@ -735,8 +736,8 @@ reproducibility, post-processing, …, ad nauseam.
 
 ## Where to go next
 
-The other vignettes in the package describe specific topics in more
-detail.
+That covers the basics. When you’re ready for more, the other vignettes
+in the package describe specific topics in more detail.
 
 | Vignette | Topics |
 |:---|:---|

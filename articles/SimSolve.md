@@ -37,10 +37,12 @@ collected evaluations to predict the solution. See also the package
 
 ## Solving for a sample size
 
-This example finds the sample size per group for which an independent
+To start, let’s find the sample size per group for which an independent
 samples $`t`$-test has a power of .80, given standardized mean
-differences of .5 and .8. The value to solve is marked with `NA` in the
-design. Each row must contain exactly one `NA`.
+differences of .5 and .8. To tell
+[`SimSolve()`](http://philchalmers.github.io/SimDesign/reference/SimSolve.md)
+which value it should solve, simply use an `NA` in the design (each row
+must contain exactly one `NA`).
 
 ``` r
 
@@ -58,7 +60,8 @@ Design
     ## 1    NA   0.5      0.05
     ## 2    NA   0.8      0.05
 
-The three functions are written as if `N` were known.
+Next, define the usual three functions, and simply write these as though
+`N` were already known.
 
 ``` r
 
@@ -79,12 +82,15 @@ Summarise <- function(condition, results, fixed_objects) {
 }
 ```
 
-There are two further inputs. `b` is the target, and `interval` contains
-the lowest and highest values to search between. Unlike
+All that’s left is to tell
+[`SimSolve()`](http://philchalmers.github.io/SimDesign/reference/SimSolve.md)
+what to aim for (`b`, the target) and where to look (`interval`,
+containing the lowest and highest values to search between). Note that,
+unlike
 [`runSimulation()`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md),
 there is no `seed` argument, so use
-[`set.seed()`](https://rdrr.io/r/base/Random.html) to make the search
-reproducible.
+[`set.seed()`](https://rdrr.io/r/base/Random.html) if you’d like the
+search to be reproducible.
 
 ``` r
 
@@ -101,8 +107,10 @@ solved
     ## 1  64.3   0.5      0.05
     ## 2  26.0   0.8      0.05
 
-The result is the design with the `NA`s filled in. Values are not
-rounded, so round up to reach at least the target power.
+What you get back is the same design, but with the `NA`s filled in. The
+values are not rounded, so you’ll want to round up to reach at least the
+target power (recruiting a fraction of a participant tends to be
+difficult).
 
 ``` r
 
@@ -113,13 +121,14 @@ ceiling(solved$N)
 
 ### How precise is the answer?
 
-The solution is an estimate.
+Keep in mind that the solution is still only an estimate. To see how
+good of an estimate it is,
 [`summary()`](https://rdrr.io/r/base/summary.html) returns one element
-per design row, with the interval for the solution (`predCI.root`), the
-interval for the target quantity at this solution (`predCI.b`), and how
-many iterations and replications were used. The table `tab` lists the
-sample sizes that were visited more often, along with their estimated
-power.
+per design row containing the interval for the solution (`predCI.root`),
+the interval for the target quantity at this solution (`predCI.b`), and
+how many iterations and replications were used to get there. The table
+`tab` lists the sample sizes that were visited more often, along with
+their estimated power.
 
 ``` r
 
@@ -143,7 +152,7 @@ summary(solved)$condition_1
     ## [1] TRUE
     ## 
     ## $time
-    ## [1] 5.92s
+    ## [1] 6.01s
     ## 
     ## $iterations
     ## [1] 72
@@ -165,8 +174,8 @@ summary(solved)$condition_1
     ## 18 0.8323 68  310
     ## 20 0.8448 72  580
 
-This particular problem has a known answer, which can be used to check
-the result.
+Luckily, this particular problem has a known answer, so we can check how
+well the search did.
 
 ``` r
 
@@ -176,10 +185,12 @@ c(power.t.test(delta=.5, power=.8)$n,
 
     ## [1] 63.77 25.52
 
-If there is no known answer, as is usually the case when a simulation is
-used, then check the solution with an independent run of
+Of course, if you already knew the answer then you wouldn’t need a
+simulation in the first place. In the more realistic case where there is
+nothing to compare against, a good habit is to check the solution with
+an independent run of
 [`runSimulation()`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md).
-The same functions can be used without modification.
+The same functions can be reused as-is.
 
 ``` r
 
@@ -191,13 +202,14 @@ runSimulation(Check, replications=5000, generate=Generate, analyse=Analyse,
     ## # A tibble: 1 × 8
     ##       N     d sig.level power.p REPLICATIONS SIM_TIME  SEED COMPLETED           
     ##   <dbl> <dbl>     <dbl>   <dbl>        <dbl> <chr>    <dbl> <chr>               
-    ## 1    65   0.5      0.05  0.7972         5000 1.01s     4321 Sun Dec 27 20:45:17…
+    ## 1    65   0.5      0.05  0.7972         5000 1.01s     4321 Mon Dec 28 01:05:56…
 
 ### Following the search
 
-The default plot shows where the algorithm believes the solution to be
-after the final iteration, and `type = 'history'` shows the value that
-was tried at each iteration. The second input selects the design row.
+It’s also worth having a look at how the search behaved. The default
+plot shows where the algorithm believes the solution to be after the
+final iteration, while `type = 'history'` shows the value that was tried
+at each iteration. The second input selects which design row to plot.
 
 ``` r
 
@@ -206,12 +218,13 @@ plot(solved, 1, type='history')
 
 ![](SimSolve_files/figure-html/unnamed-chunk-8-1.png)
 
-Values should settle around one area. If they are still drifting at the
-end, or are close to one end of the `interval`, then the solution should
-not be trusted. The plot with `type = 'iterations'` shows the estimates
-that were used to predict the solution, where the dashed lines are the
-target and the solution. Larger circles are less precise, as they are
-based on fewer replications.
+What you want to see here is the values settling around one area. If
+they are still drifting at the end, or are hugging one end of the
+`interval`, then don’t trust the solution. Similarly,
+`type = 'iterations'` shows the estimates that were used to predict the
+solution, where the dashed lines are the target and the solution. Note
+that larger circles are the *less* precise ones, as they are based on
+fewer replications.
 
 ``` r
 
@@ -223,15 +236,16 @@ plot(solved, 1, type='iterations')
 ## Controlling the precision
 
 By default, the search stops once the predicted solution hardly changes
-between iterations. There are two alternatives when a specific precision
-is needed.
+between iterations. This is often good enough, but if you need a
+specific level of precision then there are two alternatives:
 
-- `predCI.tol` stops when the interval for the target is narrow enough.
-  For instance, `predCI.tol = .01` continues until the interval for the
-  power is within \[.795, .805\].
-- `wait.time` stops after a fixed amount of time per design row. For
-  instance, `wait.time = "5"` searches for five minutes, and
-  `wait.time = "1:00:00"` for one hour.
+- `predCI.tol` keeps going until the interval for the target is narrow
+  enough. For instance, `predCI.tol = .01` continues until the interval
+  for the power is within \[.795, .805\].
+- `wait.time` stops after however long you are willing to wait per
+  design row. For instance, `wait.time = "5"` searches for five minutes,
+  and `wait.time = "1:00:00"` for one hour (longer waits give better
+  accuracy).
 
 ``` r
 
@@ -246,19 +260,21 @@ SimSolve(design=Design, b=.8, interval=c(10, 200),
          wait.time="5")
 ```
 
-If `terminated_early` is `FALSE` in the
-[`summary()`](https://rdrr.io/r/base/summary.html) output of a search
-without `wait.time` then the maximum number of iterations was reached
-before the stopping rule was satisfied. In this case, increase `maxiter`
-(default 100).
+If you didn’t use `wait.time` and
+[`summary()`](https://rdrr.io/r/base/summary.html) reports that
+`terminated_early` is `FALSE` then the search ran out of iterations
+before the stopping rule was satisfied. In this case, try increasing
+`maxiter` (default is 100).
 
 ## Solving for an effect size
 
-Any numeric column in the design can be solved. In a sensitivity
-analysis the sample size is fixed, and the question is how large an
-effect must be to reach the target power. The only differences are the
-location of the `NA`, the search interval, and `integer = FALSE`, as
-effect sizes are not whole numbers.
+Sample sizes aren’t special here; any numeric column in the design can
+be solved. For example, in a sensitivity analysis the sample size is
+fixed, and we’d like to know how large the effect must be to reach the
+target power. The setup is the same as before, except that the `NA`
+moves to a different column, the search interval changes, and
+`integer = FALSE` is included because effect sizes are not whole
+numbers.
 
 ``` r
 
@@ -287,27 +303,29 @@ power.t.test(n=50, power=.8)$delta
 
 ## Targets other than power
 
-The target can be any single number that the summarise function returns,
-such as a standard error, a bias, or the width of a confidence interval.
-Three things then need attention.
+The target doesn’t have to be power either. Any single number returned
+by the summarise function will do, such as a standard error, a bias, or
+the width of a confidence interval. However, there are three things to
+watch out for:
 
-- **The family.** Predictions are based on a regression model for the
-  results. The default `family = 'binomial'` suits results that are 0 or
-  1 in each replication, such as significant or not. Use
-  `family = 'gaussian'` for continuous results.
+- **The family.** The predictions come from a regression model fitted to
+  the results. The default `family = 'binomial'` makes sense when each
+  replication gives a 0 or 1 (e.g., significant or not), but for
+  continuous results use `family = 'gaussian'` instead.
 - **The direction.** The algorithm assumes that $`f(x)`$ increases
   between the first and the second value in `interval`. If $`f(x)`$
-  decreases, as a standard error does when $`N`$ increases, then place
-  the larger value first.
-- **The summarise function.** The function is applied to all
-  replications at once and also to each replication individually, where
-  the individual results are used in the regression model. It must
-  therefore also work with a single row, and that single value must be
-  meaningful. If it is not, as for a standard deviation across
-  replications, add `control = list(summarise.reg_data = TRUE)` to use
-  only the results of the complete sets.
+  decreases instead (e.g., standard errors get smaller as $`N`$ gets
+  larger) then simply put the larger value first.
+- **The summarise function.** This is the sneaky one. The function is
+  applied to all replications at once, but also to each replication
+  individually to obtain the data for the regression model. Hence, it
+  has to work with a single row as well, and the value for this single
+  row has to mean something. If it doesn’t (e.g., the standard deviation
+  across replications, which needs more than one replication) then add
+  `control = list(summarise.reg_data = TRUE)` so that only the results
+  of the complete sets are used.
 
-The following finds the sample size per group for which the 95%
+To demonstrate, let’s find the sample size per group for which the 95%
 confidence interval of the mean difference has an expected width of .5.
 
 ``` r
@@ -342,9 +360,9 @@ solved3
 **A warning that the interval is above or below the probable root.**
 Before searching,
 [`SimSolve()`](http://philchalmers.github.io/SimDesign/reference/SimSolve.md)
-evaluates both ends of the interval, and warns if the target does not
-appear to lie between them. The search continues, though will typically
-end at one of the limits.
+evaluates both ends of the interval, and complains if the target does
+not appear to lie between them. The search will still continue, though
+it will typically just get stuck at one of the limits.
 
 ``` r
 
@@ -367,36 +385,40 @@ too_low
     ##   <dbl> <dbl>     <dbl>
     ## 1    30   0.5      0.05
 
-Use a wider interval, or swap the two values if the function decreases.
-When rows need very different intervals, `interval` can also be a matrix
-with one row per design row.
+The fix is to use a wider interval, or to swap the two values if the
+function is decreasing. And if the rows in your design need very
+different intervals, `interval` can also be a matrix with one row per
+design row.
 
 **The search is slow.** Add `parallel = TRUE` to distribute the
 replications in each iteration, as in
 [`runSimulation()`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md).
-This helps when a single replication is slow, and less so in quick
-examples such as those above. A narrower `interval` also saves time,
-though at the cost of potentially missing where the root initially is
-(see above).
+This helps when a single replication is slow, though don’t expect much
+from it in quick examples such as those above. A narrower `interval`
+also saves time, though at the cost of potentially missing where the
+root initially is (see above).
 
-**The session was interrupted.** The rows that were completed are saved
-in a temporary file, and running the same code again in the same working
-directory continues from the next row. Use
+**The session was interrupted.** No need to panic: the rows that were
+completed are saved in a temporary file, so running the same code again
+in the same working directory will pick up from the next row. If you’d
+rather start over, use
 [`SimClean()`](http://philchalmers.github.io/SimDesign/reference/SimClean.md)
-to start over.
+first.
 
-**Errors in the functions.** Before using
+**Errors in the functions.** Bugs are much easier to find without a
+search running on top of them. So, before using
 [`SimSolve()`](http://philchalmers.github.io/SimDesign/reference/SimSolve.md),
-test the functions with
-[`runSimulation()`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md)
-by replacing the `NA` with a plausible value.
+replace the `NA` with a plausible value and make sure that everything
+works in
+[`runSimulation()`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md).
 
 ## Further examples
 
-`SimFunctions(SimSolve = TRUE)` creates a template for new problems, and
+To get started with your own problem, `SimFunctions(SimSolve = TRUE)`
+creates a suitable template, and
 [`help(SimSolve)`](http://philchalmers.github.io/SimDesign/reference/SimSolve.md)
-describes all inputs. The package website contains examples for further
-models:
+describes all of the inputs. The package website also contains a few
+more examples:
 [*t*-tests](http://philchalmers.github.io/SimDesign/html/SimSolve_ttests.md),
 [logistic
 regression](http://philchalmers.github.io/SimDesign/html/SimSolve_logistic.md),
