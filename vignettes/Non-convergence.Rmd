@@ -80,11 +80,11 @@ Summarise <- function(condition, results, fixed_objects) {
 }
 ```
 
-Deciding what counts as a failure is part of the design of the study. Inspect more than the convergence flag of the optimizer. In the example `glm()` may well report that it converged for separated data. Likewise, a structural equation model may converge to a solution with negative variances, for which `lavaan` has the additional check `lavInspect(fit, "post.check")`. Whether or not such solutions should be treated as failures depends on what an analyst would do with them in practice.
+Deciding what counts as a failure is part of designing the study, and generally requires more than looking at the optimizer's convergence flag. In this example, `glm()` may happily report that it converged when the data are separated. Likewise, a structural equation model may 'converge' to a solution with negative variances, which is why `lavaan` has the additional check `lavInspect(fit, "post.check")`. Whether or not such solutions should be treated as failures depends on what you would do with them if you came across one in a real analysis.
 
 # Drawing new data
 
-An error in `Analyse()` triggers a new draw, and is counted in the output.
+Let's start with the default behaviour, where an error in `Analyse()` triggers a new draw and is counted in the output.
 
 ```{r}
 Analyse <- function(condition, dat, fixed_objects) {
@@ -99,7 +99,7 @@ redraw <- runSimulation(Design, replications = 1000, seed = 1:3,
 redraw
 ```
 
-The `ERRORS` column shows how often this happened (the `WARNINGS` are from data that are nearly separated). The proportion of all generated data sets that were discarded is
+The `ERRORS` column shows how often this happened (the `WARNINGS` are from data that are *nearly* separated). In other words, the proportion of all generated data sets that ended up in the trash is
 
 ```{r}
 with(redraw, ERRORS / (REPLICATIONS + ERRORS))
@@ -130,7 +130,7 @@ keep <- runSimulation(Design, replications = 1000, seed = 1:3,
 keep
 ```
 
-The two simulations use the same seeds, so they only differ in the replications where ML/`glm()` failed. Compare the bias of the second estimator, which itself never fails.
+The two simulations use the same seeds, so they only differ in the replications where ML/`glm()` failed. Now, compare the bias of the second estimator, which itself never fails.
 
 ```{r}
 data.frame(N = Design$N,
@@ -138,7 +138,7 @@ data.frame(N = Design$N,
            keep = keep$bias.prior)
 ```
 
-With 15 observations the estimator appears to be slightly biased towards zero when new data are drawn (`r redraw$bias.prior[1]`), whereas its bias over all data sets is in the opposite direction (`r keep$bias.prior[1]`). Data sets are mostly separated when the predictor happens to be strongly related to the outcome, so discarding them removes data sets with large slopes. ML failed for `r round(100*keep$failed.ML[1], 1)`% of the data sets in this condition, and through the new draws this failure changed the results of a method that works for all of them. With 50 observations, nothing failed in this case, and the choice makes no difference.
+With 15 observations the estimator appears to be slightly biased towards zero when new data are drawn (`r redraw$bias.prior[1]`), whereas its bias over all data sets is in the opposite direction (`r keep$bias.prior[1]`). Data sets are mostly separated when the predictor happens to be strongly related to the outcome, so throwing them out removes data sets with large slopes. ML failed for `r round(100*keep$failed.ML[1], 1)`% of the data sets in this condition, and because of the new draws this changed the results of a method that had no trouble with any of them. With 50 observations, nothing failed in this case, and the choice makes no difference.
 
 # Estimators as conditions
 
@@ -170,7 +170,7 @@ separate <- runSimulation(Design2, replications = 1000, seed = c(1:3, 1:3),
 separate
 ```
 
-The rows for `prior` now describe all data sets, as in the previous section. The disadvantage is that the data are generated and analysed once per estimator, which takes longer when `Generate()` is slow.
+The rows for `prior` now describe all data sets again, just as in the previous section. The downside is that the data are generated once per estimator, which will take longer if `Generate()` is slow.
 
 # Which one to use?
 
@@ -191,12 +191,14 @@ with(results, tapply(prior - 2, N, mean))   # all data sets
 
 # What to report?
 
-- What was treated as a failure, and how this was detected.
-- What was done with the replications that failed.
-- The failure rate for each method and condition, not only the average across conditions.
-- Whether the conclusions depend on the choice, if the failure rates are not close to zero.
+Whichever approach you pick, be sure to tell the reader about it. At a minimum, this should include:
 
-See the vignette *"Managing warning and error messages"* for how to inspect the errors and reproduce the data sets that caused them.
+- What you treated as a failure, and how this was detected
+- What you did with the replications that failed
+- The failure rate for each method and condition (not only the average across conditions, which can hide the bad ones)
+- Whether the conclusions depend on your choice, if the failure rates are not close to zero
+
+For information about how to inspect the errors, and how to reproduce the data sets that caused them, see the vignette *"Managing warning and error messages"*.
 
 # References
 
