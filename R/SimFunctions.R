@@ -61,6 +61,38 @@
 #' @param clip logical; use the `clipr` package to copy the simulation template to the
 #'  OS clipboard? Requires this package to be installed
 #'
+#' @param from (optional) name of an existing \code{.R} file containing a simulation, such as one
+#'   previously created with \code{SimFunctions()}, to use in place of the blank template.
+#'   See the section below for details
+#'
+#' @section Adding functions to an existing simulation:
+#'
+#' When \code{from} is supplied the code in this file is copied as-is, including any comments and
+#' formatting, and only the structural pieces that are missing are added to the copy.
+#' The original file is never modified. The copy is saved to \code{filename}, or printed to the
+#' console if this was not supplied. Specifically,
+#'
+#' \itemize{
+#'   \item \code{nAnalyses} and \code{nGenerate} are the total number of functions
+#'     that the new file should contain. For instance, if the file already contains one analysis
+#'     function then \code{nAnalyses = 3} adds two template functions. If omitted then
+#'     the number of functions in the file is left as it is
+#'   \item \code{summarise = TRUE} adds a \code{Summarise()} function if there currently is none
+#'   \item the new functions are included in the \code{generate}, \code{analyse}, and
+#'     \code{summarise} inputs of each \code{\link{runSimulation}},
+#'     \code{\link{runArraySimulation}}, or \code{\link{SimSolve}} call in the file
+#' }
+#'
+#' Existing functions are neither renamed nor removed. If the functions are
+#' stored in separate files that the simulation loads via \code{source()} then supply the main file
+#' (the one that runs the simulation). The new functions are then added to the copy of
+#' this main file, while the sourced files are left as they are.
+#'
+#' Note that when a second analysis function is added the names of the results change
+#' (e.g., \code{p} becomes \code{A1.p}), which may require changes to the \code{Summarise()} function.
+#' New generate functions start with \code{\link{GenerateIf}}, and should be given the design
+#' conditions in which they are to replace the existing generate function.
+#'
 #' @return invisibly returns \code{NULL}. Called to print the template to the console, or to write it
 #'   to the files or clipboard
 #'
@@ -104,6 +136,9 @@
 #' SimFunctions('myBigSim', save_structure = 'all',
 #'    nAnalyses = 3, nGenerate=2, extra_file = TRUE)
 #'
+#' # after editing mysim.R, create mysim2.R that contains the same code along with
+#' #   two more analysis functions and one more generate function
+#' SimFunctions('mysim2', from = 'mysim.R', nAnalyses = 3, nGenerate = 2)
 #'
 #' }
 #'
@@ -111,7 +146,21 @@ SimFunctions <- function(filename = NULL, dir = getwd(),
                          save_structure = 'single', extra_file = FALSE,
                          nAnalyses = 1, nGenerate = 1,
                          summarise = TRUE, comments = FALSE, openFiles = TRUE,
-                         clip = FALSE, spin_header = TRUE, SimSolve = FALSE){
+                         clip = FALSE, spin_header = TRUE, SimSolve = FALSE,
+                         from = NULL){
+    if(!is.null(from)){
+        # structure, header, and type of simulation are those of the existing file
+        fixed <- c(save_structure = !missing(save_structure), extra_file = !missing(extra_file),
+                   spin_header = !missing(spin_header), SimSolve = !missing(SimSolve))
+        if(any(fixed))
+            stop(sprintf('The following cannot be changed when using the from input: %s',
+                         paste0(names(fixed)[fixed], collapse=', ')), call.=FALSE)
+        return(modify_simulation_file(from, filename=filename, dir=dir,
+                                      nAnalyses = if(!missing(nAnalyses)) nAnalyses,
+                                      nGenerate = if(!missing(nGenerate)) nGenerate,
+                                      summarise = if(!missing(summarise)) summarise,
+                                      comments=comments, openFiles=openFiles, clip=clip))
+    }
     generate <- TRUE
     if(clip) check_suggested('clipr', 'clip = TRUE')
     if(clip && is.null(filename))
@@ -174,52 +223,30 @@ SimFunctions <- function(filename = NULL, dir = getwd(),
         if(comments) cat('\n### Define essential simulation functions\n')
         if(generate && add.gen){
             if(nGenerate == 1L){
-                cat('\nGenerate <- function(condition, fixed_objects) {')
-                if(comments) cat('\n    # Define data generation code ...\n')
-                if(comments) cat('\n    # Return a vector, matrix, data.frame, or list')
-                cat('\n    dat <- data.frame()')
-                cat('\n    dat\n}')
-                cat('\n')
+                cat(template_generate('Generate', comments=comments))
             } else {
-                for(i in 1L:nGenerate){
-                    cat(sprintf('\nGenerate.G%i <- function(condition, fixed_objects) {', i))
-                    if(i < nGenerate) cat("\n    GenerateIf(TRUE)")
-                    if(comments) cat('\n    # Define data generation code ...\n')
-                    if(comments) cat('\n    # Return a vector, matrix, data.frame, or list')
-                    cat('\n    dat <- data.frame()')
-                    cat('\n    dat\n}')
-                    cat('\n')
-                }
+                for(i in 1L:nGenerate)
+                    cat(template_generate(paste0('Generate.G', i), comments=comments,
+                                          GenerateIf = i < nGenerate))
                 cat('\n')
                 LINE()
             }
         }
         if(add.analyse){
             if(nAnalyses == 1L){
-                cat('\nAnalyse <- function(condition, dat, fixed_objects) {')
-                if(comments) cat('\n    # Run statistical analyses of interest ... \n')
-                if(comments) cat('\n    # Return a named vector or list')
-                cat('\n    ret <- nc(stat1 = NaN, stat2 = NaN)\n    ret\n}')
-                cat('\n\n')
+                cat(template_analyse('Analyse', comments=comments))
+                cat('\n')
             } else {
-                for(i in 1L:nAnalyses){
-                    cat(sprintf('\nAnalyse.A%i <- function(condition, dat, fixed_objects) {', i))
-                    if(comments) cat('\n    # Run statistical analyses of interest ... \n')
-                    if(comments) cat('\n    # Return a named vector or list')
-                    cat('\n    ret <- nc(stat1 = NaN, stat2 = NaN)\n    ret\n}')
-                    cat('\n')
-                }
+                for(i in 1L:nAnalyses)
+                    cat(template_analyse(paste0('Analyse.A', i), comments=comments))
                 cat('\n')
                 LINE()
                 cat('\n')
             }
         }
         if(summarise && add.summarise){
-            cat('Summarise <- function(condition, results, fixed_objects) {')
-            if(comments) cat('\n    # Summarise the simulation results ...\n')
-            if(comments) cat('\n    # Return a named vector of results')
-            if(SimSolve) cat('\n    ret <- EDR(results)\n    ret\n}\n\n')
-            else cat('\n    ret <- c(bias = NaN, RMSE = NaN)\n    ret\n}\n\n')
+            cat(template_summarise(comments=comments, SimSolve=SimSolve))
+            cat('\n')
             LINE()
             cat('\n')
         }
@@ -349,3 +376,24 @@ SimFunctions <- function(filename = NULL, dir = getwd(),
         clipr::write_clip(readLines(paste0(filename, '.R')))
     invisible(NULL)
 }
+
+# Template definitions of the individual functions
+template_generate <- function(name, comments = FALSE, GenerateIf = FALSE)
+    paste0(sprintf('\n%s <- function(condition, fixed_objects) {', name),
+           if(GenerateIf) '\n    GenerateIf(TRUE)',
+           if(comments) '\n    # Define data generation code ...\n',
+           if(comments) '\n    # Return a vector, matrix, data.frame, or list',
+           '\n    dat <- data.frame()\n    dat\n}\n')
+
+template_analyse <- function(name, comments = FALSE)
+    paste0(sprintf('\n%s <- function(condition, dat, fixed_objects) {', name),
+           if(comments) '\n    # Run statistical analyses of interest ... \n',
+           if(comments) '\n    # Return a named vector or list',
+           '\n    ret <- nc(stat1 = NaN, stat2 = NaN)\n    ret\n}\n')
+
+template_summarise <- function(name = 'Summarise', comments = FALSE, SimSolve = FALSE)
+    paste0(sprintf('%s <- function(condition, results, fixed_objects) {', name),
+           if(comments) '\n    # Summarise the simulation results ...\n',
+           if(comments) '\n    # Return a named vector of results',
+           if(SimSolve) '\n    ret <- EDR(results)' else '\n    ret <- c(bias = NaN, RMSE = NaN)',
+           '\n    ret\n}\n')

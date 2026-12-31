@@ -16,7 +16,8 @@ SimFunctions(
   openFiles = TRUE,
   clip = FALSE,
   spin_header = TRUE,
-  SimSolve = FALSE
+  SimSolve = FALSE,
+  from = NULL
 )
 }
 \arguments{
@@ -64,6 +65,10 @@ see \code{https://bookdown.org/yihui/rmarkdown-cookbook/spin.html} for further d
 
 \item{SimSolve}{logical; should the template be generated that is intended for a
 \code{\link{SimSolve}} implementation? Default is \code{FALSE}}
+
+\item{from}{(optional) name of an existing \code{.R} file containing a simulation, such as one
+previously created with \code{SimFunctions()}, to use in place of the blank template.
+See the section below for details}
 }
 \value{
 invisibly returns \code{NULL}. Called to print the template to the console, or to write it
@@ -87,6 +92,36 @@ separate files could also be used (achieved by changing \code{out.files}),
 and may be easier for debugging/sourcing the simulation code; however, this is a
 matter of preference and does not change any functionality in the package.
 }
+\section{Adding functions to an existing simulation}{
+
+
+When \code{from} is supplied the code in this file is copied as-is, including any comments and
+formatting, and only the structural pieces that are missing are added to the copy.
+The original file is never modified. The copy is saved to \code{filename}, or printed to the
+console if this was not supplied. Specifically,
+
+\itemize{
+  \item \code{nAnalyses} and \code{nGenerate} are the total number of functions
+    that the new file should contain. For instance, if the file already contains one analysis
+    function then \code{nAnalyses = 3} adds two template functions. If omitted then
+    the number of functions in the file is left as it is
+  \item \code{summarise = TRUE} adds a \code{Summarise()} function if there currently is none
+  \item the new functions are included in the \code{generate}, \code{analyse}, and
+    \code{summarise} inputs of each \code{\link{runSimulation}},
+    \code{\link{runArraySimulation}}, or \code{\link{SimSolve}} call in the file
+}
+
+Existing functions are neither renamed nor removed. If the functions are
+stored in separate files that the simulation loads via \code{source()} then supply the main file
+(the one that runs the simulation). The new functions are then added to the copy of
+this main file, while the sourced files are left as they are.
+
+Note that when a second analysis function is added the names of the results change
+(e.g., \code{p} becomes \code{A1.p}), which may require changes to the \code{Summarise()} function.
+New generate functions start with \code{\link{GenerateIf}}, and should be given the design
+conditions in which they are to replace the existing generate function.
+}
+
 \examples{
 
 SimFunctions()
@@ -109,6 +144,9 @@ SimFunctions(nAnalyses = 2, nGenerate=2)
 SimFunctions('myBigSim', save_structure = 'all',
    nAnalyses = 3, nGenerate=2, extra_file = TRUE)
 
+# after editing mysim.R, create mysim2.R that contains the same code along with
+#   two more analysis functions and one more generate function
+SimFunctions('mysim2', from = 'mysim.R', nAnalyses = 3, nGenerate = 2)
 
 }
 

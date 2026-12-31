@@ -566,8 +566,6 @@ combined_Generate <- function(condition, fixed_objects){
     nfuns <- length(GENERATE_FUNCTIONS)
     nms <- names(GENERATE_FUNCTIONS)
     if(is.null(nms)) nms <- 1L:nfuns
-    ret <- NULL
-    generated <- FALSE
     for(i in nms){
         tried <- try(GENERATE_FUNCTIONS[[i]](condition=condition,
                                             fixed_objects=fixed_objects), silent=TRUE)
@@ -575,12 +573,10 @@ combined_Generate <- function(condition, fixed_objects){
             if(inherits(attr(tried, 'condition'), 'SimDesign_GenerateIf')) next
             stop(conditionMessage(attr(tried, 'condition')), call.=FALSE)
         }
-        ret <- tried
-        generated <- TRUE
+        # only the first valid function is used
+        return(tried)
     }
-    if(!generated)
-        stop('No data was generated for supplied condition. Please fix', call.=FALSE)
-    ret
+    stop('No data was generated for supplied condition. Please fix', call.=FALSE)
 }
 
 uses_call <- function(fun, name)

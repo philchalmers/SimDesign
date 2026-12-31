@@ -2,6 +2,12 @@
 
 ## Changes in SimDesign 2.30
 
+- `SimFunctions()` gains a `from` input to add further analyse, generate, or summarise functions
+  to an existing simulation file. For example,
+  `SimFunctions('mysim2', from = 'mysim.R', nAnalyses = 3)` writes a copy of `mysim.R` with
+  template functions for the additional analyses, which are also included in the
+  `runSimulation()` call. The existing code and comments are kept as they are
+
 - Removed the deprecated functions `aggregate_simulations()`, `add_missing()`, and
   `boot_predict()`. Use `SimCollect()`, `addMissing()`, and `bootPredict()` instead
 
