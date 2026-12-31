@@ -653,9 +653,9 @@ SimCollect('testfiles/', warn_mismatch=FALSE)
     ## # A tibble: 3 × 6
     ##       N    mean median REPLICATIONS SIM_TIME COMPLETED               
     ##   <dbl>   <dbl>  <dbl>        <dbl> <chr>    <chr>                   
-    ## 1    10 10.466  9.9781           20 0.01s    Thu Dec 31 18:34:54 2026
-    ## 2    20  9.9867 9.9854           20 0.00s    Thu Dec 31 18:34:54 2026
-    ## 3    30  9.9803 9.9463           20 0.00s    Thu Dec 31 18:34:54 2026
+    ## 1    10 10.466  9.9781           20 0.01s    Thu Dec 31 20:29:55 2026
+    ## 2    20  9.9867 9.9854           20 0.00s    Thu Dec 31 20:29:55 2026
+    ## 3    30  9.9803 9.9463           20 0.00s    Thu Dec 31 20:29:55 2026
 
 After this submit only a few of the jobs, for instance with
 `sbatch --array=1-3 simulation.slurm`, to verify that R, the packages,
