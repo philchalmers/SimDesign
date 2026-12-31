@@ -1,0 +1,46 @@
+name: Slurm
+
+# Runs dev/slurm/test-slurm.R on a small Slurm cluster in a container, see dev/slurm/README.md.
+# Only when files change that can affect array jobs, or by hand from the Actions tab
+on:
+  push:
+    paths:
+      - '.github/workflows/slurm.yml'
+      - 'dev/slurm/**'
+      - 'tests/tests/mpi/**'
+      - 'R/**'
+      - 'DESCRIPTION'
+      - 'NAMESPACE'
+  pull_request:
+    paths:
+      - '.github/workflows/slurm.yml'
+      - 'dev/slurm/**'
+      - 'tests/tests/mpi/**'
+      - 'R/**'
+      - 'DESCRIPTION'
+      - 'NAMESPACE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slurm-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  Slurm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Build the container
+        run: |
+          docker build -t simdesign-slurm dev/slurm
+
+      - name: Run the Slurm tests
+        run: |
+          docker run --rm --init --cap-add SYS_PTRACE --hostname slurm -v "$PWD":/pkg:ro simdesign-slurm
