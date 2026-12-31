@@ -20,7 +20,8 @@ directory change, or by hand from the Actions tab.
 In PowerShell use `${PWD}` instead of `$PWD`. `SYS_PTRACE` lets Slurm read the memory use of the
 jobs; without it memory limits are not enforced. The host name must be `slurm`.
 
-Another image with R can be used via `--build-arg BASE=...`, if it is based on Debian or Ubuntu.
+The image is based on `rocker/r-ver` (Ubuntu 24.04). Another one with R can be used via
+`--build-arg BASE=...`, preferably based on a stable release of Debian or Ubuntu.
 
 Not covered, as it depends on the cluster: `module load`, time and array limits of the site,
 shared file systems (both nodes use the same disk), nodes that differ in hardware or R version,

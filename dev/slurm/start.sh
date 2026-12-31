@@ -10,7 +10,11 @@ su -s /bin/bash munge -c /usr/sbin/munged
 
 service mariadb start > /dev/null
 slurmdbd
-for i in $(seq 30); do sacctmgr -n show cluster > /dev/null 2>&1 && break; sleep 1; done
+for i in $(seq 30); do
+    sacctmgr -n show cluster > /dev/null 2>&1 && break
+    [ $i = 30 ] && { echo "slurmdbd did not start"; cat /var/log/slurmdbd.log; exit 1; }
+    sleep 1
+done
 sacctmgr -i add cluster simdesign > /dev/null
 sacctmgr -i add account test > /dev/null
 sacctmgr -i add user sim account=test > /dev/null
