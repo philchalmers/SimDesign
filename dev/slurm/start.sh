@@ -2,6 +2,8 @@
 # Start the cluster, install the package that is mounted in /pkg, and run the given command
 # as an ordinary user (default: the tests)
 set -e
+# the Slurm programs often stop without a message, so say which one it was and show the logs
+trap 'echo "start-slurm failed (line $LINENO): $BASH_COMMAND"; tail -n 20 /var/log/slurm*.log' ERR
 mkdir -p /run/munge /var/spool/slurmctld /var/spool/slurmd-node1 /var/spool/slurmd-node2
 [ -f /etc/munge/munge.key ] || { dd if=/dev/urandom of=/etc/munge/munge.key bs=1 count=1024 status=none; }
 chown -R munge:munge /run/munge /etc/munge /var/lib/munge /var/log/munge
