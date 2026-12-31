@@ -85,7 +85,8 @@ in <code><a href="runSimulation.html">runSimulation</a></code> for how to edit t
 <span>  openFiles <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  clip <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  spin_header <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  SimSolve <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  SimSolve <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  from <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -161,6 +162,12 @@ see <code>https://bookdown.org/yihui/rmarkdown-cookbook/spin.html</code> for fur
 <dd><p>logical; should the template be generated that is intended for a
 <code><a href="SimSolve.html">SimSolve</a></code> implementation? Default is <code>FALSE</code></p></dd>
 
+
+<dt id="arg-from">from<a class="anchor" aria-label="anchor" href="#arg-from"></a></dt>
+<dd><p>(optional) name of an existing <code>.R</code> file containing a simulation, such as one
+previously created with <code>SimFunctions()</code>, to use in place of the blank template.
+See the section below for details</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -177,6 +184,32 @@ For larger simulations, two
 separate files could also be used (achieved by changing <code>out.files</code>),
 and may be easier for debugging/sourcing the simulation code; however, this is a
 matter of preference and does not change any functionality in the package.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="adding-functions-to-an-existing-simulation">Adding functions to an existing simulation<a class="anchor" aria-label="anchor" href="#adding-functions-to-an-existing-simulation"></a></h2>
+
+
+
+<p>When <code>from</code> is supplied the code in this file is copied as-is, including any comments and
+formatting, and only the structural pieces that are missing are added to the copy.
+The original file is never modified. The copy is saved to <code>filename</code>, or printed to the
+console if this was not supplied. Specifically,</p>
+<ul><li><p><code>nAnalyses</code> and <code>nGenerate</code> are the total number of functions
+    that the new file should contain. For instance, if the file already contains one analysis
+    function then <code>nAnalyses = 3</code> adds two template functions. If omitted then
+    the number of functions in the file is left as it is</p></li>
+<li><p><code>summarise = TRUE</code> adds a <code><a href="Summarise.html">Summarise()</a></code> function if there currently is none</p></li>
+<li><p>the new functions are included in the <code>generate</code>, <code>analyse</code>, and
+    <code>summarise</code> inputs of each <code><a href="runSimulation.html">runSimulation</a></code>,
+    <code><a href="runArraySimulation.html">runArraySimulation</a></code>, or <code><a href="SimSolve.html">SimSolve</a></code> call in the file</p></li>
+</ul><p>Existing functions are neither renamed nor removed. If the functions are
+stored in separate files that the simulation loads via <code><a href="https://rdrr.io/r/base/source.html" class="external-link">source()</a></code> then supply the main file
+(the one that runs the simulation). The new functions are then added to the copy of
+this main file, while the sourced files are left as they are.</p>
+<p>Note that when a second analysis function is added the names of the results change
+(e.g., <code>p</code> becomes <code>A1.p</code>), which may require changes to the <code><a href="Summarise.html">Summarise()</a></code> function.
+New generate functions start with <code><a href="GenerateIf.html">GenerateIf</a></code>, and should be given the design
+conditions in which they are to replace the existing generate function.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -292,6 +325,9 @@ Carlo simulation. <code>Journal of Statistics Education, 24</code>(3), 136-156.
 <span class="r-in"><span><span class="fu">SimFunctions</span><span class="op">(</span><span class="st">'myBigSim'</span>, save_structure <span class="op">=</span> <span class="st">'all'</span>,</span></span>
 <span class="r-in"><span>   nAnalyses <span class="op">=</span> <span class="fl">3</span>, nGenerate<span class="op">=</span><span class="fl">2</span>, extra_file <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># after editing mysim.R, create mysim2.R that contains the same code along with</span></span></span>
+<span class="r-in"><span><span class="co">#   two more analysis functions and one more generate function</span></span></span>
+<span class="r-in"><span><span class="fu">SimFunctions</span><span class="op">(</span><span class="st">'mysim2'</span>, from <span class="op">=</span> <span class="st">'mysim.R'</span>, nAnalyses <span class="op">=</span> <span class="fl">3</span>, nGenerate <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

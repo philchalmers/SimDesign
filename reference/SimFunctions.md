@@ -25,7 +25,8 @@ SimFunctions(
   openFiles = TRUE,
   clip = FALSE,
   spin_header = TRUE,
-  SimSolve = FALSE
+  SimSolve = FALSE,
+  from = NULL
 )
 ```
 
@@ -113,6 +114,12 @@ SimFunctions(
   [`SimSolve`](http://philchalmers.github.io/SimDesign/reference/SimSolve.md)
   implementation? Default is `FALSE`
 
+- from:
+
+  (optional) name of an existing `.R` file containing a simulation, such
+  as one previously created with `SimFunctions()`, to use in place of
+  the blank template. See the section below for details
+
 ## Value
 
 invisibly returns `NULL`. Called to print the template to the console,
@@ -128,6 +135,48 @@ after it has been saved). For larger simulations, two separate files
 could also be used (achieved by changing `out.files`), and may be easier
 for debugging/sourcing the simulation code; however, this is a matter of
 preference and does not change any functionality in the package.
+
+## Adding functions to an existing simulation
+
+When `from` is supplied the code in this file is copied as-is, including
+any comments and formatting, and only the structural pieces that are
+missing are added to the copy. The original file is never modified. The
+copy is saved to `filename`, or printed to the console if this was not
+supplied. Specifically,
+
+- `nAnalyses` and `nGenerate` are the total number of functions that the
+  new file should contain. For instance, if the file already contains
+  one analysis function then `nAnalyses = 3` adds two template
+  functions. If omitted then the number of functions in the file is left
+  as it is
+
+- `summarise = TRUE` adds a
+  [`Summarise()`](http://philchalmers.github.io/SimDesign/reference/Summarise.md)
+  function if there currently is none
+
+- the new functions are included in the `generate`, `analyse`, and
+  `summarise` inputs of each
+  [`runSimulation`](http://philchalmers.github.io/SimDesign/reference/runSimulation.md),
+  [`runArraySimulation`](http://philchalmers.github.io/SimDesign/reference/runArraySimulation.md),
+  or
+  [`SimSolve`](http://philchalmers.github.io/SimDesign/reference/SimSolve.md)
+  call in the file
+
+Existing functions are neither renamed nor removed. If the functions are
+stored in separate files that the simulation loads via
+[`source()`](https://rdrr.io/r/base/source.html) then supply the main
+file (the one that runs the simulation). The new functions are then
+added to the copy of this main file, while the sourced files are left as
+they are.
+
+Note that when a second analysis function is added the names of the
+results change (e.g., `p` becomes `A1.p`), which may require changes to
+the
+[`Summarise()`](http://philchalmers.github.io/SimDesign/reference/Summarise.md)
+function. New generate functions start with
+[`GenerateIf`](http://philchalmers.github.io/SimDesign/reference/GenerateIf.md),
+and should be given the design conditions in which they are to replace
+the existing generate function.
 
 ## References
 
@@ -246,6 +295,9 @@ SimFunctions(nAnalyses = 2, nGenerate=2)
 SimFunctions('myBigSim', save_structure = 'all',
    nAnalyses = 3, nGenerate=2, extra_file = TRUE)
 
+# after editing mysim.R, create mysim2.R that contains the same code along with
+#   two more analysis functions and one more generate function
+SimFunctions('mysim2', from = 'mysim.R', nAnalyses = 3, nGenerate = 2)
 
 } # }
 ```
