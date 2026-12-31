@@ -18,7 +18,7 @@ RUN Rscript -e 'pkgs <- c("parallelly", "dplyr", "sessioninfo", "pbapply", "futu
 # the scripts for real clusters contain "module load r", which has nothing to do here
 RUN printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/module && chmod +x /usr/local/bin/module
 RUN useradd -m sim
-COPY slurm.conf slurmdbd.conf /etc/slurm/
+COPY slurm.conf slurmdbd.conf cgroup.conf /etc/slurm/
 RUN chmod 600 /etc/slurm/slurmdbd.conf
 COPY start.sh /usr/local/bin/start-slurm
 # (the first part is for files that were checked out on Windows)
