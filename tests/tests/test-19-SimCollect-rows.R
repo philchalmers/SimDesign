@@ -92,13 +92,15 @@ test_that('SimCollect compares versions of the packages that files share', {
     saveRDS(res, 'f1.rds')
     packages <- attr(res, 'extra_info')$sessionInfo[[2]]
 
-    # fewer packages were loaded
+    # fewer packages were loaded (and other seeds, as the files would otherwise be duplicates)
+    attr(res, 'extra_info')$seeds <- 1:2
     attr(res, 'extra_info')$sessionInfo[[2]] <- packages[-c(1, 3), ]
     saveRDS(res, 'f2.rds')
     expect_silent(SimCollect(files = c('f1.rds', 'f2.rds')))
     expect_silent(SimCollect(files = c('f2.rds', 'f1.rds')))
 
     # one shared package has another version
+    attr(res, 'extra_info')$seeds <- 3:4
     changed <- packages[-1, ]
     changed$ondiskversion[2] <- '0.0.1'
     attr(res, 'extra_info')$sessionInfo[[2]] <- changed
@@ -152,11 +154,11 @@ test_that('SimCollect stops for different designs unless forced', {
     expect_equal(out$ERRORS[2], r1$ERRORS[2] + r2$ERRORS[2] + part$ERRORS[1])
     expect_equal(as.numeric(SimExtract(out, 'errors', append = FALSE)[[1]][2]), out$ERRORS[2])
 
-    # the collected object can be collected again
+    # the collected object can be collected again, where the copy is not counted
     saveRDS(out, 'c.rds')
     again <- suppressWarnings(SimCollect(files = c('c.rds', 'c.rds')))
     expect_equal(again$mean, out$mean)
-    expect_equal(again$REPLICATIONS, 2 * out$REPLICATIONS)
+    expect_equal(again$REPLICATIONS, out$REPLICATIONS)
 
     # only some of the files contain errors, one row per file as in array jobs
     e1 <- run(Design[1, ], 'e1', seed = 1)

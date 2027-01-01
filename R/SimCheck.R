@@ -58,7 +58,10 @@ SimCheck <- function(dir = NULL, files = NULL, min = 1L, max = NULL){
     # other files may be present, such as the collected results
     numbered <- grepl('-[0-9]+\\.rds$', files)
     if(any(numbered)) files <- files[numbered]
-    filename <- sub('-[0-9]+\\.rds$', '', files[1L])
+    # jobs submitted twice are saved as, e.g., mysim-1-1.rds, so use the most common name
+    stems <- table(sub('-[0-9]+\\.rds$', '', files))
+    stems <- names(stems)[stems == max(stems)]
+    filename <- stems[which.min(nchar(stems))]
     has_seeds <- FALSE
     if(is.null(max)){
         size <- file.size(files)

@@ -9,6 +9,11 @@
 #' nodes/computing cores (e.g., see \code{\link{runArraySimulation}}.
 #'
 #'
+#' Replications are only counted once. If results for the same condition were generated from the same
+#' seed in more than one file (e.g., because an array job was submitted twice, or a file was copied)
+#' then only those with the most replications (or the file that was saved last, if these are equal) are
+#' included, and a warning is given.
+#'
 #' @param dir a \code{character} vector pointing to the directory name containing the \code{.rds} files.
 #'   All \code{.rds} files in this directory will be used after first checking
 #'   their status with \code{\link{SimCheck}}. For greater specificity use the
@@ -288,7 +293,14 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
     }
     if(!is.null(select) && length(select) == 1L &&
        any(select %in% c('ERRORS', 'WARNINGS'))) return(readin)
+    check_design_names(readin, filenames)
+    Design.IDs <- match_design_rows(readin, filenames, force=force)
+    unique_rows <- drop_duplicates(readin, filenames, Design.IDs=Design.IDs)
+    readin <- unique_rows$readin
+    filenames <- unique_rows$filenames
+    Design.IDs <- unique_rows$Design.IDs
     extra_info1 <- attr(readin[[1L]], 'extra_info')
+    extra_info1$collected_seeds <- unique_rows$seeds
     ncores <- sum(sapply(readin, function(x) attr(x, 'extra_info')$ncores))
     extra_info1[c("seeds", "date_completed", "summarise_list", "stored_results",
                   "total_elapsed_time", "stored_Random.seeds_list")] <- NULL
@@ -302,7 +314,6 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
     if(!length(nmsw)) nmsw <- 'WARNINGS'
     readin <- lapply(readin, function(x) x[ ,!(
         grepl('ERROR', colnames(x)) | grepl('WARNINGS', colnames(x))), drop=FALSE])
-    check_design_names(readin, filenames)
     if(length(unique(sapply(readin, ncol))) > 1L){
         tab <- table(sapply(readin, ncol))
         pick <- filenames[as.integer(names(which.min(tab))) == sapply(readin, ncol)]
@@ -310,7 +321,6 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
                      'The following files had the fewest columns:\n%s'),
                      paste0(pick, collapse='\n')))
     }
-    Design.IDs <- match_design_rows(readin, filenames, force=force)
     Design.ID <- unlist(Design.IDs)
     readin.old <- readin
     design_names <- attr(readin[[1L]], "design_names")$design
@@ -563,6 +573,84 @@ match_design_rows <- function(readin, filenames, force = FALSE){
         } else id[i] <- id[known[match_known]]
     }
     unname(split(id, file))
+}
+
+# Seeds that the replications in each design row were generated from, as a list of character
+# vectors. Empty when unknown, such as in files collected with earlier versions
+row_seeds <- function(x){
+    extra_info <- attr(x, 'extra_info')
+    if(length(extra_info$collected_seeds) == nrow(x)) return(unname(extra_info$collected_seeds))
+    seeds <- extra_info$seeds
+    if(length(seeds) != nrow(x)) return(rep(list(character()), nrow(x)))
+    lapply(seq_along(seeds), \(i){
+        seed <- as.integer(seeds[[i]])
+        if(!length(seed) || anyNA(seed)) character() else paste(seed, collapse=' ')
+    })
+}
+
+# The same seed gives the same replications in a condition, so that results that are in several files
+# (e.g., because an array job was submitted twice) may only be counted once. Keeps the one
+# with the most replications, or the one saved last. Also returns the seeds of each row in the collected result
+drop_duplicates <- function(readin, filenames, Design.IDs){
+    file <- rep(seq_along(readin), sapply(readin, nrow))
+    row <- unlist(lapply(readin, \(x) seq_len(nrow(x))))
+    id <- unlist(Design.IDs)
+    seeds <- do.call(c, lapply(readin, row_seeds))
+    drop <- overlap <- logical(length(id))
+    known <- list()
+    saved <- as.numeric(file.mtime(filenames))
+    for(i in order(-unlist(lapply(readin, \(x) x$REPLICATIONS)), -saved[file])){
+        if(!length(seeds[[i]])) next
+        name <- as.character(id[i])
+        found <- seeds[[i]] %in% known[[name]]
+        drop[i] <- all(found)
+        overlap[i] <- any(found) && !drop[i]
+        known[[name]] <- union(known[[name]], seeds[[i]])
+    }
+    list_files <- \(pick) paste0(unique(filenames[file[pick]]), collapse='\n')
+    if(any(overlap))
+        warning(sprintf(paste0('The following files were collected from replications that are partly ',
+                               'included in other files as well, which are therefore counted twice:\n%s'),
+                        list_files(overlap)), call.=FALSE)
+    if(any(drop)){
+        warning(sprintf(paste0('The following files contain replications with the same seed and condition ',
+                               'as another file. These duplicates were not included:\n%s'),
+                        list_files(drop)), call.=FALSE)
+        for(i in unique(file[drop])){
+            keep <- row[file == i & !drop]
+            if(length(keep)) readin[[i]] <- keep_design_rows(readin[[i]], keep)
+            Design.IDs[[i]] <- Design.IDs[[i]][keep]
+        }
+        pick <- lengths(Design.IDs) > 0L
+        readin <- readin[pick]
+        filenames <- filenames[pick]
+        Design.IDs <- Design.IDs[pick]
+    }
+    all_id <- sort(unique(unlist(Design.IDs)))
+    list(readin=readin, filenames=filenames, Design.IDs=Design.IDs,
+         seeds=setNames(lapply(as.character(all_id), \(name) as.character(known[[name]])), all_id))
+}
+
+# Only these design rows of a file, along with the information that is stored per row
+keep_design_rows <- function(x, rows){
+    ret <- x[rows, , drop=FALSE]
+    extra_info <- attr(x, 'extra_info')
+    if(!is.null(extra_info$stored_results)){
+        results <- results_by_row(x)[rows]
+        extra_info$stored_results <- if(is.data.frame(results[[1L]])) dplyr::bind_rows(results) else results
+    }
+    for(what in c('seeds', 'collected_seeds', 'Design.ID', 'log_times'))
+        if(length(extra_info[[what]]) == nrow(x)) extra_info[[what]] <- extra_info[[what]][rows]
+    for(what in c('error_seeds', 'warning_seeds')){
+        from <- as.integer(sub('^Design_row_([0-9]+).*', '\\1', names(extra_info[[what]])))
+        extra_info[[what]] <- extra_info[[what]][from %in% rows]
+    }
+    for(what in c('ERROR_msg', 'WARNING_msg'))
+        if(!is.null(attr(x, what))) attr(ret, what) <- attr(x, what)[rows, , drop=FALSE]
+    attr(ret, 'extra_info') <- extra_info
+    attr(ret, 'design_names') <- attr(x, 'design_names')
+    class(ret) <- class(x)
+    ret
 }
 
 # One object per design row, where each contains only its own replications

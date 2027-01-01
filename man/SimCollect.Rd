@@ -92,6 +92,12 @@ in one batch, 500 again at a later date, though be careful about the \code{\link
 use as the random numbers will tend to correlate the more it is used) or run independently across different
 nodes/computing cores (e.g., see \code{\link{runArraySimulation}}.
 }
+\details{
+Replications are only counted once. If results for the same condition were generated from the same
+seed in more than one file (e.g., because an array job was submitted twice, or a file was copied)
+then only those with the most replications (or the file that was saved last, if these are equal) are
+included, and a warning is given.
+}
 \examples{
 \dontrun{
 

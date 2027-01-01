@@ -1611,6 +1611,7 @@ summary.SimDesign <- function(object, ...){
     ret$warning_seeds <- NULL
     ret$summarise_list <- NULL
     ret$log_times <- NULL
+    ret$collected_seeds <- NULL
     ret$prepare_seeds <- NULL
     ret$functions <- NULL
 
