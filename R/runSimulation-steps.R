@@ -278,7 +278,7 @@ check_worker_packages <- function(packages, cl, parallel, useFuture)
 
 # Read the temporary file of an interrupted simulation. Returns the completed rows, the row
 # to start from, and the file locations with the directories that simulation was using
-resume_rows <- function(design, files, resume.row, verbose)
+resume_rows <- function(design, files, resume.row, verbose, new_seed, code, replications)
 {
     tempfile <- file.path(files$out_rootdir, files$tmpfilename)
     if(verbose && is.na(resume.row))
@@ -316,6 +316,10 @@ resume_rows <- function(design, files, resume.row, verbose)
                grepl('reached elapsed time limit', colnames(Result_list[[pick_tmp - 1]]))))
             pick_tmp <- pick_tmp - 1
 
+    start <- ifelse(is.na(resume.row), pick_tmp, resume.row)
+    check_completed_rows(Result_list[seq_len(start - 1L)], design=design, seed=new_seed, code=code,
+                         replications=replications, tempfile=tempfile)
+
     strip_root <- function(x){
         root <- paste0(files$out_rootdir, '/')
         x <- unname(x)
@@ -324,7 +328,46 @@ resume_rows <- function(design, files, resume.row, verbose)
     files$save_results_dirname <- strip_root(SimDesign_names['save_results_dirname'])
     files$save_seeds_dirname <- strip_root(SimDesign_names['save_seeds_dirname'])
     list(Result_list=Result_list, files=files, seed=seed,
-         start=ifelse(is.na(resume.row), pick_tmp, resume.row))
+         start=start)
+}
+
+# The functions as text, to compare them between R sessions. Ignores comments and formatting
+function_code <- function(fun)
+{
+    if(is.null(fun)) return(NULL)
+    if(is.list(fun)) return(lapply(fun, function_code))
+    deparse(as.list(fun), control=c('keepNA', 'keepInteger', 'digits17'))
+}
+
+# Stored with every completed row
+row_inputs <- function(i, design, seed, code, replications)
+    list(condition=as.list(design[i, , drop=FALSE]), seed=seed[i], code=code,
+         replications=replications[i])
+
+# Compare the completed rows of an interrupted simulation with the current inputs
+check_completed_rows <- function(Result_list, design, seed, code, replications, tempfile)
+{
+    changed <- lapply(seq_along(Result_list), function(i){
+        old <- attr(Result_list[[i]], 'inputs')
+        if(is.null(old)) return(NULL)   # not completed, or from an earlier version
+        new <- row_inputs(i, design=design, seed=seed, code=code, replications=replications)
+        same <- \(x, y) isTRUE(all.equal(x, y, tolerance=0, check.attributes=FALSE))
+        c(if(!same(old$condition, new$condition)) 'design',
+          if(!is.null(seed) && !same(old$seed, new$seed)) 'seed',
+          if(!same(old$replications, new$replications)) 'replications',
+          names(code)[!mapply(identical, old$code[names(code)], code)])
+    })
+    rows <- \(what) paste0(which(vapply(changed, \(x) what %in% x, logical(1L))), collapse=',')
+    if('design' %in% unlist(changed))
+        stop(sprintf(paste0('The design has changed for row(s) %s, which were already completed in the ',
+                            'simulation to resume (%s).\nUse the original design, or SimClean() to ',
+                            'start a new simulation'), rows('design'), tempfile), call.=FALSE)
+    for(what in unique(unlist(changed)))
+        warning(sprintf('Design row(s) %s were completed earlier with a different %s%s, and were not evaluated again',
+                        rows(what), what,
+                        if(what %in% names(code)) ' function' else if(what == 'replications') ' input' else ''),
+                call.=FALSE)
+    invisible(NULL)
 }
 
 # Append a number to dirname until it does not exist yet
@@ -377,7 +420,7 @@ setup_seeds_dir <- function(files, resuming, verbose)
 # loop early, which rows to keep. A row from SimSolve() is returned as the SimSolve element
 run_rows <- function(analyse_row, design, rows, Result_list, replications, summarise,
                      fixed_objects, was_tibble, summarise_asis, SimSolveRun, store_results,
-                     save, save_seeds, files, print_RAM, max_RAM, max_time, TIME0,
+                     code, seed, save, save_seeds, files, print_RAM, max_RAM, max_time, TIME0,
                      notification, notifier, verbose, progress)
 {
     memory_used <- character(nrow(design)+1L)
@@ -431,6 +474,8 @@ run_rows <- function(analyse_row, design, rows, Result_list, replications, summa
             time1 <- proc.time()[3L]
             Result_list[[i]]$SIM_TIME <- time1 - time0 + sum(attr(result, 'saved_time'))
             if(save){
+                attr(Result_list[[i]], 'inputs') <-
+                    row_inputs(i, design=design, seed=seed, code=code, replications=replications)
                 save_tempfile(Result_list, row=i, files=files)
                 remove_checkpoints(files, row=i)
             }

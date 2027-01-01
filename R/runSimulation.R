@@ -119,6 +119,13 @@
 #' simulation state entirely so as to start anew then simply pass \code{SimClean(temp = TRUE)}
 #' in the R console to remove any previously saved temporary objects.
 #'
+#' The inputs should otherwise be the same as in the original run. The function stops if the \code{design} rows
+#' that were already completed now contain different conditions, and gives a warning when these rows
+#' were evaluated with a different \code{seed}, number of \code{replications}, or different code in the
+#' user-defined functions (e.g., after fixing a problem in a later condition). Note that only the
+#' functions supplied to \code{runSimulation()} are compared, and not other functions that
+#' they call or the contents of \code{fixed_objects}.
+#'
 #' @section A note on parallel computing:
 #'
 #' When running simulations in parallel (either with \code{parallel = TRUE}
@@ -1448,17 +1455,25 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
         return(setdiff(globals, c(names(design), names(fixed_objects))))
     }
 
+    # to recognise results that were created with other functions
+    code <- if(!SimSolveRun)
+        list(generate=function_code(if(is.null(GENERATE_FUNCTIONS)) generate else GENERATE_FUNCTIONS),
+             analyse=function_code(if(is.null(ANALYSE_FUNCTIONS)) analyse else ANALYSE_FUNCTIONS),
+             summarise=function_code(summarise), prepare=function_code(prepare))
+
     #### resume
     Result_list <- vector('list', nrow(design))
     names(Result_list) <- rownames(design)
     resuming <- resume && files$tmpfilename %in% dir(files$out_rootdir) &&
         is.null(load_seed) && debug == 'none'
     if(resuming){
-        resumed <- resume_rows(design, files=files, resume.row=resume.row, verbose=verbose)
+        resumed <- resume_rows(design, files=files, resume.row=resume.row, verbose=verbose,
+                               new_seed=if(!random_seed) seed, code=code, replications=replications)
         Result_list <- resumed$Result_list
         start <- resumed$start
         files <- resumed$files
-        if(random_seed) seed <- resumed_seed(seed, stored=resumed$seed)
+        seed <- if(random_seed) resumed_seed(seed, stored=resumed$seed)
+            else resumed_seed(seed, stored=resumed$seed, rows=seq_len(start - 1L))
     }
     TIME0 <- proc.time()[3L]
     if(save_results){
@@ -1479,7 +1494,8 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
           design_names=paste0(colnames(design), collapse=';'))
     attr(Result_list, 'seed') <- seed
     checkpoint <- if(save && !is.null(files$checkpoint))
-        list(size=files$checkpoint, files=files, verbose=verbose)
+        list(size=files$checkpoint, files=files, verbose=verbose,
+             code=code[c('generate', 'analyse', 'prepare')])
     if(is.null(checkpoint)){
         if(!is.null(files$checkpoint) && any(replications > 2L) && debug == 'none' &&
            is.null(load_seed))
@@ -1522,7 +1538,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                      fixed_objects=fixed_objects, was_tibble=was_tibble,
                      summarise_asis=summarise_asis, SimSolveRun=SimSolveRun,
                      store_results=store_results, save=save, save_seeds=save_seeds,
-                     files=files, print_RAM=flags$print_RAM, max_RAM=flags$max_RAM,
+                     code=code, seed=seed, files=files, print_RAM=flags$print_RAM, max_RAM=flags$max_RAM,
                      max_time=flags$max_time, TIME0=TIME0,
                      notification=notification, notifier=notifier,
                      verbose=verbose, progress=progress)
@@ -1582,6 +1598,7 @@ runSimulation <- function(design, replications, generate, analyse, summarise,
                                       log_times=lapply(unname(Result_list), function(x)
                                           dplyr::as_tibble(attr(x, "generate_analyse_times"))),
                                       fixed_objects=fixed_objects,
+                                      code=code,
                                       functions=list(Generate=generate, Analyse=analyse, Summarise=summarise))
     if(dummy_run) Final$dummy_run <- NULL
     class(Final) <- c('SimDesign', class(Final))
@@ -1614,6 +1631,7 @@ summary.SimDesign <- function(object, ...){
     ret$collected_seeds <- NULL
     ret$prepare_seeds <- NULL
     ret$functions <- NULL
+    ret$code <- NULL
 
     ret <- ret[!sapply(ret, is.null)]
     ret

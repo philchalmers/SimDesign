@@ -64,7 +64,12 @@ detected value from the collected set of replication information will be used}
 \code{\link{SimExtract}}?}
 
 \item{warn_mismatch}{logical; print warning information if package versions or
-R build session/information mismatched?}
+  R build session/information mismatched?
+
+  Independent of this input, a warning is given if the files were created with different
+  \code{generate}, \code{analyse}, \code{summarise}, or \code{prepare} functions, as their replications
+  may not be comparable. In this case the \code{summarise} function of the first file
+  is used, unless one is supplied}
 
 \item{gc}{logical; explicitly call R's garbage collector \code{\link{gc}}? May help when
 memory is severely constrained during the file read-ins. Otherwise, the \code{select}

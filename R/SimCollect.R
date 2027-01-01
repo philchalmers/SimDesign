@@ -63,6 +63,11 @@
 #' @param warn_mismatch logical; print warning information if package versions or
 #'   R build session/information mismatched?
 #'
+#'   Independent of this input, a warning is given if the files were created with different
+#'   \code{generate}, \code{analyse}, \code{summarise}, or \code{prepare} functions, as their replications
+#'   may not be comparable. In this case the \code{summarise} function of the first file
+#'   is used, unless one is supplied
+#'
 #' @param force logical; collect files whose results come from different designs? Files belong
 #'   together when the same design row (identified by its \code{Design.ID}, which by default is the
 #'   row number) contains the same condition in every file. If this is not the
@@ -349,8 +354,7 @@ SimCollect <- function(dir=NULL, files = NULL, filename = NULL, simobj=NULL,
     }
     errors_info <- lapply(readin.old, \(x) SimExtract(x, 'errors',
                                                       append=FALSE, fuzzy=FALSE))
-    errors_info <- lapply(readin.old, \(x) SimExtract(x, 'errors',
-                                                      append=FALSE, fuzzy=FALSE))
+    check_same_code(readin.old, filenames)
     error_seeds <- warning_seeds <- NULL
     error_seeds <- if(error_details)
         dplyr::as_tibble(do.call(cbind,
@@ -536,6 +540,21 @@ check_design_names <- function(readin, filenames){
     if(!all(same))
         stop(sprintf('Designs do not contain the same variables. The following files differ from \"%s\":\n%s',
                      filenames[1L], paste0(filenames[!same], collapse='\n')), call.=FALSE)
+    invisible(TRUE)
+}
+
+# Replications are only comparable when they were created by the same functions
+check_same_code <- function(readin, filenames){
+    code <- lapply(readin, \(x) attr(x, 'extra_info')$code)
+    known <- which(!sapply(code, is.null))   # not stored by earlier versions
+    if(length(known) < 2L) return(invisible(TRUE))
+    first <- known[1L]
+    for(what in c('generate', 'analyse', 'summarise', 'prepare')){
+        differs <- known[!sapply(code[known], \(x) identical(x[[what]], code[[first]][[what]]))]
+        if(length(differs))
+            warning(sprintf('The %s function in the following files differs from \"%s\":\n%s', what,
+                            filenames[first], paste0(filenames[differs], collapse='\n')), call.=FALSE)
+    }
     invisible(TRUE)
 }
 

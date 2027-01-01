@@ -841,6 +841,13 @@ simulation will continue at the condition where it left off before the simulatio
 state was terminated. If users wish to remove this temporary
 simulation state entirely so as to start anew then simply pass \code{SimClean(temp = TRUE)}
 in the R console to remove any previously saved temporary objects.
+
+The inputs should otherwise be the same as in the original run. The function stops if the \code{design} rows
+that were already completed now contain different conditions, and gives a warning when these rows
+were evaluated with a different \code{seed}, number of \code{replications}, or different code in the
+user-defined functions (e.g., after fixing a problem in a later condition). Note that only the
+functions supplied to \code{runSimulation()} are compared, and not other functions that
+they call or the contents of \code{fixed_objects}.
 }
 
 \section{A note on parallel computing}{

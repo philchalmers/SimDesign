@@ -54,7 +54,7 @@ run_checkpointed <- function(X, ..., .progress = FALSE, .useFuture = FALSE, chec
         if(any(done)){
             reps <- block[done]
             save_atomic(list(reps=reps, seeds=lapply(X[reps], `[[`, 'seed'),
-                             condition=as.list(condition), results=ret[done],
+                             condition=as.list(condition), code=checkpoint$code, results=ret[done],
                              time=unname(proc.time()[3L] - time0)),
                         file.path(checkpoint$files$out_rootdir,
                                   checkpoint_filename(checkpoint$files, checkpoint$row,
@@ -74,6 +74,7 @@ read_checkpoints <- function(X, checkpoint, condition)
     done <- logical(length(X))
     time <- 0
     differs <- FALSE
+    changed <- NULL
     for(file in checkpoint_files(checkpoint$files, checkpoint$row)){
         saved <- qs2::qs_read(file)
         pick <- saved$reps <= length(X)
@@ -83,6 +84,9 @@ read_checkpoints <- function(X, checkpoint, condition)
             file.remove(file)
             next
         }
+        if(!is.null(saved$code))
+            changed <- union(changed, names(saved$code)[!mapply(identical, saved$code,
+                                                                checkpoint$code[names(saved$code)])])
         results[saved$reps[pick]] <- saved$results[pick]
         done[saved$reps[pick]] <- TRUE
         time <- time + saved$time
@@ -90,6 +94,11 @@ read_checkpoints <- function(X, checkpoint, condition)
     if(differs)
         warning(sprintf(paste0('Replications saved for design row %i were not used, because the ',
                                'seed or the design has changed'), checkpoint$row), call.=FALSE)
+    if(length(changed))
+        warning(sprintf(paste0('The replications saved for design row %i were created with a different %s ',
+                               'function, and were not evaluated again. Use SimClean() first to ',
+                               'evaluate all of them with the same function'),
+                        checkpoint$row, paste0(changed, collapse=' and ')), call.=FALSE)
     if(any(done) && checkpoint$verbose)
         message(sprintf('\nResuming design row %i with %i of %i replications completed',
                         checkpoint$row, sum(done), length(X)))
@@ -97,10 +106,10 @@ read_checkpoints <- function(X, checkpoint, condition)
 }
 
 # Use the seeds of the run that is resumed (stored) for the rows that the runs have in common
-resumed_seed <- function(seed, stored)
+resumed_seed <- function(seed, stored, rows = seq_along(seed))
 {
-    if(is.null(stored) || is.list(seed) != is.list(stored)) return(seed)
-    common <- seq_len(min(length(seed), length(stored)))
+    if(is.null(stored) || is.null(seed) || is.list(seed) != is.list(stored)) return(seed)
+    common <- rows[rows <= min(length(seed), length(stored))]
     seed[common] <- stored[common]
     seed
 }
