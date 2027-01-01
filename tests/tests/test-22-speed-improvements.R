@@ -42,6 +42,17 @@ test_that('rmvnorm() still checks sigma', {
         expect_warning(rmvnorm(5, sigma=matrix(c(1, 2, 2, 1), 2)), 'semi-definite')
 })
 
+test_that('needed_packages() gives the attached packages that are not in base R', {
+    attached <- .packages()
+    is_base <- vapply(attached, function(x)
+        identical(utils::packageDescription(x, fields='Priority'), 'base'), logical(1L))
+    expected <- unique(c('mirai', 'SimDesign', attached[!is_base]))
+    # also when the stored values are used
+    for(i in 1:2)
+        expect_identical(SimDesign:::needed_packages('mirai'), expected)
+    expect_false(any(c('stats', 'base') %in% expected))
+})
+
 test_that('max_time does not change results or errors', {
     Design <- createDesign(N=c(5, 10))
     generate <- function(condition, fixed_objects) rnorm(condition$N)

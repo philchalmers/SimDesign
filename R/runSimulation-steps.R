@@ -162,14 +162,23 @@ unpad_seed <- function(seed)
     else seed
 }
 
+# Whether the package is part of base R. Stored because reading the package description is
+# slow relative to the short simulations that SimSolve() evaluates in each iteration
+is_base_package <- function(package)
+{
+    if(is.null(.SIMDENV$is_base_package)) .SIMDENV$is_base_package <- list()
+    if(is.null(.SIMDENV$is_base_package[[package]]))
+        .SIMDENV$is_base_package[[package]] <-
+            identical(utils::packageDescription(package, fields = 'Priority'), 'base')
+    .SIMDENV$is_base_package[[package]]
+}
+
 # The requested packages plus those attached in this session
 needed_packages <- function(packages)
 {
     packages <- unique(c(packages, 'SimDesign'))
     otherPkgs <- .packages()
-    otherPkgs <- otherPkgs[!vapply(otherPkgs, function(x)
-        identical(utils::packageDescription(x, fields = 'Priority'), 'base'),
-        logical(1L))]
+    otherPkgs <- otherPkgs[!vapply(otherPkgs, is_base_package, logical(1L))]
     if(all(otherPkgs != 'future'))
         packages <- unique(c(packages, otherPkgs))
     has_pkg_logical <- grepl("=|>|<", packages)
