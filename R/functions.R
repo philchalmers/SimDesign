@@ -126,6 +126,10 @@ Generate <- function(condition, fixed_objects) NULL
 #'   \code{parameters}). If a \code{data.frame} is returned with more than 1 row then these
 #'   objects will be wrapped into suitable \code{list} objects
 #'
+#'   Every replication of a condition should return the same named elements. Elements of a vector
+#'   that are returned in a different order are matched by name, while elements that some
+#'   replications do not return are replaced with \code{NA} (with a warning)
+#'
 #' @seealso \code{\link{stop}}, \code{\link{AnalyseIf}}, \code{\link{manageWarnings}}
 #'
 #' @references

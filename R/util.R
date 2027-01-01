@@ -593,6 +593,67 @@ toTabledResults <- function(results){
     tabled_results
 }
 
+# Replications are stacked by position, so put the elements of the vectors returned by Analyse() in
+# the same order first. Nothing is recycled: elements that a replication did not return are NA
+align_results <- function(results, row)
+{
+    if(!all(vapply(results, \(x) is.atomic(x) && is.null(dim(x)), logical(1L)))) return(results)
+    nms <- lapply(results, names)
+    len <- lengths(results)
+    first <- nms[[1L]]
+    odd <- which(len != len[1L] | !vapply(nms, identical, logical(1L), y=first))
+    if(!length(odd)) return(results)
+    set_values <- function(x, pick, names){
+        atts <- attributes(x)
+        x <- as.vector(x)[pick]
+        atts$names <- names
+        attributes(x) <- atts
+        x
+    }
+    unique_names <- \(x) !is.null(x) && !anyNA(x) && all(nzchar(x)) && !anyDuplicated(x)
+    by_name <- all(vapply(unique(nms), unique_names, logical(1L)))
+    # names can depend on the data, such as c(best=which.max(x)). With the same number of elements, and
+    # no name that changes position, these are the same elements
+    same_position <- function(x){
+        position <- match(x, first)
+        length(x) == length(first) && all(is.na(position) | position == seq_along(x))
+    }
+    renamed <- by_name && any(vapply(unique(nms), \(x) !setequal(x, first), logical(1L))) &&
+        all(vapply(unique(nms), same_position, logical(1L)))
+    if(renamed || (!by_name && all(len == len[1L]))){
+        warning(sprintf(paste0('Analyse() returned different names across the replications in design ',
+                               'row %i (e.g., replication %i). Elements were matched by their position'),
+                        row, odd[1L]), call.=FALSE)
+        return(results)
+    }
+    if(by_name){
+        all_names <- unique(unlist(nms))
+        results[] <- lapply(results, \(x) if(identical(names(x), all_names)) x
+                            else set_values(x, match(all_names, names(x)), names=all_names))
+    } else {
+        longest <- which.max(len)
+        results[] <- lapply(results, \(x) set_values(x, seq_len(len[longest]), names=nms[[longest]]))
+    }
+    # not from is.na(), as control$allow_na permits Analyse() to return NA itself
+    missed <- if(by_name) table(factor(unlist(nms), levels=all_names))
+        else vapply(seq_len(max(len)), \(i) sum(len >= i), integer(1L))
+    missed <- length(results) - setNames(as.integer(missed),
+                                         if(by_name) all_names else paste('element', seq_len(max(len))))
+    missed <- missed[missed > 0L]
+    if(length(missed)){
+        elements <- sprintf('%s (missing in %i)', names(missed), missed)
+        if(length(elements) > 5L)
+            elements <- c(elements[1L:5L], sprintf('and %i more', length(elements) - 5L))
+        warning(sprintf(paste0('PROBLEM IN Analyse(): the %i replications within design row %i did not all return ',
+                               'the same elements: %s. These were replaced with NA.\n',
+                               'This usually indicates a mistake, as every replication of a condition should ',
+                               'return the same elements. If an element cannot be computed then return it ',
+                               'as NA (see allow_na in the control list), or use stop() to draw new data'),
+                        length(results), row, paste0(elements, collapse=', ')), call.=FALSE)
+    }
+    results
+}
+
 stackResults <- function(results){
     if(!is.list(results[[1L]]) || (is.data.frame(results[[1L]]) &&
                                    nrow(results[[1L]]) == 1L)){

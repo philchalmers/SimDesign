@@ -21,6 +21,10 @@ returns a named \code{numeric} vector or \code{data.frame} with the values of in
   (e.g., separate matrix and vector of parameter estimates corresponding to elements in
   \code{parameters}). If a \code{data.frame} is returned with more than 1 row then these
   objects will be wrapped into suitable \code{list} objects
+
+  Every replication of a condition should return the same named elements. Elements of a vector
+  that are returned in a different order are matched by name, while elements that some
+  replications do not return are replaced with \code{NA} (with a warning)
 }
 \description{
 Compute all relevant test statistics, parameter estimates, detection rates, and so on.

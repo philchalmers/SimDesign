@@ -129,6 +129,7 @@ Analysis <- function(Functions, condition, condition.row, replications, fixed_ob
             return(ret)
         }
     }
+    results <- align_results(results, row=condition.row)
     ID <- ifelse(multirow, paste0('-', condition$ID), "")
     if(summarise_asis || store_results){
         tabled_results <- toTabledResults(results)
