@@ -152,7 +152,7 @@ summary(solved)$condition_1
     ## [1] TRUE
     ## 
     ## $time
-    ## [1] 6.31s
+    ## [1] 4.89s
     ## 
     ## $iterations
     ## [1] 72
@@ -202,7 +202,7 @@ runSimulation(Check, replications=5000, generate=Generate, analyse=Analyse,
     ## # A tibble: 1 × 8
     ##       N     d sig.level power.p REPLICATIONS SIM_TIME  SEED COMPLETED           
     ##   <dbl> <dbl>     <dbl>   <dbl>        <dbl> <chr>    <dbl> <chr>               
-    ## 1    65   0.5      0.05  0.7972         5000 1.04s     4321 Fri Jan  1 14:29:41…
+    ## 1    65   0.5      0.05  0.7972         5000 0.89s     4321 Fri Jan  1 18:46:56…
 
 ### Following the search
 

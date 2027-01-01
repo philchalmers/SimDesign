@@ -47,6 +47,11 @@ estimates corresponding to elements in `parameters`). If a `data.frame`
 is returned with more than 1 row then these objects will be wrapped into
 suitable `list` objects
 
+Every replication of a condition should return the same named elements.
+Elements of a vector that are returned in a different order are matched
+by name, while elements that some replications do not return are
+replaced with `NA` (with a warning)
+
 ## Details
 
 In some cases, it may be easier to change the output to a named `list`

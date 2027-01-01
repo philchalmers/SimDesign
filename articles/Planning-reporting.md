@@ -301,7 +301,7 @@ repeat the study. For example:
 > to express the Monte Carlo uncertainty. When the smaller group had the
 > larger standard deviation, Student’s test rejected far too often (N =
 > 40: 0.145, 95% CI \[0.131, 0.161\]), in contrast to Welch’s test
-> (0.052, 95% CI \[0.043, 0.061\]). The simulation used version 2.29.1
+> (0.052, 95% CI \[0.043, 0.061\]). The simulation used version 2.29.2
 > of the SimDesign package in R version 4.6.2 (2026-10-29).
 
 If you forgot to write down which software versions were used, don’t

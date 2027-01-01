@@ -82,9 +82,9 @@ files <- dir()
 files[grepl('SIMDESIGN', files)]
 ```
 
-    ## [1] "SIMDESIGN-TEMPFILE_runnervmtxfie"      
-    ## [2] "SIMDESIGN-TEMPROWS_runnervmtxfie-row-1"
-    ## [3] "SIMDESIGN-TEMPROWS_runnervmtxfie-row-2"
+    ## [1] "SIMDESIGN-TEMPFILE_ip-10-0-133-171"      
+    ## [2] "SIMDESIGN-TEMPROWS_ip-10-0-133-171-row-1"
+    ## [3] "SIMDESIGN-TEMPROWS_ip-10-0-133-171-row-2"
 
 Notice here that the simulation stopped at 67% because the third design
 condition threw too many consecutive errors (this is a built-in
@@ -355,9 +355,9 @@ res
     ## # A tibble: 3 × 6
     ##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               
     ##   <dbl> <dbl>        <dbl> <chr>         <int> <chr>                   
-    ## 1    10 0.045         1000 0.12s    1147691737 Fri Jan  1 14:29:20 2027
-    ## 2    20 0.044         1000 0.13s      57500133 Fri Jan  1 14:29:20 2027
-    ## 3    30 0.039         1000 0.12s    1587828514 Fri Jan  1 14:29:20 2027
+    ## 1    10 0.045         1000 0.10s    1147691737 Fri Jan  1 18:46:39 2027
+    ## 2    20 0.044         1000 0.11s      57500133 Fri Jan  1 18:46:39 2027
+    ## 3    30 0.039         1000 0.09s    1587828514 Fri Jan  1 18:46:39 2027
 
 ``` r
 
@@ -398,10 +398,10 @@ rbind(res, extra)
     ## # A tibble: 4 × 6
     ##       N     p REPLICATIONS SIM_TIME       SEED COMPLETED               
     ##   <dbl> <dbl>        <dbl> <chr>         <int> <chr>                   
-    ## 1    10 0.045         1000 0.12s    1147691737 Fri Jan  1 14:29:20 2027
-    ## 2    20 0.044         1000 0.13s      57500133 Fri Jan  1 14:29:20 2027
-    ## 3    30 0.039         1000 0.12s    1587828514 Fri Jan  1 14:29:20 2027
-    ## 4   100 0.061         1000 0.13s    2070518142 Fri Jan  1 14:29:20 2027
+    ## 1    10 0.045         1000 0.10s    1147691737 Fri Jan  1 18:46:39 2027
+    ## 2    20 0.044         1000 0.11s      57500133 Fri Jan  1 18:46:39 2027
+    ## 3    30 0.039         1000 0.09s    1587828514 Fri Jan  1 18:46:39 2027
+    ## 4   100 0.061         1000 0.10s    2070518142 Fri Jan  1 18:46:39 2027
 
 ### What else is stored?
 

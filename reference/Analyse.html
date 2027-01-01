@@ -21,7 +21,7 @@ setup is not recommended for larger simulations)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">SimDesign</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -107,6 +107,9 @@ simulation conditions</p></dd>
   (e.g., separate matrix and vector of parameter estimates corresponding to elements in
   <code>parameters</code>). If a <code>data.frame</code> is returned with more than 1 row then these
   objects will be wrapped into suitable <code>list</code> objects</p>
+<p>Every replication of a condition should return the same named elements. Elements of a vector
+  that are returned in a different order are matched by name, while elements that some
+  replications do not return are replaced with <code>NA</code> (with a warning)</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

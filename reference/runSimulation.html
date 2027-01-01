@@ -33,7 +33,7 @@ must be passed to the fixed_objects input to become available across nodes)."></
 
     <a class="navbar-brand me-2" href="../index.html">SimDesign</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.29.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1009,6 +1009,12 @@ simulation will continue at the condition where it left off before the simulatio
 state was terminated. If users wish to remove this temporary
 simulation state entirely so as to start anew then simply pass <code>SimClean(temp = TRUE)</code>
 in the R console to remove any previously saved temporary objects.</p>
+<p>The inputs should otherwise be the same as in the original run. The function stops if the <code>design</code> rows
+that were already completed now contain different conditions, and gives a warning when these rows
+were evaluated with a different <code>seed</code>, number of <code>replications</code>, or different code in the
+user-defined functions (e.g., after fixing a problem in a later condition). Note that only the
+functions supplied to <code>runSimulation()</code> are compared, and not other functions that
+they call or the contents of <code>fixed_objects</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="a-note-on-parallel-computing">A note on parallel computing<a class="anchor" aria-label="anchor" href="#a-note-on-parallel-computing"></a></h2>
@@ -1132,9 +1138,9 @@ Carlo simulation. <code>Journal of Statistics Education, 24</code>(3), 136-156.
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 7</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       N      mu      SE REPLICATIONS SIM_TIME       SEED COMPLETED              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>    10 12.250  0.305<span style="text-decoration: underline;">79</span>            2 0.00s     533<span style="text-decoration: underline;">810</span>122 Fri Jan  1 14:28:19 20…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>    20  9.839<span style="text-decoration: underline;">6</span> 0.562<span style="text-decoration: underline;">58</span>            2 0.00s    <span style="text-decoration: underline;">1</span>340<span style="text-decoration: underline;">659</span>367 Fri Jan  1 14:28:19 20…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>    30  9.958<span style="text-decoration: underline;">1</span> 0.308<span style="text-decoration: underline;">28</span>            2 0.00s     881<span style="text-decoration: underline;">068</span>069 Fri Jan  1 14:28:19 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>    10 12.250  0.305<span style="text-decoration: underline;">79</span>            2 0.00s     533<span style="text-decoration: underline;">810</span>122 Fri Jan  1 18:45:51 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>    20  9.839<span style="text-decoration: underline;">6</span> 0.562<span style="text-decoration: underline;">58</span>            2 0.00s    <span style="text-decoration: underline;">1</span>340<span style="text-decoration: underline;">659</span>367 Fri Jan  1 18:45:51 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>    30  9.958<span style="text-decoration: underline;">1</span> 0.308<span style="text-decoration: underline;">28</span>            2 0.00s     881<span style="text-decoration: underline;">068</span>069 Fri Jan  1 18:45:51 20…</span>
 <span class="r-in"><span><span class="op">(</span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">Final</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       N  mean</span>
@@ -1160,9 +1166,9 @@ Carlo simulation. <code>Journal of Statistics Education, 24</code>(3), 136-156.
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 7</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       N      mu      SE REPLICATIONS SIM_TIME       SEED COMPLETED              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>    10 12.250  0.305<span style="text-decoration: underline;">79</span>            2 0.00s     533<span style="text-decoration: underline;">810</span>122 Fri Jan  1 14:28:19 20…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>    20  9.839<span style="text-decoration: underline;">6</span> 0.562<span style="text-decoration: underline;">58</span>            2 0.00s    <span style="text-decoration: underline;">1</span>340<span style="text-decoration: underline;">659</span>367 Fri Jan  1 14:28:19 20…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>    30  9.958<span style="text-decoration: underline;">1</span> 0.308<span style="text-decoration: underline;">28</span>            2 0.00s     881<span style="text-decoration: underline;">068</span>069 Fri Jan  1 14:28:19 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>    10 12.250  0.305<span style="text-decoration: underline;">79</span>            2 0.00s     533<span style="text-decoration: underline;">810</span>122 Fri Jan  1 18:45:51 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>    20  9.839<span style="text-decoration: underline;">6</span> 0.562<span style="text-decoration: underline;">58</span>            2 0.00s    <span style="text-decoration: underline;">1</span>340<span style="text-decoration: underline;">659</span>367 Fri Jan  1 18:45:51 20…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>    30  9.958<span style="text-decoration: underline;">1</span> 0.308<span style="text-decoration: underline;">28</span>            2 0.00s     881<span style="text-decoration: underline;">068</span>069 Fri Jan  1 18:45:51 20…</span>
 <span class="r-in"><span><span class="op">(</span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="SimResults.html">SimResults</a></span><span class="op">(</span><span class="va">Final_rep</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       N  mean</span>

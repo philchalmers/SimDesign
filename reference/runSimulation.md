@@ -1094,6 +1094,15 @@ simulation state entirely so as to start anew then simply pass
 `SimClean(temp = TRUE)` in the R console to remove any previously saved
 temporary objects.
 
+The inputs should otherwise be the same as in the original run. The
+function stops if the `design` rows that were already completed now
+contain different conditions, and gives a warning when these rows were
+evaluated with a different `seed`, number of `replications`, or
+different code in the user-defined functions (e.g., after fixing a
+problem in a later condition). Note that only the functions supplied to
+`runSimulation()` are compared, and not other functions that they call
+or the contents of `fixed_objects`.
+
 ## A note on parallel computing
 
 When running simulations in parallel (either with `parallel = TRUE` or
@@ -1235,9 +1244,9 @@ Final
 #> # A tibble: 3 × 7
 #>       N      mu      SE REPLICATIONS SIM_TIME       SEED COMPLETED              
 #>   <dbl>   <dbl>   <dbl>        <dbl> <chr>         <int> <chr>                  
-#> 1    10 12.250  0.30579            2 0.00s     533810122 Fri Jan  1 14:28:19 20…
-#> 2    20  9.8396 0.56258            2 0.00s    1340659367 Fri Jan  1 14:28:19 20…
-#> 3    30  9.9581 0.30828            2 0.00s     881068069 Fri Jan  1 14:28:19 20…
+#> 1    10 12.250  0.30579            2 0.00s     533810122 Fri Jan  1 18:45:51 20…
+#> 2    20  9.8396 0.56258            2 0.00s    1340659367 Fri Jan  1 18:45:51 20…
+#> 3    30  9.9581 0.30828            2 0.00s     881068069 Fri Jan  1 18:45:51 20…
 (results <- SimResults(Final))
 #> # A tibble: 6 × 2
 #>       N  mean
@@ -1263,9 +1272,9 @@ Final_rep
 #> # A tibble: 3 × 7
 #>       N      mu      SE REPLICATIONS SIM_TIME       SEED COMPLETED              
 #>   <dbl>   <dbl>   <dbl>        <dbl> <chr>         <int> <chr>                  
-#> 1    10 12.250  0.30579            2 0.00s     533810122 Fri Jan  1 14:28:19 20…
-#> 2    20  9.8396 0.56258            2 0.00s    1340659367 Fri Jan  1 14:28:19 20…
-#> 3    30  9.9581 0.30828            2 0.00s     881068069 Fri Jan  1 14:28:19 20…
+#> 1    10 12.250  0.30579            2 0.00s     533810122 Fri Jan  1 18:45:51 20…
+#> 2    20  9.8396 0.56258            2 0.00s    1340659367 Fri Jan  1 18:45:51 20…
+#> 3    30  9.9581 0.30828            2 0.00s     881068069 Fri Jan  1 18:45:51 20…
 (results <- SimResults(Final_rep))
 #> # A tibble: 6 × 2
 #>       N  mean

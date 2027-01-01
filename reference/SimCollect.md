@@ -113,6 +113,12 @@ SimCollect(
   logical; print warning information if package versions or R build
   session/information mismatched?
 
+  Independent of this input, a warning is given if the files were
+  created with different `generate`, `analyse`, `summarise`, or
+  `prepare` functions, as their replications may not be comparable. In
+  this case the `summarise` function of the first file is used, unless
+  one is supplied
+
 - gc:
 
   logical; explicitly call R's garbage collector
@@ -137,6 +143,14 @@ SimCollect(
 
 returns a `data.frame/tibble` with the (weighted) average/aggregate of
 the simulation results
+
+## Details
+
+Replications are only counted once. If results for the same condition
+were generated from the same seed in more than one file (e.g., because
+an array job was submitted twice, or a file was copied) then only those
+with the most replications (or the file that was saved last, if these
+are equal) are included, and a warning is given.
 
 ## References
 
